@@ -5,10 +5,17 @@ import {
   ChevronLeft,
   ChevronRight,
   ExternalLink,
+  Plus,
   X,
 } from 'lucide-react';
-import { CLUB_EVENTS, type ClubEvent } from '../data/events';
+import { type ClubEvent } from '../data/events';
 import { EventHallway3D } from './EventHallway3D';
+
+interface CompletedArchiveSectionProps {
+  events: ClubEvent[];
+  focusEventId?: string | null;
+  onOpenAdmin?: () => void;
+}
 
 type ArchiveViewMode = 'hallway' | 'grid';
 
@@ -139,14 +146,18 @@ function ArchiveCover({
   );
 }
 
-export function CompletedArchiveSection() {
+export function CompletedArchiveSection({
+  events,
+  focusEventId,
+  onOpenAdmin,
+}: CompletedArchiveSectionProps) {
   const [viewMode, setViewMode] = useState<ArchiveViewMode>('hallway');
   const [archiveEvent, setArchiveEvent] = useState<ClubEvent | null>(null);
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
 
   const pastEvents = useMemo(
-    () => CLUB_EVENTS.filter((ev) => ev.status === 'past'),
-    [],
+    () => events.filter((ev) => ev.status === 'past'),
+    [events],
   );
 
   useEffect(() => {
@@ -200,39 +211,53 @@ export function CompletedArchiveSection() {
             </p>
           </div>
 
-          <div
-            role="tablist"
-            aria-label="Past events view mode"
-            className="inline-flex p-1 rounded-full bg-[#E6E2D8] border border-black/8 self-start sm:self-auto"
-          >
-            {([
-              { id: 'hallway', label: '3D Pavilion' },
-              { id: 'grid', label: 'Archive Grid' },
-            ] as const).map((tab) => {
-              const active = viewMode === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  role="tab"
-                  type="button"
-                  aria-selected={active}
-                  onClick={() => setViewMode(tab.id)}
-                  className={`px-4 sm:px-5 py-2 rounded-full text-xs sm:text-sm font-medium transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
-                    active
-                      ? 'bg-[#141414] text-white shadow-xs'
-                      : 'text-[#141414]/65 hover:text-[#141414]'
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              );
-            })}
+          <div className="flex flex-wrap items-center gap-3 self-start sm:self-auto">
+            {onOpenAdmin && (
+              <button
+                type="button"
+                onClick={onOpenAdmin}
+                className="inline-flex items-center gap-1.5 rounded-full bg-white hover:bg-blue-600 text-[#141414] hover:text-white border border-black/12 px-4 py-2 font-mono text-[11px] uppercase tracking-[0.14em] font-medium transition-colors cursor-pointer shadow-xs"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                Add Event &amp; Photos
+              </button>
+            )}
+
+            <div
+              role="tablist"
+              aria-label="Past events view mode"
+              className="inline-flex p-1 rounded-full bg-[#E6E2D8] border border-black/8"
+            >
+              {([
+                { id: 'hallway', label: '3D Pavilion' },
+                { id: 'grid', label: 'Archive Grid' },
+              ] as const).map((tab) => {
+                const active = viewMode === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    role="tab"
+                    type="button"
+                    aria-selected={active}
+                    onClick={() => setViewMode(tab.id)}
+                    className={`px-4 sm:px-5 py-2 rounded-full text-xs sm:text-sm font-medium transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
+                      active
+                        ? 'bg-[#141414] text-white shadow-xs'
+                        : 'text-[#141414]/65 hover:text-[#141414]'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
 
         {viewMode === 'hallway' ? (
           <EventHallway3D
             events={pastEvents}
+            focusEventId={focusEventId}
             onSelectEvent={(ev) => {
               setArchiveEvent(ev);
               setLightboxIdx(null);

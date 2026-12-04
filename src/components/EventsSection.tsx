@@ -7,7 +7,11 @@ import {
   Users,
   X,
 } from 'lucide-react';
-import { CLUB_EVENTS, type ClubEvent } from '../data/events';
+import { type ClubEvent } from '../data/events';
+
+interface EventsSectionProps {
+  events: ClubEvent[];
+}
 
 type RegType = 'individual' | 'team';
 
@@ -187,7 +191,7 @@ function EventEditorialCover({
   );
 }
 
-export function EventsSection() {
+export function EventsSection({ events }: EventsSectionProps) {
   const [selectedEvent, setSelectedEvent] = useState<ClubEvent | null>(null);
   const [regType, setRegType] = useState<RegType>('individual');
   const [attendeeName, setAttendeeName] = useState('');
@@ -199,8 +203,8 @@ export function EventsSection() {
   const [claimedSeats, setClaimedSeats] = useState<Record<string, number>>({});
 
   const upcomingEvents = useMemo(
-    () => CLUB_EVENTS.filter((ev) => ev.status === 'upcoming'),
-    [],
+    () => events.filter((ev) => ev.status === 'upcoming'),
+    [events],
   );
 
   useEffect(() => {

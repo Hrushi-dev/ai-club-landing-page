@@ -13,6 +13,7 @@ interface MemberPortalModalProps {
   onSignIn: (username: string) => void;
   onSignOut: () => void;
   onAddProject: (project: ClubProject) => void;
+  onOpenAdminStudio: () => void;
 }
 
 const COVER_SWATCHES = [
@@ -29,6 +30,7 @@ export function MemberPortalModal({
   onSignIn,
   onSignOut,
   onAddProject,
+  onOpenAdminStudio,
 }: MemberPortalModalProps) {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -182,9 +184,21 @@ export function MemberPortalModal({
         ) : (
           /* Signed-in Compact Member Drawer for Live Project Submission */
           <div>
-            <div className="flex items-center gap-2 text-blue-600 font-mono text-[10.5px] font-semibold uppercase tracking-[0.16em] mb-1">
-              <UserCheck className="w-3.5 h-3.5" />
-              <span>Signed in as {memberUsername}</span>
+            <div className="flex items-center justify-between gap-2 mb-3">
+              <div className="flex items-center gap-2 text-blue-600 font-mono text-[10.5px] font-semibold uppercase tracking-[0.16em]">
+                <UserCheck className="w-3.5 h-3.5" />
+                <span>Signed in as {memberUsername}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  onOpenAdminStudio();
+                }}
+                className="font-mono text-[10px] uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#ECE8E0] hover:bg-[#141414] hover:text-white transition-colors cursor-pointer"
+              >
+                Admin Event Studio →
+              </button>
             </div>
             <h2
               id="member-portal-title"

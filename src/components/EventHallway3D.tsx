@@ -5,6 +5,7 @@ import type { ClubEvent } from '../data/events';
 
 interface EventHallway3DProps {
   events: ClubEvent[];
+  focusEventId?: string | null;
   onSelectEvent: (event: ClubEvent) => void;
   onSwitchToList?: () => void;
 }
@@ -27,7 +28,6 @@ interface CamPose {
 }
 
 const HALL_HALF_W = 12.6;
-const HALL_Z_MIN = -15.2;
 const HALL_Z_MAX = 11.4;
 const CEIL_H = 7.8;
 
@@ -459,6 +459,7 @@ function drawNorthFeatureWallCanvas(canvas: HTMLCanvasElement) {
 
 export function EventHallway3D({
   events,
+  focusEventId,
   onSelectEvent,
   onSwitchToList,
 }: EventHallway3DProps) {
@@ -499,10 +500,18 @@ export function EventHallway3D({
     ).matches;
     let small = isSmallScreen();
 
+    // Scale Pavilion depth organically to accommodate any number of admin-added events
+    const hallZMin = Math.min(
+      -15.2,
+      2.6 - Math.max(0, events.length - 1) * 5.8 - 6.8,
+    );
+    const hallD = HALL_Z_MAX - hallZMin;
+    const hallCenterZ = (HALL_Z_MAX + hallZMin) / 2;
+
     // Open sunlit contemporary museum scene
     const scene = new THREE.Scene();
     scene.background = new THREE.Color('#EFF2F6');
-    scene.fog = new THREE.Fog('#F2F0EA', 28, 68);
+    scene.fog = new THREE.Fog('#F2F0EA', 28, Math.max(68, hallD + 38));
 
     const w0 = Math.max(1, container.clientWidth);
     const h0 = Math.max(1, container.clientHeight);
@@ -586,10 +595,10 @@ export function EventHallway3D({
       glassMat,
     );
 
-    // 1. Wide Open Terrazzo Exhibition Floor (26 m x 28 m)
+    // 1. Wide Open Terrazzo Exhibition Floor (scales automatically with hallD)
     const hallW = HALL_HALF_W * 2;
-    const hallD = HALL_Z_MAX - HALL_Z_MIN;
-    const hallCenterZ = (HALL_Z_MAX + HALL_Z_MIN) / 2;
+    floorTex.repeat.set(6, Math.max(7, Math.round(hallD / 4)));
+    plasterTex.repeat.set(Math.max(5, Math.round(hallD / 5.2)), 1);
 
     const floorGeo = new THREE.PlaneGeometry(hallW, hallD);
     const floorMesh = new THREE.Mesh(floorGeo, floorMat);
@@ -606,7 +615,7 @@ export function EventHallway3D({
 
     const endWallGeo = new THREE.PlaneGeometry(hallW, CEIL_H);
     const northWall = new THREE.Mesh(endWallGeo, wallMat);
-    northWall.position.set(0, CEIL_H / 2, HALL_Z_MIN);
+    northWall.position.set(0, CEIL_H / 2, hallZMin);
     scene.add(northWall);
 
     const southWall = new THREE.Mesh(endWallGeo, wallMat);
@@ -622,7 +631,7 @@ export function EventHallway3D({
     scene.add(glassWall);
 
     const mullionGeo = new THREE.BoxGeometry(0.14, CEIL_H, 0.18);
-    for (let z = HALL_Z_MIN; z <= HALL_Z_MAX + 0.01; z += 3.8) {
+    for (let z = hallZMin; z <= HALL_Z_MAX + 0.01; z += 3.8) {
       const m = new THREE.Mesh(mullionGeo, graphiteMat);
       m.position.set(-HALL_HALF_W + 0.05, CEIL_H / 2, z);
       scene.add(m);
@@ -633,7 +642,7 @@ export function EventHallway3D({
     scene.add(transom);
 
     // Soft distant exterior courtyard plane outside glass so looking out feels bright & airy
-    const extGroundGeo = new THREE.PlaneGeometry(40, 60);
+    const extGroundGeo = new THREE.PlaneGeometry(40, hallD + 30);
     const extGroundMat = new THREE.MeshBasicMaterial({ color: '#E2E6EB' });
     const extGround = new THREE.Mesh(extGroundGeo, extGroundMat);
     extGround.rotation.x = -Math.PI / 2;
@@ -650,7 +659,7 @@ export function EventHallway3D({
     const skylightGeo = new THREE.PlaneGeometry(hallW - 1.2, 3.2);
     const skylightMat = new THREE.MeshBasicMaterial({ color: '#FFFDF8' });
 
-    for (let z = HALL_Z_MIN + 1.8; z <= HALL_Z_MAX - 1.0; z += 4.2) {
+    for (let z = hallZMin + 1.8; z <= HALL_Z_MAX - 1.0; z += 4.2) {
       const beam = new THREE.Mesh(ceilBeamGeo, ceilBeamMat);
       beam.position.set(0, CEIL_H - 0.18, z);
       scene.add(beam);
@@ -663,7 +672,7 @@ export function EventHallway3D({
 
     // Structural architectural columns inside the hall framing the skylight bays
     const colGeo = new THREE.BoxGeometry(0.46, CEIL_H, 0.46);
-    for (const cz of [-10.5, -2.1, 6.3]) {
+    for (let cz = hallZMin + 4.7; cz <= HALL_Z_MAX - 3.5; cz += 8.4) {
       const colE = new THREE.Mesh(colGeo, graphiteMat);
       colE.position.set(HALL_HALF_W - 0.3, CEIL_H / 2, cz);
       scene.add(colE);
@@ -682,16 +691,16 @@ export function EventHallway3D({
     const northPanelMat = new THREE.MeshBasicMaterial({ map: northTex });
 
     const northFrame = new THREE.Mesh(northFrameGeo, graphiteMat);
-    northFrame.position.set(0, 2.75, HALL_Z_MIN + 0.05);
+    northFrame.position.set(0, 2.75, hallZMin + 0.05);
     scene.add(northFrame);
 
     const northPanel = new THREE.Mesh(northPanelGeo, northPanelMat);
-    northPanel.position.set(0, 2.75, HALL_Z_MIN + 0.105);
+    northPanel.position.set(0, 2.75, hallZMin + 0.105);
     scene.add(northPanel);
 
     // Gallery lounge bench (warm oak seat + charcoal steel legs) in front of North wall
     const benchGroup = new THREE.Group();
-    benchGroup.position.set(0, 0, HALL_Z_MIN + 4.4);
+    benchGroup.position.set(0, 0, hallZMin + 4.4);
     const benchTop = new THREE.Mesh(
       new THREE.BoxGeometry(3.4, 0.09, 0.72),
       warmOakMat,
@@ -833,7 +842,12 @@ export function EventHallway3D({
 
       if (ev.coverImage) {
         const img = new Image();
-        img.crossOrigin = 'anonymous';
+        if (
+          !ev.coverImage.startsWith('data:') &&
+          !ev.coverImage.startsWith('blob:')
+        ) {
+          img.crossOrigin = 'anonymous';
+        }
         img.onload = () => {
           drawBespokeExhibitPoster(pCanvas, ev, idx, img);
           pTex.needsUpdate = true;
@@ -1257,7 +1271,7 @@ export function EventHallway3D({
           Math.min(HALL_HALF_W - 1.1, pose.x + playerVel.x * dt),
         );
         let nz = Math.max(
-          HALL_Z_MIN + 1.2,
+          hallZMin + 1.2,
           Math.min(HALL_Z_MAX - 1.2, pose.z + playerVel.z * dt),
         );
 
@@ -1361,6 +1375,16 @@ export function EventHallway3D({
       controlsRef.current = null;
     };
   }, [events]);
+
+  useEffect(() => {
+    if (!focusEventId) return;
+    const idx = events.findIndex((e) => e.id === focusEventId);
+    if (idx === -1) return;
+    const timer = window.setTimeout(() => {
+      controlsRef.current?.focusIndex(idx);
+    }, 180);
+    return () => window.clearTimeout(timer);
+  }, [focusEventId, events]);
 
   return (
     <div
