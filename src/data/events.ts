@@ -15,7 +15,10 @@ export interface ClubEvent {
   coverImage?: string;
   gallery?: string[];
   highlights?: string[];
+  outcomes?: string[];
+  teamMembers?: string[];
   organizers?: string[];
+  links?: Array<{ label: string; url: string }>;
   videoUrl?: string;
 }
 

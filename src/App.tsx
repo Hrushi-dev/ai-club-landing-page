@@ -5,6 +5,7 @@ import { EventsSection } from './components/EventsSection';
 import { TeamArchiveSection } from './components/TeamArchiveSection';
 import { ProjectExhibitionSection } from './components/ProjectExhibitionSection';
 import { CompletedArchiveSection } from './components/CompletedArchiveSection';
+import { JoinClubSection } from './components/JoinClubSection';
 import { MemberPortalModal } from './components/MemberPortalModal';
 import { INITIAL_PROJECTS, type ClubProject } from './data/projects';
 
@@ -30,6 +31,7 @@ export function App() {
         <TeamArchiveSection />
         <ProjectExhibitionSection projects={projects} />
         <CompletedArchiveSection />
+        <JoinClubSection />
       </main>
 
       <footer className="bg-[#141414] text-[#FAF9F5] border-t border-black/10 py-14 px-5 sm:px-10">
@@ -64,6 +66,9 @@ export function App() {
             </a>
             <a href="#archive" className="hover:text-white transition-colors">
               Archive
+            </a>
+            <a href="#join" className="hover:text-white transition-colors">
+              Join
             </a>
           </nav>
         </div>

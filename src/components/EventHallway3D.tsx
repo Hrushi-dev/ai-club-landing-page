@@ -9,68 +9,30 @@ interface EventHallway3DProps {
   onSwitchToList?: () => void;
 }
 
-interface PrintSlotMeta {
+interface ExhibitSlot {
+  index: number;
   mesh: THREE.Mesh;
   event: ClubEvent;
-  angle: number;
-  isOuter: boolean;
+  pos: THREE.Vector3;
+  rotY: number;
+  collider: { minX: number; maxX: number; minZ: number; maxZ: number };
 }
 
-interface Pose {
-  th: number;
-  r: number;
-  yaw: number;
+interface CamPose {
+  x: number;
   y: number;
+  z: number;
+  yaw: number;
   pitch: number;
 }
 
-const R_OUTER = 18;
-const R_INNER = 12.2;
-const WALL_H = 6.2;
-const PW = 1.36;
-const PH = (1.36 * 763) / 567;
-const PY = 1.95;
+const HALL_HALF_W = 12.6;
+const HALL_Z_MIN = -15.2;
+const HALL_Z_MAX = 11.4;
+const CEIL_H = 7.8;
 
-// Bounded curved corridor angles (forward = decreasing th)
-const TH_BACK = 0.45;
-const TH_END = -2.35;
-const TH_WALK_MAX = 0.28;
-const TH_WALK_MIN = TH_END + 0.22; // Stops player cleanly in front of the End Wall
-const STEP_ANGLE = 0.22;
-
-const POSTER_THEMES: Record<
-  ClubEvent['category'],
-  { bgTop: string; bgBot: string; ink: string; accent: string; sub: string }
-> = {
-  Workshop: {
-    bgTop: '#161B26',
-    bgBot: '#0E1118',
-    ink: '#FBF8F1',
-    accent: '#60A5FA',
-    sub: 'COMPLETED WORKSHOP',
-  },
-  Hackathon: {
-    bgTop: '#141414',
-    bgBot: '#212631',
-    ink: '#FAF9F5',
-    accent: '#3B82F6',
-    sub: 'COMPLETED HACKATHON',
-  },
-  Talk: {
-    bgTop: '#FAF5E8',
-    bgBot: '#EFE4CE',
-    ink: '#3A3550',
-    accent: '#2563EB',
-    sub: 'COMPLETED SEMINAR',
-  },
-  Competition: {
-    bgTop: '#1D2432',
-    bgBot: '#121722',
-    ink: '#FAF9F5',
-    accent: '#93C5FD',
-    sub: 'COMPLETED CHALLENGE',
-  },
-};
+const PW = 1.82;
+const PH = (1.82 * 763) / 567; // ~2.45 m museum poster height
 
 function isSmallScreen(): boolean {
   if (typeof window === 'undefined') return false;
@@ -79,54 +41,102 @@ function isSmallScreen(): boolean {
   ).matches;
 }
 
-function makeVerticalGradientTexture(
-  stops: Array<[number, string]>,
-): THREE.CanvasTexture {
-  const c = document.createElement('canvas');
-  c.width = 4;
-  c.height = 256;
-  const ctx = c.getContext('2d')!;
-  const grad = ctx.createLinearGradient(0, 0, 0, 256);
-  for (const [pos, col] of stops) grad.addColorStop(pos, col);
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, 4, 256);
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
-}
-
-function makeFloorTexture(): THREE.CanvasTexture {
+function makeTerrazzoFloorTexture(): THREE.CanvasTexture {
   const c = document.createElement('canvas');
   c.width = 1024;
   c.height = 1024;
   const ctx = c.getContext('2d')!;
-  const grad = ctx.createRadialGradient(
-    512,
-    512,
-    (512 * R_INNER) / R_OUTER,
-    512,
-    512,
-    512,
-  );
-  grad.addColorStop(0, '#EDD6B0');
-  grad.addColorStop(0.55, '#F3E1C3');
-  grad.addColorStop(1, '#EFDAB8');
-  ctx.fillStyle = grad;
+
+  ctx.fillStyle = '#EAE6DD';
   ctx.fillRect(0, 0, 1024, 1024);
+
+  // Subtle mineral stone / terrazzo aggregate flecks
+  for (let i = 0; i < 11000; i++) {
+    const rx = Math.abs((Math.sin(i * 19.31) * 43758.5453) % 1) * 1024;
+    const ry = Math.abs((Math.sin(i * 47.17) * 43758.5453) % 1) * 1024;
+    const tone = i % 5;
+    ctx.fillStyle =
+      tone === 0
+        ? 'rgba(255,255,255,0.45)'
+        : tone === 1
+          ? 'rgba(180,174,162,0.28)'
+          : 'rgba(130,126,118,0.16)';
+    ctx.fillRect(rx, ry, tone === 0 ? 2 : 1.5, tone === 0 ? 2 : 1.5);
+  }
+
+  // Clean architectural limestone/terrazzo slab joints
+  ctx.strokeStyle = 'rgba(145, 140, 130, 0.28)';
+  ctx.lineWidth = 2;
+  for (let p = 0; p <= 1024; p += 256) {
+    ctx.beginPath();
+    ctx.moveTo(p, 0);
+    ctx.lineTo(p, 1024);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(0, p);
+    ctx.lineTo(1024, p);
+    ctx.stroke();
+  }
+
   const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(6, 7);
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 }
 
-function makeRadialDiscTexture(
-  stops: Array<[number, string]>,
-): THREE.CanvasTexture {
+function makeArchitecturalPlasterTexture(): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = 512;
+  c.height = 512;
+  const ctx = c.getContext('2d')!;
+
+  const grad = ctx.createLinearGradient(0, 0, 0, 512);
+  grad.addColorStop(0, '#F5F3EE');
+  grad.addColorStop(0.55, '#EFECE5');
+  grad.addColorStop(1, '#E3DFD6');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 512, 512);
+
+  for (let i = 0; i < 4500; i++) {
+    const rx = Math.abs((Math.sin(i * 12.98) * 43758.5453) % 1) * 512;
+    const ry = Math.abs((Math.sin(i * 78.23) * 43758.5453) % 1) * 512;
+    ctx.fillStyle =
+      i % 2 === 0 ? 'rgba(255,255,255,0.2)' : 'rgba(140,136,128,0.06)';
+    ctx.fillRect(rx, ry, 2, 2);
+  }
+
+  // Subtle architectural panel seams
+  ctx.strokeStyle = 'rgba(160, 155, 145, 0.25)';
+  ctx.lineWidth = 1.5;
+  for (let x = 0; x <= 512; x += 256) {
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, 512);
+    ctx.stroke();
+  }
+
+  // Minimal dark anodized aluminum shadow-gap baseboard
+  ctx.fillStyle = '#2B2D31';
+  ctx.fillRect(0, 502, 512, 10);
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.repeat.set(5, 1);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function makeSoftShadowTexture(): THREE.CanvasTexture {
   const c = document.createElement('canvas');
   c.width = 256;
   c.height = 256;
   const ctx = c.getContext('2d')!;
-  const grad = ctx.createRadialGradient(128, 128, 0, 128, 128, 128);
-  for (const [pos, col] of stops) grad.addColorStop(pos, col);
+  const grad = ctx.createRadialGradient(128, 128, 28, 128, 128, 128);
+  grad.addColorStop(0, 'rgba(30, 32, 38, 0.28)');
+  grad.addColorStop(0.55, 'rgba(30, 32, 38, 0.11)');
+  grad.addColorStop(1, 'rgba(30, 32, 38, 0)');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 256, 256);
   const tex = new THREE.CanvasTexture(c);
@@ -157,16 +167,15 @@ function wrapLines(
   return lines;
 }
 
-function drawEventPosterCanvas(
+function drawBespokeExhibitPoster(
   canvas: HTMLCanvasElement,
   event: ClubEvent,
+  idx: number,
   loadedImage?: HTMLImageElement,
 ) {
   const w = canvas.width;
   const h = canvas.height;
   const ctx = canvas.getContext('2d')!;
-  const theme = POSTER_THEMES[event.category];
-
   ctx.clearRect(0, 0, w, h);
 
   if (loadedImage) {
@@ -186,164 +195,265 @@ function drawEventPosterCanvas(
     ctx.drawImage(loadedImage, dx, dy, dw, dh);
 
     const scrim = ctx.createLinearGradient(0, h * 0.45, 0, h);
-    scrim.addColorStop(0, 'rgba(14, 16, 22, 0)');
-    scrim.addColorStop(1, 'rgba(14, 16, 22, 0.88)');
+    scrim.addColorStop(0, 'rgba(20, 22, 26, 0)');
+    scrim.addColorStop(1, 'rgba(20, 22, 26, 0.88)');
     ctx.fillStyle = scrim;
     ctx.fillRect(0, 0, w, h);
 
-    ctx.fillStyle = '#FFFFFF';
+    ctx.fillStyle = '#E8E3D9';
     ctx.font = '600 22px "JetBrains Mono", ui-monospace, monospace';
-    ctx.fillText(`COMPLETED • ${event.accentLabel}`, 44, h - 138);
+    ctx.fillText(`${event.category.toUpperCase()} • ${event.accentLabel}`, 52, h - 165);
 
-    ctx.font = '700 40px "Bricolage Grotesque", "Instrument Sans", sans-serif';
-    const lines = wrapLines(ctx, event.title, w - 88, 2);
-    lines.forEach((line, idx) => {
-      ctx.fillText(line, 44, h - 86 + idx * 46);
-    });
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = '700 46px "Bricolage Grotesque", "Instrument Sans", sans-serif';
+    const lines = wrapLines(ctx, event.title, w - 104, 2);
+    lines.forEach((line, i) => ctx.fillText(line, 52, h - 106 + i * 52));
     return;
   }
 
-  const grad = ctx.createLinearGradient(0, 0, w, h);
-  grad.addColorStop(0, theme.bgTop);
-  grad.addColorStop(1, theme.bgBot);
-  ctx.fillStyle = grad;
+  if (event.id === 'EVT-2025-04' || (event.category === 'Talk' && idx % 2 === 0)) {
+    // Architectural Swiss Monograph (Bone paper + Neural schematic)
+    ctx.fillStyle = '#FAF7F0';
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.fillStyle = '#141619';
+    ctx.fillRect(50, 50, w - 100, 2);
+    ctx.font = '600 20px "JetBrains Mono", ui-monospace, monospace';
+    ctx.fillText(`EXHIBIT 0${idx + 1} // ${event.accentLabel}`, 50, 90);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#2563EB';
+    ctx.fillText(event.category.toUpperCase(), w - 50, 90);
+    ctx.textAlign = 'left';
+
+    const cx = w * 0.5;
+    const cy = h * 0.41;
+    const layers = [
+      [cy - 135, 3],
+      [cy - 45, 5],
+      [cy + 45, 5],
+      [cy + 135, 3],
+    ];
+    const layerCoords: Array<Array<[number, number]>> = layers.map(([ly, cnt]) => {
+      const span = (cnt - 1) * 92;
+      return Array.from({ length: cnt }, (_, k) => [cx - span / 2 + k * 92, ly]);
+    });
+
+    ctx.strokeStyle = 'rgba(20, 22, 25, 0.14)';
+    ctx.lineWidth = 1.4;
+    for (let l = 0; l < layerCoords.length - 1; l++) {
+      for (const [x1, y1] of layerCoords[l]) {
+        for (const [x2, y2] of layerCoords[l + 1]) {
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.stroke();
+        }
+      }
+    }
+
+    ctx.strokeStyle = '#2563EB';
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(layerCoords[0][1][0], layerCoords[0][1][1]);
+    ctx.bezierCurveTo(
+      cx + 225,
+      cy - 90,
+      cx + 225,
+      cy + 90,
+      layerCoords[3][1][0],
+      layerCoords[3][1][1],
+    );
+    ctx.stroke();
+
+    layerCoords.forEach((pts, li) => {
+      pts.forEach(([nx, ny], ni) => {
+        ctx.fillStyle = li === 0 || li === 3 || ni === 2 ? '#141619' : '#FAF7F0';
+        ctx.strokeStyle = '#141619';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(nx, ny, 8.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      });
+    });
+
+    ctx.fillStyle = '#141619';
+    ctx.font = 'italic 600 54px Georgia, "Newsreader", serif';
+    const titleLines = wrapLines(ctx, event.title, w - 100, 3);
+    titleLines.forEach((line, i) => ctx.fillText(line, 50, h - 270 + i * 58));
+
+    ctx.fillStyle = 'rgba(20, 22, 25, 0.68)';
+    ctx.font = '400 22px "Instrument Sans", sans-serif';
+    const sumLines = wrapLines(ctx, event.summary, w - 100, 2);
+    sumLines.forEach((line, i) => ctx.fillText(line, 50, h - 122 + i * 30));
+
+    ctx.fillStyle = 'rgba(20, 22, 25, 0.18)';
+    ctx.fillRect(50, h - 68, w - 100, 1.5);
+    ctx.fillStyle = '#141619';
+    ctx.font = '500 18px "JetBrains Mono", ui-monospace, monospace';
+    ctx.fillText(`${event.date.toUpperCase()}  •  ${event.venue}`, 50, h - 40);
+    return;
+  }
+
+  if (event.id === 'EVT-2025-05' || event.category === 'Competition') {
+    // Contemporary Editorial Graphite & Warm Amber Topographic Poster
+    ctx.fillStyle = '#1C1E22';
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.fillStyle = '#D97736';
+    ctx.fillRect(50, 50, w - 100, 8);
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(50, 134, w - 100, 370);
+    ctx.clip();
+    ctx.fillStyle = '#141619';
+    ctx.fillRect(50, 134, w - 100, 370);
+
+    for (let ring = 1; ring <= 9; ring++) {
+      ctx.strokeStyle =
+        ring === 4
+          ? '#2563EB'
+          : ring % 2 === 0
+            ? 'rgba(244, 241, 234, 0.24)'
+            : 'rgba(217, 119, 54, 0.36)';
+      ctx.lineWidth = ring === 4 ? 2.6 : 1.3;
+      ctx.beginPath();
+      for (let t = 0; t <= 64; t++) {
+        const a = (t / 64) * Math.PI * 2;
+        const wobble =
+          1 +
+          0.16 * Math.sin(a * 3 + ring * 0.4) +
+          0.08 * Math.cos(a * 5 - ring * 0.3);
+        const rx = ring * 28 * wobble;
+        const ry = ring * 20 * wobble;
+        const px = w * 0.54 + Math.cos(a) * rx;
+        const py = 319 + Math.sin(a) * ry;
+        if (t === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    ctx.fillStyle = '#E8E3D9';
+    ctx.font = '600 20px "JetBrains Mono", ui-monospace, monospace';
+    ctx.fillText(`EXHIBIT 0${idx + 1} // ${event.accentLabel}`, 50, 102);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#D97736';
+    ctx.fillText(event.category.toUpperCase(), w - 50, 102);
+    ctx.textAlign = 'left';
+
+    ctx.fillStyle = '#FAF7F0';
+    ctx.font = '700 48px "Bricolage Grotesque", "Instrument Sans", sans-serif';
+    const titleLines = wrapLines(ctx, event.title, w - 100, 3);
+    titleLines.forEach((line, i) => ctx.fillText(line, 50, 578 + i * 54));
+
+    ctx.fillStyle = 'rgba(250, 247, 240, 0.72)';
+    ctx.font = '400 22px "Instrument Sans", sans-serif';
+    const sumLines = wrapLines(ctx, event.summary, w - 100, 2);
+    sumLines.forEach((line, i) => ctx.fillText(line, 50, 720 + i * 30));
+
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
+    ctx.fillRect(50, h - 68, w - 100, 1.5);
+    ctx.fillStyle = '#E8E3D9';
+    ctx.font = '500 18px "JetBrains Mono", ui-monospace, monospace';
+    ctx.fillText(`${event.date.toUpperCase()}  •  ${event.venue}`, 50, h - 40);
+    return;
+  }
+
+  // Fallback architectural Swiss poster for additional events
+  ctx.fillStyle = '#FFFFFF';
   ctx.fillRect(0, 0, w, h);
-
-  ctx.strokeStyle =
-    event.category === 'Talk'
-      ? 'rgba(58, 53, 80, 0.12)'
-      : 'rgba(255, 255, 255, 0.08)';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.arc(w * 0.78, h * 0.3, 185, 0, Math.PI * 2);
-  ctx.stroke();
-
-  ctx.strokeStyle = theme.accent;
-  ctx.globalAlpha = 0.55;
-  ctx.lineWidth = 2.5;
-  ctx.beginPath();
-  ctx.arc(w * 0.78, h * 0.3, 112, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.globalAlpha = 1;
-
-  ctx.strokeStyle =
-    event.category === 'Talk'
-      ? 'rgba(58, 53, 80, 0.18)'
-      : 'rgba(255, 255, 255, 0.14)';
-  ctx.lineWidth = 1.5;
-  ctx.strokeRect(28, 28, w - 56, h - 56);
-
-  ctx.fillStyle = theme.accent;
-  ctx.font = '600 20px "JetBrains Mono", ui-monospace, monospace';
-  ctx.fillText(theme.sub, 56, 86);
-
-  ctx.textAlign = 'right';
-  ctx.fillStyle = theme.ink;
-  ctx.globalAlpha = 0.65;
-  ctx.fillText(event.accentLabel, w - 56, 86);
-  ctx.globalAlpha = 1;
-  ctx.textAlign = 'left';
-
-  ctx.fillStyle =
-    event.category === 'Talk'
-      ? 'rgba(58, 53, 80, 0.08)'
-      : 'rgba(255, 255, 255, 0.1)';
-  ctx.fillRect(56, 118, 224, 36);
-  ctx.fillStyle = theme.ink;
-  ctx.font = '500 17px "JetBrains Mono", ui-monospace, monospace';
-  ctx.fillText('ARCHIVE EDITION', 74, 142);
-
-  ctx.fillStyle = theme.ink;
-  ctx.globalAlpha = 0.08;
-  ctx.font = '800 200px "Bricolage Grotesque", sans-serif';
-  ctx.fillText(event.accentLabel.slice(-2), 48, h * 0.56);
-  ctx.globalAlpha = 1;
-
-  ctx.fillStyle = theme.ink;
-  ctx.font = '700 46px "Bricolage Grotesque", "Instrument Sans", sans-serif';
-  const titleLines = wrapLines(ctx, event.title, w - 112, 3);
-  const startY = h - 255;
-  titleLines.forEach((line, idx) => {
-    ctx.fillText(line, 56, startY + idx * 54);
-  });
-
-  ctx.fillStyle = theme.ink;
-  ctx.globalAlpha = 0.2;
-  ctx.fillRect(56, h - 135, w - 112, 1.5);
-  ctx.globalAlpha = 1;
-
-  ctx.fillStyle = theme.accent;
-  ctx.font = '600 20px "JetBrains Mono", ui-monospace, monospace';
-  ctx.fillText(`${event.date.toUpperCase()}  •  ${event.time}`, 56, h - 94);
-
-  ctx.fillStyle = theme.ink;
-  ctx.globalAlpha = 0.72;
-  ctx.font = '400 20px "Instrument Sans", sans-serif';
-  const venueLabel = event.isOnline ? 'Online Session' : event.venue;
-  const venueLines = wrapLines(ctx, venueLabel, w - 112, 1);
-  if (venueLines[0]) ctx.fillText(venueLines[0], 56, h - 58);
-  ctx.globalAlpha = 1;
+  ctx.fillStyle = '#2563EB';
+  ctx.fillRect(50, 50, 76, 8);
+  ctx.fillStyle = '#141619';
+  ctx.font = '700 48px "Bricolage Grotesque", sans-serif';
+  wrapLines(ctx, event.title, w - 100, 3).forEach((l, i) =>
+    ctx.fillText(l, 50, 220 + i * 56),
+  );
+  ctx.fillStyle = 'rgba(20, 22, 25, 0.72)';
+  ctx.font = '400 23px "Instrument Sans", sans-serif';
+  wrapLines(ctx, event.summary, w - 100, 3).forEach((l, i) =>
+    ctx.fillText(l, 50, 460 + i * 32),
+  );
+  ctx.fillStyle = '#52525B';
+  ctx.font = '500 19px "JetBrains Mono", monospace';
+  ctx.fillText(`${event.date.toUpperCase()} • ${event.venue}`, 50, h - 54);
 }
 
-function drawWallPlaqueCanvas(canvas: HTMLCanvasElement, event: ClubEvent) {
+function drawLecternPlaque(canvas: HTMLCanvasElement, event: ClubEvent, idx: number) {
   const w = canvas.width;
   const h = canvas.height;
   const ctx = canvas.getContext('2d')!;
-  ctx.clearRect(0, 0, w, h);
 
-  ctx.fillStyle = '#3A3550';
-  ctx.font = '500 42px "Instrument Sans", Georgia, serif';
-  ctx.fillText(`${event.category} • Completed`, 18, 66);
+  ctx.fillStyle = '#FAF7F0';
+  ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = 'rgba(20, 22, 25, 0.15)';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(4, 4, w - 8, h - 8);
 
-  ctx.font = 'italic 500 46px Georgia, "Newsreader", serif';
-  const shortTitle =
-    event.title.length > 26 ? `${event.title.slice(0, 24)}…` : event.title;
-  ctx.fillText(shortTitle, 18, 134);
+  ctx.fillStyle = '#2563EB';
+  ctx.fillRect(36, 36, 8, 36);
 
-  ctx.fillStyle = 'rgba(58, 53, 80, 0.7)';
-  ctx.font = '400 28px "JetBrains Mono", ui-monospace, monospace';
-  ctx.fillText(`${event.date.toUpperCase()} · ${event.accentLabel}`, 18, 200);
+  ctx.fillStyle = '#52525B';
+  ctx.font = '600 22px "JetBrains Mono", ui-monospace, monospace';
+  ctx.fillText(
+    `0${idx + 1}  •  ${event.category.toUpperCase()}  •  ${event.date.toUpperCase()}`,
+    58,
+    62,
+  );
+
+  ctx.fillStyle = '#141619';
+  ctx.font = '700 40px "Bricolage Grotesque", "Instrument Sans", sans-serif';
+  wrapLines(ctx, event.title, w - 72, 2).forEach((line, i) =>
+    ctx.fillText(line, 36, 126 + i * 46),
+  );
+
+  ctx.fillStyle = 'rgba(20, 22, 25, 0.72)';
+  ctx.font = '400 24px "Instrument Sans", sans-serif';
+  wrapLines(ctx, event.summary, w - 72, 3).forEach((line, i) =>
+    ctx.fillText(line, 36, 232 + i * 32),
+  );
+
+  ctx.fillStyle = '#2563EB';
+  ctx.font = '600 20px "JetBrains Mono", ui-monospace, monospace';
+  ctx.fillText('CLICK POSTER TO INSPECT FULL ARCHIVE →', 36, h - 36);
 }
 
-function drawEndWallPlaqueCanvas(canvas: HTMLCanvasElement) {
+function drawNorthFeatureWallCanvas(canvas: HTMLCanvasElement) {
   const w = canvas.width;
   const h = canvas.height;
   const ctx = canvas.getContext('2d')!;
 
-  const grad = ctx.createLinearGradient(0, 0, w, h);
-  grad.addColorStop(0, '#FFFDF7');
-  grad.addColorStop(1, '#F6ECD8');
-  ctx.fillStyle = grad;
+  ctx.fillStyle = '#FAF7F0';
   ctx.fillRect(0, 0, w, h);
 
-  ctx.strokeStyle = 'rgba(58, 53, 80, 0.18)';
+  ctx.strokeStyle = 'rgba(20, 22, 25, 0.14)';
   ctx.lineWidth = 4;
   ctx.strokeRect(28, 28, w - 56, h - 56);
 
   ctx.textAlign = 'center';
   ctx.fillStyle = '#2563EB';
-  ctx.font = '600 28px "JetBrains Mono", ui-monospace, monospace';
-  ctx.fillText('END OF ARCHIVE CORRIDOR', w / 2, 165);
+  ctx.font = '600 24px "JetBrains Mono", ui-monospace, monospace';
+  ctx.fillText('RUAS AI CLUB • EXHIBITION PAVILION', w / 2, 165);
 
-  ctx.fillStyle = '#3A3550';
-  ctx.font = '700 108px "Bricolage Grotesque", "Instrument Sans", sans-serif';
+  ctx.fillStyle = '#141619';
+  ctx.font = '700 94px "Bricolage Grotesque", "Instrument Sans", sans-serif';
   ctx.fillText('MORE EVENTS', w / 2, 315);
-  ctx.fillText('COMING SOON', w / 2, 425);
+  ctx.fillText('COMING SOON', w / 2, 422);
 
-  ctx.fillStyle = 'rgba(58, 53, 80, 0.25)';
-  ctx.fillRect(w / 2 - 120, 480, 240, 2);
+  ctx.fillStyle = 'rgba(20, 22, 25, 0.2)';
+  ctx.fillRect(w / 2 - 90, 478, 180, 2);
 
-  ctx.fillStyle = 'rgba(58, 53, 80, 0.72)';
+  ctx.fillStyle = 'rgba(20, 22, 25, 0.68)';
   ctx.font = '400 30px "Instrument Sans", sans-serif';
   ctx.fillText(
-    'Future RUAS AI Club sprints, talks, and workshops will be framed here.',
+    'Future workshops, research talks, and build sprints will be curated here.',
     w / 2,
-    555,
+    552,
   );
-
-  ctx.fillStyle = 'rgba(58, 53, 80, 0.55)';
-  ctx.font = '500 24px "JetBrains Mono", ui-monospace, monospace';
-  ctx.fillText('USE S TO WALK BACK  •  ESC TO EXIT FULLSCREEN', w / 2, 625);
   ctx.textAlign = 'left';
 }
 
@@ -357,7 +467,7 @@ export function EventHallway3D({
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
   const [focusedEvent, setFocusedEvent] = useState<ClubEvent | null>(null);
-  const [nearEndWall, setNearEndWall] = useState(false);
+  const [activeExhibitIdx, setActiveExhibitIdx] = useState(0);
   const [veilOpacity, setVeilOpacity] = useState(1);
 
   const isFullscreenRef = useRef(false);
@@ -366,11 +476,11 @@ export function EventHallway3D({
   onSelectRef.current = onSelectEvent;
 
   const controlsRef = useRef<{
-    step: (dir: number) => void;
-    stepBack: () => void;
+    focusIndex: (idx: number) => void;
+    cycleExhibit: (delta: number) => void;
+    resetOverview: () => void;
   } | null>(null);
 
-  // Lock body scroll when fullscreen player mode is active
   useEffect(() => {
     if (!isFullscreen) return;
     const prev = document.body.style.overflow;
@@ -389,36 +499,18 @@ export function EventHallway3D({
     ).matches;
     let small = isSmallScreen();
 
-    const walkOffset = () => (small ? 0.16 : 0.14);
-    const getWalkPose = (th: number): Pose => ({
-      th,
-      r: small ? 15.4 : 15.6,
-      yaw: small ? -0.42 : -0.3,
-      y: small ? 1.9 : 1.92,
-      pitch: small ? -0.1 : -0.12,
-    });
-    const getFocusPose = (angle: number, isOuter: boolean): Pose => ({
-      th: angle,
-      r: isOuter
-        ? R_OUTER - (small ? 5.2 : 4.26)
-        : R_INNER + (small ? 5.2 : 4.26),
-      yaw: isOuter ? Math.PI / 2 : -Math.PI / 2,
-      y: small ? PY - 1.05 : PY - 0.52,
-      pitch: 0,
-    });
-
-    // Scene, camera, renderer
+    // Open sunlit contemporary museum scene
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color('#FFF9EC');
-    scene.fog = new THREE.Fog('#FFF9EC', 10, 46);
+    scene.background = new THREE.Color('#EFF2F6');
+    scene.fog = new THREE.Fog('#F2F0EA', 28, 68);
 
     const w0 = Math.max(1, container.clientWidth);
     const h0 = Math.max(1, container.clientHeight);
     const camera = new THREE.PerspectiveCamera(
-      w0 >= h0 ? 56 : 70,
+      w0 >= h0 ? 52 : 66,
       w0 / h0,
       0.05,
-      100,
+      120,
     );
 
     const renderer = new THREE.WebGLRenderer({
@@ -428,7 +520,8 @@ export function EventHallway3D({
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(w0, h0);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.NoToneMapping;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.06;
     renderer.domElement.style.display = 'block';
     renderer.domElement.style.width = '100%';
     renderer.domElement.style.height = '100%';
@@ -436,351 +529,431 @@ export function EventHallway3D({
 
     const disposables: Array<{ dispose: () => void }> = [];
 
-    // Ring corridor surfaces (unlit MeshBasicMaterial + studio gradient textures)
-    const outerWallTex = makeVerticalGradientTexture([
-      [0, '#F5EBD8'],
-      [0.2, '#FBF3E3'],
-      [0.6, '#FBF3E3'],
-      [0.86, '#F8EDD9'],
-      [1, '#EFDFC4'],
-    ]);
-    const outerWallGeo = new THREE.CylinderGeometry(
-      R_OUTER,
-      R_OUTER,
-      WALL_H,
-      160,
-      1,
-      true,
-    );
-    const outerWallMat = new THREE.MeshBasicMaterial({
-      map: outerWallTex,
-      side: THREE.BackSide,
+    // Natural White Daylight + Warm Architectural Museum Lighting
+    const hemi = new THREE.HemisphereLight(0xffffff, 0xd8d3c8, 1.35);
+    scene.add(hemi);
+
+    const sunDaylight = new THREE.DirectionalLight(0xfffaf0, 0.95);
+    sunDaylight.position.set(-16, 12, 6); // Streams softly from West glass curtain wall
+    scene.add(sunDaylight);
+
+    const fillLight = new THREE.DirectionalLight(0xf4f7fb, 0.45);
+    fillLight.position.set(12, 8, 10);
+    scene.add(fillLight);
+
+    // Architectural Materials
+    const floorTex = makeTerrazzoFloorTexture();
+    const plasterTex = makeArchitecturalPlasterTexture();
+    const shadowTex = makeSoftShadowTexture();
+
+    const floorMat = new THREE.MeshStandardMaterial({
+      map: floorTex,
+      roughness: 0.34,
+      metalness: 0.06,
     });
-    const outerWall = new THREE.Mesh(outerWallGeo, outerWallMat);
-    outerWall.position.y = WALL_H / 2;
-    scene.add(outerWall);
-
-    const innerWallTex = makeVerticalGradientTexture([
-      [0, '#F7EEDD'],
-      [0.3, '#FFFAF0'],
-      [0.8, '#FDF5E6'],
-      [1, '#F1E1C6'],
-    ]);
-    const innerWallGeo = new THREE.CylinderGeometry(
-      R_INNER,
-      R_INNER,
-      WALL_H,
-      120,
-      1,
-      true,
-    );
-    const innerWallMat = new THREE.MeshBasicMaterial({
-      map: innerWallTex,
-      side: THREE.FrontSide,
+    const wallMat = new THREE.MeshStandardMaterial({
+      map: plasterTex,
+      roughness: 0.88,
+      metalness: 0.02,
     });
-    const innerWall = new THREE.Mesh(innerWallGeo, innerWallMat);
-    innerWall.position.y = WALL_H / 2;
-    scene.add(innerWall);
-
-    const floorTex = makeFloorTexture();
-    const floorGeo = new THREE.CircleGeometry(R_OUTER, 160);
-    const floorMat = new THREE.MeshBasicMaterial({ map: floorTex });
-    const floor = new THREE.Mesh(floorGeo, floorMat);
-    floor.rotation.x = -Math.PI / 2;
-    scene.add(floor);
-
-    const ceilGeo = new THREE.CircleGeometry(R_OUTER, 160);
-    const ceilMat = new THREE.MeshBasicMaterial({
-      color: '#FAF1E0',
-      side: THREE.BackSide,
+    const graphiteMat = new THREE.MeshStandardMaterial({
+      color: '#26282C',
+      roughness: 0.42,
+      metalness: 0.55,
     });
-    const ceiling = new THREE.Mesh(ceilGeo, ceilMat);
-    ceiling.rotation.x = -Math.PI / 2;
-    ceiling.position.y = WALL_H;
-    scene.add(ceiling);
-
-    // Physical End Wall ("More Events Coming Soon") + Entrance Back Wall
-    const corridorSpan = R_OUTER - R_INNER + 0.1;
-    const midR = (R_OUTER + R_INNER) / 2;
-
-    const endWallGeo = new THREE.PlaneGeometry(corridorSpan, WALL_H);
-    const endWallMat = new THREE.MeshBasicMaterial({
-      map: outerWallTex,
+    const warmOakMat = new THREE.MeshStandardMaterial({
+      color: '#C7A983',
+      roughness: 0.62,
+      metalness: 0.04,
+    });
+    const glassMat = new THREE.MeshPhysicalMaterial({
+      color: '#DCE7F0',
+      transparent: true,
+      opacity: 0.24,
+      roughness: 0.08,
+      metalness: 0.05,
       side: THREE.DoubleSide,
     });
 
-    const createEndCap = (angle: number, faceForward: boolean) => {
-      const cap = new THREE.Group();
-      const cx = midR * Math.cos(angle);
-      const cz = midR * Math.sin(angle);
-      cap.position.set(cx, WALL_H / 2, cz);
-      // Orient perpendicular to radial chord along corridor tangent
-      const tanX = Math.sin(angle) * (faceForward ? -1 : 1);
-      const tanZ = -Math.cos(angle) * (faceForward ? -1 : 1);
-      cap.lookAt(cx + tanX, WALL_H / 2, cz + tanZ);
-
-      const wallMesh = new THREE.Mesh(endWallGeo, endWallMat);
-      cap.add(wallMesh);
-      scene.add(cap);
-      return cap;
-    };
-
-    // End wall at TH_END facing back toward incoming player (+tangent direction)
-    const endCap = createEndCap(TH_END, false);
-    // Entrance back wall at TH_BACK facing forward along corridor
-    createEndCap(TH_BACK, true);
-
-    // End Wall Plaque ("MORE EVENTS COMING SOON")
-    const endPlaqueCanvas = document.createElement('canvas');
-    endPlaqueCanvas.width = 1400;
-    endPlaqueCanvas.height = 740;
-    drawEndWallPlaqueCanvas(endPlaqueCanvas);
-    const endPlaqueTex = new THREE.CanvasTexture(endPlaqueCanvas);
-    endPlaqueTex.colorSpace = THREE.SRGBColorSpace;
-    const endPlaqueGeo = new THREE.PlaneGeometry(4.4, 2.32);
-    const endPlaqueMat = new THREE.MeshBasicMaterial({ map: endPlaqueTex });
-    const endPlaqueFrameGeo = new THREE.BoxGeometry(4.54, 2.46, 0.08);
-    const endPlaqueFrameMat = new THREE.MeshBasicMaterial({ color: '#D3AA72' });
-
-    const endFrameMesh = new THREE.Mesh(endPlaqueFrameGeo, endPlaqueFrameMat);
-    endFrameMesh.position.set(0, -0.75, 0.04);
-    endCap.add(endFrameMesh);
-
-    const endPlaqueMesh = new THREE.Mesh(endPlaqueGeo, endPlaqueMat);
-    endPlaqueMesh.position.set(0, -0.75, 0.09);
-    endCap.add(endPlaqueMesh);
-
     disposables.push(
-      outerWallTex,
-      outerWallGeo,
-      outerWallMat,
-      innerWallTex,
-      innerWallGeo,
-      innerWallMat,
       floorTex,
-      floorGeo,
+      plasterTex,
+      shadowTex,
       floorMat,
-      ceilGeo,
-      ceilMat,
-      endWallGeo,
-      endWallMat,
-      endPlaqueTex,
-      endPlaqueGeo,
-      endPlaqueMat,
-      endPlaqueFrameGeo,
-      endPlaqueFrameMat,
+      wallMat,
+      graphiteMat,
+      warmOakMat,
+      glassMat,
     );
 
-    // Shared frame/halo/shadow geometries & textures
-    const haloTex = makeRadialDiscTexture([
-      [0, 'rgba(255,255,255,0.95)'],
-      [0.35, 'rgba(255,255,255,0.95)'],
-      [1, 'rgba(255,255,255,0)'],
-    ]);
-    const shadowTex = makeRadialDiscTexture([
-      [0, 'rgba(120,90,50,0.28)'],
-      [0.25, 'rgba(120,90,50,0.28)'],
-      [1, 'rgba(120,90,50,0)'],
-    ]);
-    const haloGeo = new THREE.PlaneGeometry(2.1 * PW, 1.75 * PH);
-    const haloMat = new THREE.MeshBasicMaterial({
-      map: haloTex,
-      transparent: true,
-      depthWrite: false,
-      fog: true,
+    // 1. Wide Open Terrazzo Exhibition Floor (26 m x 28 m)
+    const hallW = HALL_HALF_W * 2;
+    const hallD = HALL_Z_MAX - HALL_Z_MIN;
+    const hallCenterZ = (HALL_Z_MAX + HALL_Z_MIN) / 2;
+
+    const floorGeo = new THREE.PlaneGeometry(hallW, hallD);
+    const floorMesh = new THREE.Mesh(floorGeo, floorMat);
+    floorMesh.rotation.x = -Math.PI / 2;
+    floorMesh.position.set(0, 0, hallCenterZ);
+    scene.add(floorMesh);
+
+    // 2. East Concrete/Plaster Wall & South Entrance Wall
+    const eastWallGeo = new THREE.PlaneGeometry(hallD, CEIL_H);
+    const eastWall = new THREE.Mesh(eastWallGeo, wallMat);
+    eastWall.rotation.y = -Math.PI / 2;
+    eastWall.position.set(HALL_HALF_W, CEIL_H / 2, hallCenterZ);
+    scene.add(eastWall);
+
+    const endWallGeo = new THREE.PlaneGeometry(hallW, CEIL_H);
+    const northWall = new THREE.Mesh(endWallGeo, wallMat);
+    northWall.position.set(0, CEIL_H / 2, HALL_Z_MIN);
+    scene.add(northWall);
+
+    const southWall = new THREE.Mesh(endWallGeo, wallMat);
+    southWall.rotation.y = Math.PI;
+    southWall.position.set(0, CEIL_H / 2, HALL_Z_MAX);
+    scene.add(southWall);
+
+    // 3. West Floor-to-Ceiling Architectural Glass Curtain Wall + Courtyard Silhouettes
+    const glassWallGeo = new THREE.PlaneGeometry(hallD, CEIL_H);
+    const glassWall = new THREE.Mesh(glassWallGeo, glassMat);
+    glassWall.rotation.y = Math.PI / 2;
+    glassWall.position.set(-HALL_HALF_W, CEIL_H / 2, hallCenterZ);
+    scene.add(glassWall);
+
+    const mullionGeo = new THREE.BoxGeometry(0.14, CEIL_H, 0.18);
+    for (let z = HALL_Z_MIN; z <= HALL_Z_MAX + 0.01; z += 3.8) {
+      const m = new THREE.Mesh(mullionGeo, graphiteMat);
+      m.position.set(-HALL_HALF_W + 0.05, CEIL_H / 2, z);
+      scene.add(m);
+    }
+    const transomGeo = new THREE.BoxGeometry(0.12, 0.12, hallD);
+    const transom = new THREE.Mesh(transomGeo, graphiteMat);
+    transom.position.set(-HALL_HALF_W + 0.05, 4.8, hallCenterZ);
+    scene.add(transom);
+
+    // Soft distant exterior courtyard plane outside glass so looking out feels bright & airy
+    const extGroundGeo = new THREE.PlaneGeometry(40, 60);
+    const extGroundMat = new THREE.MeshBasicMaterial({ color: '#E2E6EB' });
+    const extGround = new THREE.Mesh(extGroundGeo, extGroundMat);
+    extGround.rotation.x = -Math.PI / 2;
+    extGround.position.set(-HALL_HALF_W - 20, -0.05, hallCenterZ);
+    scene.add(extGround);
+
+    // 4. High Coffered Skylight Ceiling (7.8 m high)
+    const ceilBeamGeo = new THREE.BoxGeometry(hallW, 0.36, 0.28);
+    const ceilBeamMat = new THREE.MeshStandardMaterial({
+      color: '#DCD8CF',
+      roughness: 0.78,
+      metalness: 0.08,
     });
-    const shadowGeo = new THREE.PlaneGeometry(1.25 * PW, 1.18 * PH);
-    const shadowMat = new THREE.MeshBasicMaterial({
-      map: shadowTex,
-      transparent: true,
-      depthWrite: false,
-    });
-    const frameGeo = new THREE.BoxGeometry(PW + 0.07, PH + 0.07, 0.06);
-    const frameMat = new THREE.MeshBasicMaterial({ color: '#D3AA72' });
-    const printGeo = new THREE.PlaneGeometry(PW, PH);
-    const labelGeo = new THREE.PlaneGeometry(0.92, (0.92 * 260) / 640);
+    const skylightGeo = new THREE.PlaneGeometry(hallW - 1.2, 3.2);
+    const skylightMat = new THREE.MeshBasicMaterial({ color: '#FFFDF8' });
+
+    for (let z = HALL_Z_MIN + 1.8; z <= HALL_Z_MAX - 1.0; z += 4.2) {
+      const beam = new THREE.Mesh(ceilBeamGeo, ceilBeamMat);
+      beam.position.set(0, CEIL_H - 0.18, z);
+      scene.add(beam);
+
+      const sky = new THREE.Mesh(skylightGeo, skylightMat);
+      sky.rotation.x = Math.PI / 2;
+      sky.position.set(0, CEIL_H - 0.02, z + 2.1);
+      scene.add(sky);
+    }
+
+    // Structural architectural columns inside the hall framing the skylight bays
+    const colGeo = new THREE.BoxGeometry(0.46, CEIL_H, 0.46);
+    for (const cz of [-10.5, -2.1, 6.3]) {
+      const colE = new THREE.Mesh(colGeo, graphiteMat);
+      colE.position.set(HALL_HALF_W - 0.3, CEIL_H / 2, cz);
+      scene.add(colE);
+    }
+
+    // 5. North Feature Wall ("MORE EVENTS COMING SOON") + Minimalist Gallery Bench
+    const northCanvas = document.createElement('canvas');
+    northCanvas.width = 1600;
+    northCanvas.height = 900;
+    drawNorthFeatureWallCanvas(northCanvas);
+    const northTex = new THREE.CanvasTexture(northCanvas);
+    northTex.colorSpace = THREE.SRGBColorSpace;
+
+    const northFrameGeo = new THREE.BoxGeometry(5.6, 3.2, 0.08);
+    const northPanelGeo = new THREE.PlaneGeometry(5.4, 3.04);
+    const northPanelMat = new THREE.MeshBasicMaterial({ map: northTex });
+
+    const northFrame = new THREE.Mesh(northFrameGeo, graphiteMat);
+    northFrame.position.set(0, 2.75, HALL_Z_MIN + 0.05);
+    scene.add(northFrame);
+
+    const northPanel = new THREE.Mesh(northPanelGeo, northPanelMat);
+    northPanel.position.set(0, 2.75, HALL_Z_MIN + 0.105);
+    scene.add(northPanel);
+
+    // Gallery lounge bench (warm oak seat + charcoal steel legs) in front of North wall
+    const benchGroup = new THREE.Group();
+    benchGroup.position.set(0, 0, HALL_Z_MIN + 4.4);
+    const benchTop = new THREE.Mesh(
+      new THREE.BoxGeometry(3.4, 0.09, 0.72),
+      warmOakMat,
+    );
+    benchTop.position.y = 0.46;
+    benchGroup.add(benchTop);
+    for (const lx of [-1.35, 1.35]) {
+      const leg = new THREE.Mesh(
+        new THREE.BoxGeometry(0.08, 0.42, 0.62),
+        graphiteMat,
+      );
+      leg.position.set(lx, 0.21, 0);
+      benchGroup.add(leg);
+    }
+    const benchShadow = new THREE.Mesh(
+      new THREE.PlaneGeometry(4.2, 1.4),
+      new THREE.MeshBasicMaterial({
+        map: shadowTex,
+        transparent: true,
+        depthWrite: false,
+      }),
+    );
+    benchShadow.rotation.x = -Math.PI / 2;
+    benchShadow.position.y = 0.005;
+    benchGroup.add(benchShadow);
+    scene.add(benchGroup);
 
     disposables.push(
-      haloTex,
-      shadowTex,
-      haloGeo,
-      haloMat,
-      shadowGeo,
-      shadowMat,
-      frameGeo,
-      frameMat,
-      printGeo,
-      labelGeo,
+      floorGeo,
+      eastWallGeo,
+      endWallGeo,
+      glassWallGeo,
+      mullionGeo,
+      transomGeo,
+      extGroundGeo,
+      extGroundMat,
+      ceilBeamGeo,
+      ceilBeamMat,
+      skylightGeo,
+      skylightMat,
+      colGeo,
+      northTex,
+      northFrameGeo,
+      northPanelGeo,
+      northPanelMat,
     );
 
-    // Build poster + plaque textures for completed events
+    // 6. Freestanding Curated Exhibition Monoliths across the Open Floor
     const maxAniso = renderer.capabilities.getMaxAnisotropy();
-    const posterTextures: THREE.CanvasTexture[] = [];
-    const labelTextures: THREE.CanvasTexture[] = [];
-    const plaqueData: Array<{
+    const exhibitSlots: ExhibitSlot[] = [];
+    const clickableMeshes: THREE.Mesh[] = [];
+    const slotMap = new Map<THREE.Object3D, ExhibitSlot>();
+
+    const posterGeo = new THREE.PlaneGeometry(PW, PH);
+    const frameGeo = new THREE.BoxGeometry(PW + 0.14, PH + 0.14, 0.22);
+    const plinthGeo = new THREE.BoxGeometry(PW + 0.64, 0.44, 0.86);
+    const lecternGeo = new THREE.BoxGeometry(0.92, 0.96, 0.56);
+    const lecternFaceGeo = new THREE.PlaneGeometry(0.84, 0.52);
+    const amberAccentGeo = new THREE.BoxGeometry(PW + 0.14, 0.025, 0.24);
+    const amberAccentMat = new THREE.MeshBasicMaterial({ color: '#F5C487' });
+
+    disposables.push(
+      posterGeo,
+      frameGeo,
+      plinthGeo,
+      lecternGeo,
+      lecternFaceGeo,
+      amberAccentGeo,
+      amberAccentMat,
+    );
+
+    const posterCanvases: Array<{
       canvas: HTMLCanvasElement;
       tex: THREE.CanvasTexture;
       event: ClubEvent;
+      idx: number;
+    }> = [];
+    const lecternCanvases: Array<{
+      canvas: HTMLCanvasElement;
+      tex: THREE.CanvasTexture;
+      event: ClubEvent;
+      idx: number;
     }> = [];
 
     events.forEach((ev, idx) => {
+      // Stagger exhibition islands across West and East exhibition zones
+      const isLeftZone = idx % 2 === 0;
+      const ex = isLeftZone ? -3.7 : 3.7;
+      const ez = 2.6 - idx * 5.8;
+      const rotY = isLeftZone ? 0.28 : -0.28;
+
+      const island = new THREE.Group();
+      island.position.set(ex, 0, ez);
+      island.rotation.y = rotY;
+
+      // Soft ambient shadow under the plinth
+      const islandShadow = new THREE.Mesh(
+        new THREE.PlaneGeometry(3.5, 2.1),
+        new THREE.MeshBasicMaterial({
+          map: shadowTex,
+          transparent: true,
+          depthWrite: false,
+        }),
+      );
+      islandShadow.rotation.x = -Math.PI / 2;
+      islandShadow.position.y = 0.006;
+      island.add(islandShadow);
+
+      // Architectural Graphite Plinth Base
+      const plinth = new THREE.Mesh(plinthGeo, graphiteMat);
+      plinth.position.set(0, 0.22, 0);
+      island.add(plinth);
+
+      // Monolith Steel Frame + Subtle Warm Amber Architectural Cap Detail
+      const monolithY = 0.44 + PH / 2 + 0.07;
+      const frame = new THREE.Mesh(frameGeo, graphiteMat);
+      frame.position.set(0, monolithY, 0);
+      island.add(frame);
+
+      const amberCap = new THREE.Mesh(amberAccentGeo, amberAccentMat);
+      amberCap.position.set(0, 0.44 + PH + 0.14, 0);
+      island.add(amberCap);
+
+      // Warm museum spotlight pointing down onto the exhibit from above
+      const spotLight = new THREE.PointLight(0xfff1dc, 2.2, 7.5, 1.5);
+      spotLight.position.set(0, monolithY + PH / 2 + 1.1, 1.25);
+      island.add(spotLight);
+
+      // Bespoke Event Poster Texture (Front & Back of freestanding monolith!)
       const pCanvas = document.createElement('canvas');
-      pCanvas.width = 600;
-      pCanvas.height = 808;
-      drawEventPosterCanvas(pCanvas, ev);
+      pCanvas.width = 680;
+      pCanvas.height = 916;
+      drawBespokeExhibitPoster(pCanvas, ev, idx);
       const pTex = new THREE.CanvasTexture(pCanvas);
       pTex.colorSpace = THREE.SRGBColorSpace;
       pTex.anisotropy = maxAniso;
-      posterTextures[idx] = pTex;
+      posterCanvases.push({ canvas: pCanvas, tex: pTex, event: ev, idx });
       disposables.push(pTex);
 
       if (ev.coverImage) {
         const img = new Image();
         img.crossOrigin = 'anonymous';
         img.onload = () => {
-          drawEventPosterCanvas(pCanvas, ev, img);
+          drawBespokeExhibitPoster(pCanvas, ev, idx, img);
           pTex.needsUpdate = true;
         };
         img.src = ev.coverImage;
       }
 
+      const pMat = new THREE.MeshBasicMaterial({ map: pTex });
+      disposables.push(pMat);
+
+      const frontPoster = new THREE.Mesh(posterGeo, pMat);
+      frontPoster.position.set(0, monolithY, 0.116);
+      island.add(frontPoster);
+
+      const backPoster = new THREE.Mesh(posterGeo, pMat);
+      backPoster.rotation.y = Math.PI;
+      backPoster.position.set(0, monolithY, -0.116);
+      island.add(backPoster);
+
+      // Companion Architectural Info Lectern beside the monolith
       const lCanvas = document.createElement('canvas');
-      lCanvas.width = 640;
-      lCanvas.height = 260;
-      drawWallPlaqueCanvas(lCanvas, ev);
+      lCanvas.width = 720;
+      lCanvas.height = 445;
+      drawLecternPlaque(lCanvas, ev, idx);
       const lTex = new THREE.CanvasTexture(lCanvas);
       lTex.colorSpace = THREE.SRGBColorSpace;
       lTex.anisotropy = maxAniso;
-      labelTextures[idx] = lTex;
-      plaqueData.push({ canvas: lCanvas, tex: lTex, event: ev });
+      lecternCanvases.push({ canvas: lCanvas, tex: lTex, event: ev, idx });
       disposables.push(lTex);
+
+      const lecternX = isLeftZone ? PW / 2 + 0.85 : -(PW / 2 + 0.85);
+      const lectern = new THREE.Mesh(lecternGeo, graphiteMat);
+      lectern.position.set(lecternX, 0.48, 0.25);
+      island.add(lectern);
+
+      const lecternPlate = new THREE.Mesh(
+        lecternFaceGeo,
+        new THREE.MeshBasicMaterial({ map: lTex }),
+      );
+      lecternPlate.position.set(lecternX, 0.97, 0.25);
+      lecternPlate.rotation.x = -Math.PI / 2 + 0.24;
+      island.add(lecternPlate);
+
+      scene.add(island);
+
+      const slot: ExhibitSlot = {
+        index: idx,
+        mesh: frontPoster,
+        event: ev,
+        pos: new THREE.Vector3(ex, monolithY, ez),
+        rotY,
+        collider: {
+          minX: ex - 1.6,
+          maxX: ex + 1.6,
+          minZ: ez - 0.85,
+          maxZ: ez + 0.85,
+        },
+      };
+      exhibitSlots.push(slot);
+      clickableMeshes.push(frontPoster, backPoster);
+      slotMap.set(frontPoster, slot);
+      slotMap.set(backPoster, slot);
     });
 
-    const posterMats = posterTextures.map(
-      (map) => new THREE.MeshBasicMaterial({ map }),
-    );
-    const labelMats = labelTextures.map(
-      (map) =>
-        new THREE.MeshBasicMaterial({
-          map,
-          transparent: true,
-          depthWrite: false,
-        }),
-    );
-    disposables.push(...posterMats, ...labelMats);
-
-    // Mount framed completed events cleanly along the finite curved corridor
-    const printMeshes: THREE.Mesh[] = [];
-    const slotMap = new Map<THREE.Object3D, PrintSlotMeta>();
-
-    const addSlot = (
-      eventIdx: number,
-      angle: number,
-      radius: number,
-      isOuter: boolean,
-    ) => {
-      const group = new THREE.Group();
-      const px = radius * Math.cos(angle);
-      const pz = radius * Math.sin(angle);
-      group.position.set(px, 0, pz);
-      if (isOuter) {
-        group.lookAt(0, 0, 0);
-      } else {
-        group.lookAt(px * 2, 0, pz * 2);
-      }
-
-      const halo = new THREE.Mesh(haloGeo, haloMat);
-      halo.position.set(0, PY + 0.05, 0.005);
-      group.add(halo);
-
-      const shadow = new THREE.Mesh(shadowGeo, shadowMat);
-      shadow.position.set(0.05, PY - 0.06, 0.01);
-      group.add(shadow);
-
-      const frame = new THREE.Mesh(frameGeo, frameMat);
-      frame.position.set(0, PY, 0.045);
-      group.add(frame);
-
-      const printMesh = new THREE.Mesh(printGeo, posterMats[eventIdx]);
-      printMesh.position.set(0, PY, 0.077);
-      group.add(printMesh);
-
-      const label = new THREE.Mesh(labelGeo, labelMats[eventIdx]);
-      label.position.set(-PW / 2 + 0.46, PY - PH / 2 - 0.42, 0.02);
-      group.add(label);
-
-      scene.add(group);
-      printMeshes.push(printMesh);
-      slotMap.set(printMesh, {
-        mesh: printMesh,
-        event: events[eventIdx],
-        angle,
-        isOuter,
-      });
-    };
-
-    const OUTER_COUNT = 10;
-    const INNER_COUNT = 8;
-    for (let s = 0; s < OUTER_COUNT; s++) {
-      const angle = 0.04 - s * 0.21;
-      addSlot(s % events.length, angle, 17.98, true);
-    }
-    for (let k = 0; k < INNER_COUNT; k++) {
-      const angle = -0.06 - k * 0.24;
-      addSlot((k + 1) % events.length, angle, 12.22, false);
-    }
-
-    // Re-draw text canvases once webfonts finish loading
+    // Redraw canvases once fonts finish loading
     let alive = true;
     document.fonts?.ready.then(() => {
       if (!alive) return;
-      drawEndWallPlaqueCanvas(endPlaqueCanvas);
-      endPlaqueTex.needsUpdate = true;
-      plaqueData.forEach(({ canvas, tex, event }) => {
-        drawWallPlaqueCanvas(canvas, event);
-        tex.needsUpdate = true;
-      });
-      events.forEach((ev, idx) => {
-        if (!ev.coverImage) {
-          const tex = posterTextures[idx];
-          if (tex && tex.image instanceof HTMLCanvasElement) {
-            drawEventPosterCanvas(tex.image, ev);
-            tex.needsUpdate = true;
-          }
+      drawNorthFeatureWallCanvas(northCanvas);
+      northTex.needsUpdate = true;
+      posterCanvases.forEach(({ canvas, tex, event, idx }) => {
+        if (!event.coverImage) {
+          drawBespokeExhibitPoster(canvas, event, idx);
+          tex.needsUpdate = true;
         }
+      });
+      lecternCanvases.forEach(({ canvas, tex, event, idx }) => {
+        drawLecternPlaque(canvas, event, idx);
+        tex.needsUpdate = true;
       });
     });
 
-    // Camera & First-Person Player state
-    const startTh = walkOffset();
-    let targetTh = startTh;
-    const pose: Pose = getWalkPose(startTh);
-    let introStart = performance.now();
-    let introActive = !reducedMotion;
+    // Camera & Player Navigation State
+    const OVERVIEW_POSE: CamPose = {
+      x: 0,
+      y: small ? 2.1 : 2.15,
+      z: small ? 9.8 : 8.8,
+      yaw: 0, // Looking straight down -Z across the sunlit exhibition pavilion
+      pitch: -0.05,
+    };
 
-    if (!reducedMotion) {
-      pose.th = startTh + 0.14;
-      pose.r -= 0.3;
-    }
+    const pose: CamPose = { ...OVERVIEW_POSE };
+    const targetOverview: CamPose = { ...OVERVIEW_POSE };
+    let focusedSlot: ExhibitSlot | null = null;
 
-    // Fullscreen free-walk player state (world-space look azimuth + velocity)
-    const pressedKeys = new Set<string>();
-    const playerVel = { x: 0, z: 0 };
-    let freeLookActive = false;
-    let lookAzimuth = 0; // world yaw angle in XZ plane
-    let lookPitch = -0.08;
-    let walkBobPhase = 0;
-    let lastEndWarning = false;
+    const getFocusPose = (slot: ExhibitSlot): CamPose => {
+      const dist = small ? 3.8 : 3.15;
+      // Stand directly in front of the angled monolith
+      const nx = Math.sin(slot.rotY);
+      const nz = Math.cos(slot.rotY);
+      return {
+        x: slot.pos.x + nx * dist,
+        y: slot.pos.y - 0.1,
+        z: slot.pos.z + nz * dist,
+        yaw: slot.rotY,
+        pitch: -0.02,
+      };
+    };
 
-    // Focus glide state
-    let focusedSlot: PrintSlotMeta | null = null;
     let glide: {
       active: boolean;
       start: number;
       dur: number;
-      from: Pose;
-      to: Pose;
+      from: CamPose;
+      to: CamPose;
     } | null = null;
+
+    const pressedKeys = new Set<string>();
+    const playerVel = { x: 0, z: 0 };
+    let walkBobPhase = 0;
 
     const raycaster = new THREE.Raycaster();
     const pointerNdc = new THREE.Vector2();
@@ -788,61 +961,22 @@ export function EventHallway3D({
     let dragMoved = false;
     let downX = 0;
     let downY = 0;
-    let downTh = 0;
-    let downAz = 0;
+    let downYaw = 0;
     let downPitch = 0;
+    let downCamX = 0;
     let hoverFocused = false;
     let isVisible = true;
     let rafId = 0;
     let lastTime = performance.now();
 
-    const syncFreeLookFromPose = () => {
-      const tanX = Math.sin(pose.th);
-      const tanZ = -Math.cos(pose.th);
-      const normX = Math.cos(pose.th);
-      const normZ = Math.sin(pose.th);
-      const dirX = Math.cos(pose.yaw) * tanX + Math.sin(pose.yaw) * normX;
-      const dirZ = Math.cos(pose.yaw) * tanZ + Math.sin(pose.yaw) * normZ;
-      lookAzimuth = Math.atan2(dirZ, dirX);
-      lookPitch = pose.pitch;
-      freeLookActive = true;
-    };
-
-    const setCameraFromPose = (p: Pose) => {
-      const cx = p.r * Math.cos(p.th);
-      const cz = p.r * Math.sin(p.th);
-      camera.position.set(cx, p.y, cz);
-
-      if (freeLookActive && isFullscreenRef.current && !focusedSlot && !glide?.active) {
-        const dirX = Math.cos(lookAzimuth);
-        const dirZ = Math.sin(lookAzimuth);
-        camera.lookAt(cx + dirX, p.y + lookPitch, cz + dirZ);
-        return;
-      }
-
-      const tanX = Math.sin(p.th);
-      const tanZ = -Math.cos(p.th);
-      const normX = Math.cos(p.th);
-      const normZ = Math.sin(p.th);
-
-      const dirX = Math.cos(p.yaw) * tanX + Math.sin(p.yaw) * normX;
-      const dirZ = Math.cos(p.yaw) * tanZ + Math.sin(p.yaw) * normZ;
-      camera.lookAt(cx + dirX, p.y + p.pitch, cz + dirZ);
-    };
-
-    const clampCorridorTh = (val: number) =>
-      Math.max(TH_WALK_MIN, Math.min(TH_WALK_MAX, val));
-
-    const shortAngleDiff = (target: number, current: number) => {
+    const shortAngle = (target: number, current: number) => {
       let a = target;
       while (a - current > Math.PI) a -= Math.PI * 2;
       while (a - current < -Math.PI) a += Math.PI * 2;
       return a;
     };
 
-    const startGlide = (to: Pose) => {
-      introActive = false;
-      freeLookActive = false;
+    const startGlide = (to: CamPose) => {
       if (reducedMotion) {
         Object.assign(pose, to);
         glide = null;
@@ -851,62 +985,65 @@ export function EventHallway3D({
       glide = {
         active: true,
         start: performance.now(),
-        dur: 950,
+        dur: 900,
         from: { ...pose },
-        to,
+        to: { ...to, yaw: shortAngle(to.yaw, pose.yaw) },
       };
     };
 
-    const stepBack = () => {
-      if (!focusedSlot) return;
+    const focusExhibit = (slot: ExhibitSlot) => {
+      focusedSlot = slot;
+      hoverFocused = false;
+      setIsFocused(true);
+      setFocusedEvent(slot.event);
+      setActiveExhibitIdx(slot.index);
+      startGlide(getFocusPose(slot));
+    };
+
+    const resetOverview = () => {
       focusedSlot = null;
       hoverFocused = false;
       setIsFocused(false);
       setFocusedEvent(null);
       if (pillRef.current) pillRef.current.style.opacity = '0';
-
-      const nextWalkTh = clampCorridorTh(pose.th + walkOffset());
-      targetTh = nextWalkTh;
-      startGlide(getWalkPose(nextWalkTh));
+      startGlide(OVERVIEW_POSE);
     };
 
-    const focusOnSlot = (slot: PrintSlotMeta) => {
-      focusedSlot = slot;
-      hoverFocused = false;
-      setIsFocused(true);
-      setFocusedEvent(slot.event);
-      const shortestTh = shortAngleDiff(slot.angle, pose.th);
-      startGlide(getFocusPose(shortestTh, slot.isOuter));
+    const cycleExhibit = (delta: number) => {
+      if (!exhibitSlots.length) return;
+      const nextIdx = focusedSlot
+        ? (focusedSlot.index + delta + exhibitSlots.length) % exhibitSlots.length
+        : delta > 0
+          ? 0
+          : exhibitSlots.length - 1;
+      focusExhibit(exhibitSlots[nextIdx]);
     };
 
-    const stepSlot = (dir: number) => {
-      if (focusedSlot) stepBack();
-      introActive = false;
-      freeLookActive = false;
-      const d = walkOffset();
-      targetTh = clampCorridorTh(
-        (Math.round((targetTh - d) / STEP_ANGLE) - dir) * STEP_ANGLE + d,
-      );
+    controlsRef.current = {
+      focusIndex: (idx: number) => {
+        const s = exhibitSlots[idx];
+        if (s) focusExhibit(s);
+      },
+      cycleExhibit,
+      resetOverview,
     };
-
-    controlsRef.current = { step: stepSlot, stepBack };
 
     const updateSize = () => {
       small = isSmallScreen();
       const w = Math.max(1, container.clientWidth);
       const h = Math.max(1, container.clientHeight);
-      camera.fov = w >= h ? 56 : 70;
+      camera.fov = w >= h ? 52 : 66;
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
     };
 
-    const hitTest = (clientX: number, clientY: number): PrintSlotMeta | null => {
+    const hitTest = (clientX: number, clientY: number): ExhibitSlot | null => {
       const rect = renderer.domElement.getBoundingClientRect();
       pointerNdc.x = ((clientX - rect.left) / rect.width) * 2 - 1;
       pointerNdc.y = -((clientY - rect.top) / rect.height) * 2 + 1;
       raycaster.setFromCamera(pointerNdc, camera);
-      const hits = raycaster.intersectObjects(printMeshes, false);
+      const hits = raycaster.intersectObjects(clickableMeshes, false);
       if (!hits.length) return null;
       return slotMap.get(hits[0].object) ?? null;
     };
@@ -917,12 +1054,9 @@ export function EventHallway3D({
       dragMoved = false;
       downX = e.clientX;
       downY = e.clientY;
-      downTh = targetTh;
-      if (isFullscreenRef.current && !freeLookActive && !focusedSlot) {
-        syncFreeLookFromPose();
-      }
-      downAz = lookAzimuth;
-      downPitch = lookPitch;
+      downYaw = pose.yaw;
+      downPitch = pose.pitch;
+      downCamX = targetOverview.x;
       renderer.domElement.style.cursor = 'grabbing';
     };
 
@@ -932,19 +1066,24 @@ export function EventHallway3D({
         const dy = e.clientY - downY;
         if (!dragMoved && Math.hypot(dx, dy) >= 6) {
           dragMoved = true;
-          introActive = false;
-          if (focusedSlot) stepBack();
+          glide = null;
+          if (focusedSlot) {
+            focusedSlot = null;
+            setIsFocused(false);
+            setFocusedEvent(null);
+            if (pillRef.current) pillRef.current.style.opacity = '0';
+          }
         }
         if (dragMoved) {
           if (isFullscreenRef.current) {
-            // Free first-person mouse-look in Fullscreen Player Mode
-            lookAzimuth = downAz - dx * 0.004;
-            lookPitch = Math.max(-0.55, Math.min(0.55, downPitch + dy * 0.003));
-            freeLookActive = true;
+            pose.yaw = downYaw + dx * 0.0038;
+            pose.pitch = Math.max(-0.55, Math.min(0.55, downPitch + dy * 0.003));
           } else {
-            const primary = Math.abs(dx) > Math.abs(dy) ? dx : dy;
-            const sens = small ? 0.0042 : 0.0022;
-            targetTh = clampCorridorTh(downTh + primary * sens);
+            pose.yaw = Math.max(-0.55, Math.min(0.55, downYaw + dx * 0.0022));
+            targetOverview.x = Math.max(
+              -3.5,
+              Math.min(3.5, downCamX - dx * 0.008),
+            );
           }
         }
         return;
@@ -953,7 +1092,7 @@ export function EventHallway3D({
       const hit = hitTest(e.clientX, e.clientY);
       renderer.domElement.style.cursor = hit ? 'pointer' : 'grab';
 
-      if (focusedSlot && hit?.mesh === focusedSlot.mesh) {
+      if (focusedSlot && hit?.event.id === focusedSlot.event.id) {
         hoverFocused = true;
         if (pillRef.current && !small) {
           const rect = container.getBoundingClientRect();
@@ -977,35 +1116,55 @@ export function EventHallway3D({
 
       const hit = hitTest(e.clientX, e.clientY);
       if (focusedSlot) {
-        if (hit && hit.mesh === focusedSlot.mesh) {
+        if (hit && hit.event.id === focusedSlot.event.id) {
           onSelectRef.current(focusedSlot.event);
         } else if (hit) {
-          focusOnSlot(hit);
+          focusExhibit(hit);
         } else {
-          stepBack();
+          resetOverview();
         }
       } else if (hit) {
-        focusOnSlot(hit);
+        focusExhibit(hit);
       }
     };
 
-    const onWheel = (e: WheelEvent) => {
-      if (!isFullscreenRef.current) return;
-      e.preventDefault();
-      introActive = false;
-      freeLookActive = false;
-      if (focusedSlot) stepBack();
-      const mult = e.deltaMode === 1 ? 33 : 1;
-      targetTh = clampCorridorTh(targetTh - e.deltaY * mult * 0.0016);
-    };
-
     const onKeyDown = (e: KeyboardEvent) => {
-      if (!isFullscreenRef.current) return;
-
+      if (!isFullscreenRef.current && !focusedSlot) return;
       const target = e.target as HTMLElement | null;
       if (target?.tagName === 'INPUT' || target?.tagName === 'TEXTAREA') return;
 
       const code = e.code;
+
+      // Cycle between exhibits
+      if (
+        code === 'KeyQ' ||
+        code === 'BracketLeft' ||
+        (!isFullscreenRef.current && (code === 'ArrowLeft' || code === 'ArrowUp'))
+      ) {
+        e.preventDefault();
+        cycleExhibit(-1);
+        return;
+      }
+      if (
+        code === 'KeyE' ||
+        code === 'BracketRight' ||
+        (!isFullscreenRef.current && (code === 'ArrowRight' || code === 'ArrowDown'))
+      ) {
+        e.preventDefault();
+        cycleExhibit(1);
+        return;
+      }
+      if (code === 'Enter' && focusedSlot) {
+        e.preventDefault();
+        onSelectRef.current(focusedSlot.event);
+        return;
+      }
+
+      if (!isFullscreenRef.current) {
+        if (e.key === 'Escape' && focusedSlot) resetOverview();
+        return;
+      }
+
       if (
         code === 'KeyW' ||
         code === 'KeyA' ||
@@ -1020,33 +1179,24 @@ export function EventHallway3D({
       ) {
         e.preventDefault();
         pressedKeys.add(code);
-        introActive = false;
+        glide = null;
         if (focusedSlot) {
           focusedSlot = null;
           setIsFocused(false);
           setFocusedEvent(null);
           if (pillRef.current) pillRef.current.style.opacity = '0';
-          glide = null;
-        }
-        if (!freeLookActive) {
-          syncFreeLookFromPose();
         }
       } else if (e.key === 'Escape') {
         if (focusedSlot) {
-          stepBack();
+          resetOverview();
         } else {
           setIsFullscreen(false);
         }
       }
     };
 
-    const onKeyUp = (e: KeyboardEvent) => {
-      pressedKeys.delete(e.code);
-    };
-
-    const onBlur = () => {
-      pressedKeys.clear();
-    };
+    const onKeyUp = (e: KeyboardEvent) => pressedKeys.delete(e.code);
+    const onBlur = () => pressedKeys.clear();
 
     const veilTimer = window.setTimeout(() => setVeilOpacity(0), 120);
 
@@ -1062,27 +1212,15 @@ export function EventHallway3D({
 
       if (glide?.active) {
         const t = Math.min(1, (now - glide.start) / glide.dur);
-        const eTh = 1 - Math.pow(1 - t, 4);
-        const eYaw = 1 - Math.pow(1 - t, 2);
-        const eCubic = 1 - Math.pow(1 - t, 3);
-        pose.th = glide.from.th + (glide.to.th - glide.from.th) * eTh;
-        pose.yaw = glide.from.yaw + (glide.to.yaw - glide.from.yaw) * eYaw;
-        pose.r = glide.from.r + (glide.to.r - glide.from.r) * eCubic;
-        pose.y = glide.from.y + (glide.to.y - glide.from.y) * eCubic;
-        pose.pitch = glide.from.pitch + (glide.to.pitch - glide.from.pitch) * eCubic;
+        const ease = 1 - Math.pow(1 - t, 3);
+        pose.x = glide.from.x + (glide.to.x - glide.from.x) * ease;
+        pose.y = glide.from.y + (glide.to.y - glide.from.y) * ease;
+        pose.z = glide.from.z + (glide.to.z - glide.from.z) * ease;
+        pose.yaw = glide.from.yaw + (glide.to.yaw - glide.from.yaw) * ease;
+        pose.pitch = glide.from.pitch + (glide.to.pitch - glide.from.pitch) * ease;
         if (t >= 1) glide.active = false;
-      } else if (introActive) {
-        const t = Math.min(1, (now - introStart) / 1400);
-        const ease = t === 1 ? 1 : 1 - Math.pow(2, -10 * t);
-        const target = getWalkPose(startTh);
-        pose.th = startTh + 0.14 * (1 - ease);
-        pose.r = target.r - 0.3 * (1 - ease);
-        pose.yaw = target.yaw;
-        pose.y = target.y;
-        pose.pitch = target.pitch;
-        if (t >= 1) introActive = false;
-      } else if (isFullscreenRef.current && freeLookActive && !focusedSlot) {
-        // First-Person Game Player Movement (WASD + Shift sprint + Wall Collision)
+      } else if (isFullscreenRef.current && !focusedSlot) {
+        // First-Person Free Movement across the Open Pavilion (WASD + Shift)
         const moveFwd =
           (pressedKeys.has('KeyW') || pressedKeys.has('ArrowUp') ? 1 : 0) -
           (pressedKeys.has('KeyS') || pressedKeys.has('ArrowDown') ? 1 : 0);
@@ -1096,10 +1234,11 @@ export function EventHallway3D({
             : 1;
         const speed = 4.6 * sprint;
 
-        const fwdX = Math.cos(lookAzimuth);
-        const fwdZ = Math.sin(lookAzimuth);
-        const rightX = -Math.sin(lookAzimuth);
-        const rightZ = Math.cos(lookAzimuth);
+        // Forward is (-sin(yaw), -cos(yaw)); Right is (cos(yaw), -sin(yaw))
+        const fwdX = -Math.sin(pose.yaw);
+        const fwdZ = -Math.cos(pose.yaw);
+        const rightX = Math.cos(pose.yaw);
+        const rightZ = -Math.sin(pose.yaw);
 
         let wantX = fwdX * moveFwd + rightX * moveRight;
         let wantZ = fwdZ * moveFwd + rightZ * moveRight;
@@ -1113,53 +1252,55 @@ export function EventHallway3D({
         playerVel.x += (wantX - playerVel.x) * accel;
         playerVel.z += (wantZ - playerVel.z) * accel;
 
-        const px = pose.r * Math.cos(pose.th) + playerVel.x * dt;
-        const pz = pose.r * Math.sin(pose.th) + playerVel.z * dt;
-
-        // Convert back to polar (r, th) keeping th continuous and clamped to physical corridor walls
-        const nextR = Math.max(
-          R_INNER + 0.95,
-          Math.min(R_OUTER - 0.95, Math.hypot(px, pz)),
+        let nx = Math.max(
+          -HALL_HALF_W + 1.1,
+          Math.min(HALL_HALF_W - 1.1, pose.x + playerVel.x * dt),
         );
-        const rawTh = Math.atan2(pz, px);
-        const contTh = shortAngleDiff(rawTh, pose.th);
-        const nextTh = clampCorridorTh(contTh);
+        let nz = Math.max(
+          HALL_Z_MIN + 1.2,
+          Math.min(HALL_Z_MAX - 1.2, pose.z + playerVel.z * dt),
+        );
 
-        pose.r = nextR;
-        pose.th = nextTh;
-        targetTh = nextTh;
+        // Soft collision around exhibit plinths
+        for (const s of exhibitSlots) {
+          const c = s.collider;
+          if (nx > c.minX && nx < c.maxX && nz > c.minZ && nz < c.maxZ) {
+            const dxMin = Math.abs(nx - c.minX);
+            const dxMax = Math.abs(c.maxX - nx);
+            const dzMin = Math.abs(nz - c.minZ);
+            const dzMax = Math.abs(c.maxZ - nz);
+            const minD = Math.min(dxMin, dxMax, dzMin, dzMax);
+            if (minD === dxMin) nx = c.minX;
+            else if (minD === dxMax) nx = c.maxX;
+            else if (minD === dzMin) nz = c.minZ;
+            else nz = c.maxZ;
+          }
+        }
+
+        pose.x = nx;
+        pose.z = nz;
 
         const moveSpeed = Math.hypot(playerVel.x, playerVel.z);
         if (!reducedMotion && moveSpeed > 0.2) {
           walkBobPhase += dt * moveSpeed * 2.1;
-          pose.y = 1.92 + Math.sin(walkBobPhase) * 0.024;
+          pose.y = 2.05 + Math.sin(walkBobPhase) * 0.02;
         } else {
-          pose.y += (1.92 - pose.y) * 0.15;
+          pose.y += (2.05 - pose.y) * 0.15;
         }
-      } else if (!focusedSlot) {
-        const follow = reducedMotion ? 1 : 1 - Math.exp(-dt / 0.36);
-        pose.th += (targetTh - pose.th) * follow;
-        const walkTarget = getWalkPose(pose.th);
-        pose.r += (walkTarget.r - pose.r) * follow;
-        pose.yaw += (walkTarget.yaw - pose.yaw) * follow;
-        pose.y += (walkTarget.y - pose.y) * follow;
-        pose.pitch += (walkTarget.pitch - pose.pitch) * follow;
+      } else if (!focusedSlot && !pointerDown) {
+        pose.x += (targetOverview.x - pose.x) * 0.08;
       }
 
-      // Check proximity to the "More Events Coming Soon" end wall
-      const atEnd = pose.th <= TH_WALK_MIN + 0.25;
-      if (atEnd !== lastEndWarning) {
-        lastEndWarning = atEnd;
-        setNearEndWall(atEnd);
-      }
+      camera.position.set(pose.x, pose.y, pose.z);
+      const lookX = pose.x - Math.sin(pose.yaw);
+      const lookZ = pose.z - Math.cos(pose.yaw);
+      camera.lookAt(lookX, pose.y + pose.pitch, lookZ);
 
-      setCameraFromPose(pose);
       renderer.render(scene, camera);
 
       if (pillRef.current && focusedSlot && (small || hoverFocused)) {
         if (small) {
-          const p = focusedSlot.mesh.getWorldPosition(new THREE.Vector3());
-          p.project(camera);
+          const p = focusedSlot.pos.clone().project(camera);
           const rect = container.getBoundingClientRect();
           pillRef.current.style.left = `${((p.x + 1) * 0.5 * rect.width).toFixed(1)}px`;
           pillRef.current.style.top = `${(((1 - p.y) * 0.5 + 0.05) * rect.height).toFixed(1)}px`;
@@ -1196,7 +1337,6 @@ export function EventHallway3D({
     domEl.addEventListener('pointerdown', onPointerDown);
     window.addEventListener('pointermove', onPointerMove);
     window.addEventListener('pointerup', onPointerUp);
-    domEl.addEventListener('wheel', onWheel, { passive: false });
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', onKeyUp);
     window.addEventListener('blur', onBlur);
@@ -1212,7 +1352,6 @@ export function EventHallway3D({
       domEl.removeEventListener('pointerdown', onPointerDown);
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerup', onPointerUp);
-      domEl.removeEventListener('wheel', onWheel);
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
       window.removeEventListener('blur', onBlur);
@@ -1227,86 +1366,106 @@ export function EventHallway3D({
     <div
       className={
         isFullscreen
-          ? 'fixed inset-0 z-[90] bg-[#FFF9EC] text-[#3A3550] select-none'
-          : 'relative w-full h-[560px] sm:h-[680px] rounded-3xl overflow-hidden border border-black/10 bg-[#FFF9EC] text-[#3A3550] shadow-[0_14px_42px_rgba(20,20,20,0.06)] select-none'
+          ? 'fixed inset-0 z-[90] bg-[#EFF2F6] text-[#141414] select-none'
+          : 'relative w-full h-[560px] sm:h-[680px] rounded-2xl overflow-hidden border border-black/10 bg-[#EFF2F6] text-[#141414] shadow-[0_14px_42px_rgba(20,20,20,0.06)] select-none'
       }
     >
-      {/* WebGL Curved Passage */}
+      {/* WebGL Open Architectural Exhibition Pavilion */}
       <div ref={stageRef} className="absolute inset-0 w-full h-full" />
 
       {/* Entrance Veil */}
       <div
         aria-hidden="true"
         style={{ opacity: veilOpacity }}
-        className="absolute inset-0 bg-[#FFF9EC] pointer-events-none transition-opacity duration-700 ease-out z-10"
+        className="absolute inset-0 bg-[#F2F0EA] pointer-events-none transition-opacity duration-700 ease-out z-10"
       />
 
-      {/* Top Controls & Player HUD */}
+      {/* Minimal Architectural Header Controls */}
       <div className="absolute top-4 sm:top-5 left-4 sm:left-6 right-4 sm:right-6 z-20 flex flex-wrap items-center justify-between gap-3 pointer-events-none">
-        <div className="pointer-events-auto inline-flex items-center gap-2 rounded-full bg-[#FFF9EC]/90 backdrop-blur-md border border-[#3A3550]/15 px-3.5 py-1.5 shadow-xs">
-          <span className="w-2 h-2 rounded-full bg-blue-600" />
-          <span className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-[#3A3550]">
+        <div className="pointer-events-auto inline-flex items-center gap-2.5 rounded-full bg-white/85 backdrop-blur-md border border-black/10 px-3.5 py-1.5 shadow-xs">
+          <span className="w-1.5 h-1.5 rounded-full bg-blue-600" />
+          <span className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-[#141414]/85">
             {isFullscreen
-              ? 'WASD Move • Shift Sprint • Drag Look • Click Poster'
-              : `Completed Events Hall • ${events.length} Past Editions`}
+              ? 'WASD Move • Drag Look • Q / E Switch Exhibit • Click Poster'
+              : `RUAS Exhibition Pavilion • ${events.length} Curated Displays`}
           </span>
         </div>
 
         <div className="pointer-events-auto flex items-center gap-2">
-          {nearEndWall && (
-            <span className="hidden sm:inline-flex items-center rounded-full bg-[#3A3550] text-[#FFF9EC] px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em]">
-              More Events Coming Soon
-            </span>
+          {isFocused && (
+            <button
+              type="button"
+              onClick={() => controlsRef.current?.resetOverview()}
+              className="rounded-full bg-white/85 hover:bg-white backdrop-blur-md border border-black/10 px-3.5 py-1.5 font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#141414] transition-colors cursor-pointer"
+            >
+              Gallery Overview
+            </button>
           )}
-
           <button
             type="button"
             onClick={() => setIsFullscreen((v) => !v)}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#3A3550] hover:bg-blue-600 text-[#FFF9EC] px-4 py-1.5 font-mono text-[10.5px] uppercase tracking-[0.14em] transition-colors cursor-pointer shadow-xs"
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#141414] hover:bg-blue-600 text-white px-4 py-1.5 font-mono text-[10.5px] uppercase tracking-[0.14em] font-medium transition-colors cursor-pointer shadow-xs"
           >
             {isFullscreen ? (
               <>
                 <Minimize2 className="w-3.5 h-3.5" />
-                Exit Player Mode
+                Exit Pavilion
               </>
             ) : (
               <>
                 <Expand className="w-3.5 h-3.5" />
-                Fullscreen Walk (WASD)
+                Enter Fullscreen
               </>
             )}
           </button>
         </div>
       </div>
 
-      {/* Left Round Navigation Arrows */}
-      <div className="absolute left-4 sm:left-6 top-1/2 -translate-y-1/2 z-20 flex flex-col gap-2.5 pointer-events-auto">
+      {/* Left Exhibit Cycle Arrows */}
+      <div className="absolute left-4 sm:left-6 top-1/2 -translate-y-1/2 z-20 flex flex-col gap-2 pointer-events-auto">
         <button
           type="button"
-          onClick={() => controlsRef.current?.step(-1)}
-          aria-label="Walk backward along corridor"
-          className="w-11 h-11 rounded-full border border-[#3A3550]/80 bg-[#FFF9EC]/75 backdrop-blur-xs text-[#3A3550] hover:bg-[#3A3550] hover:text-[#FFF9EC] flex items-center justify-center transition-colors cursor-pointer"
+          onClick={() => controlsRef.current?.cycleExhibit(-1)}
+          aria-label="Previous exhibition"
+          className="w-10 h-10 rounded-full border border-black/15 bg-white/85 backdrop-blur-xs text-[#141414] hover:bg-[#141414] hover:text-white flex items-center justify-center transition-colors cursor-pointer shadow-xs"
         >
           <ArrowLeft className="w-4 h-4" />
         </button>
         <button
           type="button"
-          onClick={() => controlsRef.current?.step(1)}
-          aria-label="Walk forward along corridor"
-          className="w-11 h-11 rounded-full border border-[#3A3550]/80 bg-[#FFF9EC]/75 backdrop-blur-xs text-[#3A3550] hover:bg-[#3A3550] hover:text-[#FFF9EC] flex items-center justify-center transition-colors cursor-pointer"
+          onClick={() => controlsRef.current?.cycleExhibit(1)}
+          aria-label="Next exhibition"
+          className="w-10 h-10 rounded-full border border-black/15 bg-white/85 backdrop-blur-xs text-[#141414] hover:bg-[#141414] hover:text-white flex items-center justify-center transition-colors cursor-pointer shadow-xs"
         >
           <ArrowRight className="w-4 h-4" />
         </button>
       </div>
 
-      {/* Bottom Caption + Hint + List Toggle */}
+      {/* Bottom Exhibit Selector + Legend + Grid Toggle */}
       <div className="absolute bottom-4 sm:bottom-6 left-4 sm:left-6 right-4 sm:right-6 z-20 flex flex-col sm:flex-row sm:items-end justify-between gap-4 pointer-events-none">
-        <div className="pointer-events-auto">
-          <p className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-[#3A3550]/75 mb-1">
-            Completed Archive Corridor
-          </p>
+        <div className="pointer-events-auto space-y-2">
+          <div className="flex flex-wrap items-center gap-1.5">
+            {events.map((ev, idx) => {
+              const active = idx === activeExhibitIdx && isFocused;
+              return (
+                <button
+                  key={ev.id}
+                  type="button"
+                  onClick={() => controlsRef.current?.focusIndex(idx)}
+                  className={`px-3 py-1 rounded-full font-mono text-[10px] uppercase tracking-[0.12em] border transition-colors cursor-pointer shadow-xs ${
+                    active
+                      ? 'bg-blue-600 border-blue-600 text-white'
+                      : 'bg-white/85 border-black/12 text-[#141414]/80 hover:bg-white hover:text-[#141414]'
+                  }`}
+                >
+                  0{idx + 1} · {ev.title.split(' ').slice(0, 2).join(' ')}
+                </button>
+              );
+            })}
+          </div>
+
           <div className="flex flex-wrap items-end gap-4">
-            <h3 className="font-display text-4xl sm:text-6xl font-bold tracking-tight text-[#3A3550] leading-[0.86] uppercase">
+            <h3 className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-[#141414] leading-[0.9]">
               Past Events
             </h3>
             {onSwitchToList && (
@@ -1316,41 +1475,41 @@ export function EventHallway3D({
                   setIsFullscreen(false);
                   onSwitchToList();
                 }}
-                className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#3A3550] border-b border-[#3A3550] pb-0.5 hover:text-blue-600 hover:border-blue-600 transition-colors cursor-pointer"
+                className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#141414]/80 border-b border-black/35 pb-0.5 hover:text-blue-600 hover:border-blue-600 transition-colors cursor-pointer"
               >
-                View Archive Grid →
+                Archive Grid →
               </button>
             )}
           </div>
         </div>
 
         <div className="flex flex-col sm:items-end gap-2.5 pointer-events-auto">
-          <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#3A3550]/75 sm:text-right leading-relaxed">
+          <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#141414]/70 bg-white/75 backdrop-blur-xs px-3 py-1.5 rounded-xl border border-black/8 sm:text-right leading-relaxed">
             {isFocused ? (
               <>
-                Click frame to open {focusedEvent?.accentLabel ?? 'story'}
+                Click poster to open {focusedEvent?.accentLabel ?? 'exhibit'}
                 <br />
-                WASD, drag, or Esc to step back
+                Esc or drag to step back
               </>
             ) : isFullscreen ? (
               <>
                 WASD to walk • Drag to look around
                 <br />
-                Walk to the end wall • Click any poster
+                Click any monolith to inspect
               </>
             ) : (
               <>
-                Drag or use arrows to browse past events
+                Click an exhibit or drag to look around
                 <br />
-                Enter Fullscreen Walk for WASD mode
+                Enter Fullscreen to walk with WASD
               </>
             )}
           </p>
 
           {onSwitchToList && (
-            <div className="inline-flex p-0.5 rounded-full border border-[#3A3550]/35 bg-[#FFF9EC]/85 backdrop-blur-xs">
-              <span className="px-3.5 py-1 rounded-full bg-[#3A3550] text-[#FFF9EC] font-mono text-[10px] uppercase tracking-[0.14em]">
-                3D Hallway
+            <div className="inline-flex p-0.5 rounded-full border border-black/12 bg-white/85 backdrop-blur-xs shadow-xs">
+              <span className="px-3.5 py-1 rounded-full bg-[#141414] text-white font-semibold font-mono text-[10px] uppercase tracking-[0.14em]">
+                3D Pavilion
               </span>
               <button
                 type="button"
@@ -1358,7 +1517,7 @@ export function EventHallway3D({
                   setIsFullscreen(false);
                   onSwitchToList();
                 }}
-                className="px-3.5 py-1 rounded-full text-[#3A3550] hover:text-blue-600 font-mono text-[10px] uppercase tracking-[0.14em] transition-colors cursor-pointer"
+                className="px-3.5 py-1 rounded-full text-[#141414]/70 hover:text-[#141414] font-mono text-[10px] uppercase tracking-[0.14em] transition-colors cursor-pointer"
               >
                 Grid
               </button>
@@ -1367,13 +1526,13 @@ export function EventHallway3D({
         </div>
       </div>
 
-      {/* Floating Cursor Pill on Focused Poster */}
+      {/* Floating Cursor Pill on Focused Display */}
       <div
         ref={pillRef}
         style={{ opacity: 0 }}
-        className="absolute -translate-x-1/2 -translate-y-1/2 z-30 pointer-events-none rounded-full bg-[#1e1b2b] text-white font-mono text-[10px] uppercase tracking-[0.14em] px-3.5 py-2 whitespace-nowrap shadow-lg transition-opacity duration-150"
+        className="absolute -translate-x-1/2 -translate-y-1/2 z-30 pointer-events-none rounded-full bg-[#141414] text-white font-semibold font-mono text-[10px] uppercase tracking-[0.14em] px-3.5 py-2 whitespace-nowrap shadow-xl transition-opacity duration-150"
       >
-        Open Event Story
+        Open Exhibition
       </div>
     </div>
   );

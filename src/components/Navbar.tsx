@@ -6,6 +6,7 @@ const NAV_LINKS = [
   { id: 'team', label: 'Team', href: '#team' },
   { id: 'projects', label: 'Projects', href: '#projects' },
   { id: 'archive', label: 'Archive', href: '#archive' },
+  { id: 'join', label: 'Join', href: '#join' },
 ] as const;
 
 interface NavbarProps {
@@ -86,7 +87,7 @@ export function Navbar({ memberUsername, onOpenPortal }: NavbarProps) {
         {/* Primary Links */}
         <nav
           aria-label="Primary navigation"
-          className="flex items-center gap-3.5 sm:gap-7 px-1 sm:px-2"
+          className="flex items-center gap-2.5 sm:gap-7 px-0.5 sm:px-2"
         >
           {NAV_LINKS.map((item) => {
             const isActive = activeId === item.id;
@@ -94,7 +95,9 @@ export function Navbar({ memberUsername, onOpenPortal }: NavbarProps) {
               <a
                 key={item.href}
                 href={item.href}
-                className={`relative py-1 text-[12px] sm:text-[13.5px] font-medium tracking-tight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded ${
+                className={`relative py-1 text-[11px] sm:text-[13.5px] font-medium tracking-tight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded ${
+                  item.id === 'about' ? 'hidden sm:inline-block' : ''
+                } ${
                   isActive
                     ? 'text-[#141414]'
                     : 'text-[#141414]/65 hover:text-[#141414]'
