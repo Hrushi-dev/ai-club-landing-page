@@ -32,3 +32,78 @@
     scroll-behavior: auto;
   }
 }
+
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+/* ---------- Shared UI: the landing page's language, used by the portal and public pages ---------- */
+.ui-page {
+  min-height: 100vh;
+  background-color: #0a0a0b;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 64px 64px;
+  color: #fff;
+  color-scheme: dark;
+}
+
+@layer components {
+  .ui-eyebrow {
+    @apply font-mono text-[10.5px] font-semibold uppercase tracking-[0.24em] text-[#3B82F6];
+  }
+  .ui-title {
+    @apply font-display font-bold tracking-[-0.03em] leading-[1.04];
+  }
+  .ui-panel {
+    @apply rounded-[3px] border border-white/12 bg-[#111214];
+  }
+  /* the offset blue card from the hero */
+  .ui-card {
+    @apply rounded-[3px] border border-white/12 bg-[#111214] p-5 sm:p-7;
+    box-shadow: 8px 8px 0 #3b82f6;
+  }
+  .ui-btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-[3px] bg-[#3B82F6] px-5 py-2.5 text-sm font-semibold text-white transition-transform cursor-pointer;
+  }
+  .ui-btn:hover { transform: translateY(-2px); }
+  .ui-btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+  .ui-ghost {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-[3px] border border-white/20 px-3.5 py-2 text-sm font-semibold text-white transition-colors cursor-pointer hover:border-white/55;
+  }
+  .ui-ghost:disabled { opacity: 0.4; cursor: not-allowed; }
+  .ui-field {
+    @apply w-full rounded-[3px] border border-white/15 bg-[#0d0e10] px-3 py-2.5 text-sm font-normal text-white placeholder:text-white/35 focus:border-[#3B82F6] focus:outline-none focus:ring-1 focus:ring-[#3B82F6];
+  }
+  .ui-label {
+    @apply block font-mono text-[10.5px] font-semibold uppercase tracking-[0.16em] text-white/55;
+  }
+  .ui-label > .ui-field { @apply mt-1.5 font-sans normal-case tracking-normal; }
+  .ui-chip {
+    @apply inline-block rounded-[2px] border border-white/15 px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.1em] text-white/70;
+  }
+  .ui-tab {
+    @apply whitespace-nowrap rounded-[3px] px-3.5 py-2 text-left text-sm font-medium text-white/65 cursor-pointer hover:bg-white/5 hover:text-white;
+  }
+  .ui-tab[aria-current="true"] { @apply bg-[#3B82F6] text-white; }
+  .ui-error { @apply text-sm text-red-400; }
+  .ui-ok { @apply text-sm text-emerald-400; }
+  .ui-table { @apply w-full text-left text-sm; }
+  .ui-table th { @apply border-b border-white/12 px-3 py-2.5 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-white/45; }
+  .ui-table td { @apply border-b border-white/8 px-3 py-2.5 align-top; }
+}
+
+@keyframes ui-rise {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+.ui-rise { animation: ui-rise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@media (prefers-reduced-motion: reduce) { .ui-rise { animation: none; } }
+
+@media print {
+  .no-print { display: none !important; }
+  .print-sheet { background: #fff !important; color: #111 !important; box-shadow: none !important; border: 0 !important; }
+  .ui-page { background: #fff !important; }
+}

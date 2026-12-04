@@ -1,0 +1,25 @@
+name = "ruas-ai-club"
+main = "worker/index.ts"
+compatibility_date = "2025-06-01"
+
+# The built site. Unknown paths (like /portal) return index.html.
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "ruas-ai-club"
+# Replace with the id printed by `npx wrangler d1 create ruas-ai-club` before deploying.
+database_id = "00000000-0000-0000-0000-000000000000"
+
+[vars]
+MAIL_DOMAIN = "ruasai.club"
+SITE_URL = "https://ruasai.club"
+# Optional: a verified address that also receives a copy of every incoming email.
+BACKUP_FORWARD = ""
+
+# Sends reminders and any queued mail every 15 minutes.
+[triggers]
+crons = ["*/15 * * * *"]

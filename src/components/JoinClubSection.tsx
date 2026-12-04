@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { CheckCircle2, Sparkles } from 'lucide-react';
+import { api } from '../lib/api';
 
 const WING_OPTIONS = [
   'Technical',
@@ -41,6 +42,8 @@ export function JoinClubSection() {
   const [note, setNote] = useState('');
   const [portfolioUrl, setPortfolioUrl] = useState('');
   const [submission, setSubmission] = useState<JoinSubmission | null>(null);
+  const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState('');
 
   const toggleWing = (wing: string) => {
     setSelectedWings((prev) =>
@@ -52,10 +55,10 @@ export function JoinClubSection() {
     );
   };
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    const record: JoinSubmission = {
-      id: `JOIN-${Math.random().toString(36).substring(2, 7).toUpperCase()}`,
+    if (sending) return;
+    const details = {
       fullName: fullName.trim(),
       registerNo: registerNo.trim().toUpperCase(),
       email: email.trim(),
@@ -64,25 +67,25 @@ export function JoinClubSection() {
       wings: selectedWings,
       note: note.trim(),
       portfolioUrl: portfolioUrl.trim(),
-      submittedAt: new Date().toLocaleDateString('en-IN', {
-        day: '2-digit',
-        month: 'short',
-        year: 'numeric',
-      }),
     };
-
+    setSending(true);
+    setSendError('');
     try {
-      const prevRaw = localStorage.getItem('ruas_ai_club_applications');
-      const prevList: JoinSubmission[] = prevRaw ? JSON.parse(prevRaw) : [];
-      localStorage.setItem(
-        'ruas_ai_club_applications',
-        JSON.stringify([record, ...prevList].slice(0, 20)),
-      );
-    } catch {
-      // Ignore storage quota errors in private browsing
+      const { id } = await api<{ id: string }>('/applications', 'POST', details);
+      setSubmission({
+        ...details,
+        id,
+        submittedAt: new Date().toLocaleDateString('en-IN', {
+          day: '2-digit',
+          month: 'short',
+          year: 'numeric',
+        }),
+      });
+    } catch (err) {
+      setSendError((err as Error).message);
+    } finally {
+      setSending(false);
     }
-
-    setSubmission(record);
   };
 
   const resetForm = () => {
@@ -316,11 +319,16 @@ export function JoinClubSection() {
                 />
               </div>
 
+              {sendError && (
+                <p role="alert" className="text-sm font-medium text-red-700">
+                  {sendError}
+                </p>
+              )}
               <button
                 type="submit"
                 className="w-full rounded-full bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium py-3.5 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
               >
-                Submit Application →
+                {sending ? 'Sending… ' : ''}Submit Application →
               </button>
             </form>
           ) : (

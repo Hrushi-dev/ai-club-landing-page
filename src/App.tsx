@@ -6,23 +6,38 @@ import { TeamArchiveSection } from './components/TeamArchiveSection';
 import { ProjectExhibitionSection } from './components/ProjectExhibitionSection';
 import { CompletedArchiveSection } from './components/CompletedArchiveSection';
 import { JoinClubSection } from './components/JoinClubSection';
-import { MemberPortalModal } from './components/MemberPortalModal';
+import { MissionSection } from './components/MissionSection';
+import { SiteFooter } from './components/SiteFooter';
 import { AdminEventStudioModal } from './components/AdminEventStudioModal';
 import { INITIAL_PROJECTS, type ClubProject } from './data/projects';
 import { CLUB_EVENTS, type ClubEvent } from './data/events';
 import {
   loadStoredEvents,
-  resetStoredEvents,
-  saveStoredEvents,
+  deleteEvent,
+  saveEvent,
 } from './lib/eventStore';
+import { fetchMe, isStaff, type SessionUser } from './lib/api';
 
 export function App() {
-  const [projects, setProjects] = useState<ClubProject[]>(INITIAL_PROJECTS);
+  const [projects] = useState<ClubProject[]>(INITIAL_PROJECTS);
   const [events, setEvents] = useState<ClubEvent[]>(CLUB_EVENTS);
-  const [portalOpen, setPortalOpen] = useState(false);
   const [adminOpen, setAdminOpen] = useState(false);
   const [focusExhibitId, setFocusExhibitId] = useState<string | null>(null);
-  const [memberUsername, setMemberUsername] = useState<string | null>(null);
+  const [user, setUser] = useState<SessionUser | null>(null);
+  const canEdit = isStaff(user);
+
+  useEffect(() => {
+    void fetchMe().then(setUser);
+  }, []);
+
+  // Signing in happens on its own screen. Staff and judges go straight to the admin portal.
+  const openAccount = () => {
+    if (!user) window.location.href = '/signin';
+    else window.location.href = user.role === 'student' || user.role === 'member' ? '/account' : '/portal';
+  };
+
+  const reportSaveError = (error: Error) =>
+    window.alert(`Not saved for visitors: ${error.message}`);
 
   useEffect(() => {
     let active = true;
@@ -34,31 +49,23 @@ export function App() {
     };
   }, []);
 
-  const handleAddProject = (project: ClubProject) => {
-    setProjects((prev) => [project, ...prev]);
-  };
+  const refreshEvents = () => loadStoredEvents().then(setEvents);
 
   const handleSaveEvent = (nextEvent: ClubEvent) => {
-    setEvents((prev) => {
-      const exists = prev.some((e) => e.id === nextEvent.id);
-      const updated = exists
-        ? prev.map((e) => (e.id === nextEvent.id ? nextEvent : e))
-        : [nextEvent, ...prev];
-      void saveStoredEvents(updated);
-      return updated;
-    });
+    saveEvent(nextEvent)
+      .then(({ approval }) => {
+        if (approval === 'pending') window.alert('Saved. It goes live after faculty approval.');
+        return refreshEvents();
+      })
+      .catch(reportSaveError);
   };
 
   const handleDeleteEvent = (id: string) => {
-    setEvents((prev) => {
-      const updated = prev.filter((e) => e.id !== id);
-      void saveStoredEvents(updated);
-      return updated;
-    });
+    deleteEvent(id).then(refreshEvents).catch(reportSaveError);
   };
 
   const handleResetEvents = () => {
-    void resetStoredEvents().then((defaults) => setEvents(defaults));
+    void refreshEvents();
   };
 
   const handleJumpToExhibit = (eventId: string) => {
@@ -70,75 +77,28 @@ export function App() {
   return (
     <div className="min-h-screen bg-white text-[#141414] overflow-x-clip">
       <Navbar
-        memberUsername={memberUsername}
-        onOpenPortal={() => setPortalOpen(true)}
+        memberUsername={user?.name ?? null}
+        onOpenPortal={openAccount}
       />
 
       <main>
         <HeroAboutScroll />
+        <MissionSection />
         <EventsSection events={events} />
         <TeamArchiveSection />
         <ProjectExhibitionSection projects={projects} />
         <CompletedArchiveSection
           events={events}
           focusEventId={focusExhibitId}
-          onOpenAdmin={() => setAdminOpen(true)}
+          onOpenAdmin={canEdit ? () => setAdminOpen(true) : undefined}
         />
         <JoinClubSection />
       </main>
 
-      <footer className="bg-[#141414] text-[#FAF9F5] border-t border-black/10 py-14 px-5 sm:px-10">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-start sm:items-end justify-between gap-8">
-          <div className="space-y-2.5">
-            <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-blue-400 font-semibold">
-              RUAS AI Club
-            </p>
-            <p className="font-display text-2xl sm:text-3xl font-bold tracking-tight">
-              Ramaiah University of Applied Sciences
-            </p>
-            <p className="font-mono text-xs text-white/55 uppercase tracking-[0.16em]">
-              Learn • Build • Share
-            </p>
-          </div>
-
-          <nav
-            aria-label="Footer navigation"
-            className="flex flex-wrap items-center gap-5 font-mono text-xs uppercase tracking-[0.14em] text-white/70"
-          >
-            <a href="#about" className="hover:text-white transition-colors">
-              About
-            </a>
-            <a href="#events" className="hover:text-white transition-colors">
-              Events
-            </a>
-            <a href="#team" className="hover:text-white transition-colors">
-              Team
-            </a>
-            <a href="#projects" className="hover:text-white transition-colors">
-              Projects
-            </a>
-            <a href="#archive" className="hover:text-white transition-colors">
-              Archive
-            </a>
-            <a href="#join" className="hover:text-white transition-colors">
-              Join
-            </a>
-          </nav>
-        </div>
-      </footer>
-
-      <MemberPortalModal
-        isOpen={portalOpen}
-        memberUsername={memberUsername}
-        onClose={() => setPortalOpen(false)}
-        onSignIn={(user) => setMemberUsername(user)}
-        onSignOut={() => setMemberUsername(null)}
-        onAddProject={handleAddProject}
-        onOpenAdminStudio={() => setAdminOpen(true)}
-      />
+      <SiteFooter onOpenPortal={openAccount} />
 
       <AdminEventStudioModal
-        isOpen={adminOpen}
+        isOpen={adminOpen && canEdit}
         events={events}
         onClose={() => setAdminOpen(false)}
         onSaveEvent={handleSaveEvent}

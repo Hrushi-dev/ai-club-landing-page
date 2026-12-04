@@ -10,6 +10,8 @@ export interface ClubEvent {
   seatsTotal: number;
   seatsRemaining: number;
   registrationMode: 'individual' | 'team' | 'both';
+  teamMin?: number;
+  teamMax?: number;
   summary: string;
   accentLabel: string;
   coverImage?: string;

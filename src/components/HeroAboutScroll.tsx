@@ -5,6 +5,63 @@ import {
   RAMAIAH_LOGO,
   type AsciiLogoGrid,
 } from '../data/ascii-logos';
+import { CLUB_LEADERSHIP, TEAM_BOOKS } from '../data/team';
+import { DOMAINS } from '../data/club';
+import { CursorTrail } from './CursorTrail';
+import { HeroRobot } from './HeroRobot';
+import { TeamConstellation } from './TeamConstellation';
+
+// The hand video plays once and holds on the frame where it cradles the club logo.
+const HAND_HOLD_SECONDS = 4.5;
+
+const ACCENT = '#3B82F6';
+
+const CORE_TEAMS = TEAM_BOOKS.filter((b) => b.name !== "President's Archive");
+const MEMBER_COUNT = new Set([
+  ...CLUB_LEADERSHIP.map((l) => l.name),
+  ...CORE_TEAMS.flatMap((b) => b.members.map((m) => m.name)),
+]).size;
+const TEAM_CLUSTERS = CORE_TEAMS.map((b) => ({ name: b.name, count: b.members.length }));
+const IMPACT_STATS: Array<[number | string, string]> = [
+  [MEMBER_COUNT, 'core members'],
+  [CORE_TEAMS.length, 'teams'],
+  [DOMAINS.length, 'AI domains'],
+  ['Every', 'faculty welcome'],
+];
+
+/** Counts from 0 to `target` once `start` turns true. */
+function useCountUp(target: number, start: boolean, ms = 1200) {
+  const [value, setValue] = useState(0);
+  useEffect(() => {
+    if (!start) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setValue(target);
+      return;
+    }
+    let raf = 0;
+    const t0 = performance.now();
+    const step = (now: number) => {
+      const t = Math.min(1, (now - t0) / ms);
+      setValue(Math.round(target * (1 - Math.pow(1 - t, 3))));
+      if (t < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [target, start, ms]);
+  return value;
+}
+
+function CountStat({ value, label, start }: { value: number | string; label: string; start: boolean }) {
+  const n = useCountUp(typeof value === 'number' ? value : 0, start);
+  return (
+    <div className="flex items-baseline gap-2">
+      <dt className="font-display text-[20px] sm:text-[24px] font-bold tabular-nums">
+        {typeof value === 'number' ? n : value}
+      </dt>
+      <dd className="text-white/55">{label}</dd>
+    </div>
+  );
+}
 
 const HERO_VIDEO_URL =
   'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260508_215831_c6a8989c-d716-4d8d-8745-e972a2eec711.mp4';
@@ -44,42 +101,43 @@ function getLogoLayout(width: number, height: number): LogoLayout {
   const isMobile = width < 768;
 
   if (isMobile) {
-    const ramW = Math.min(width * 0.48, 195);
+    const ramW = Math.min(width * 0.56, 220);
     const ramH = ramW * (RAMAIAH_LOGO.srcH / RAMAIAH_LOGO.srcW);
-    const clubW = Math.min(width * 0.78, 300);
+    const clubW = Math.min(width * 0.62, height * 0.3, 260);
     const clubH = clubW * (AI_CLUB_LOGO.srcH / AI_CLUB_LOGO.srcW);
 
     return {
       ramaiah: {
         x: width - ramW - 16,
-        y: 76,
+        y: 132,
         w: ramW,
         h: ramH,
       },
       club: {
         x: (width - clubW) / 2,
-        y: (height - clubH) / 2,
+        y: Math.max(height * 0.37 - clubH / 2, 212),
         w: clubW,
         h: clubH,
       },
     };
   }
 
-  const ramW = Math.min(width * 0.23, 255);
+  // Desktop: the hand and club logo on the left, the headline column on the right.
+  const ramW = Math.min(width * 0.22, 300);
   const ramH = ramW * (RAMAIAH_LOGO.srcH / RAMAIAH_LOGO.srcW);
-  const clubW = Math.min(width * 0.36, height * 0.56, 440);
+  const clubW = Math.min(width * 0.24, height * 0.44, 340);
   const clubH = clubW * (AI_CLUB_LOGO.srcH / AI_CLUB_LOGO.srcW);
 
   return {
     ramaiah: {
-      x: width - ramW - 36,
-      y: 88, // Positioned cleanly below the fixed top navbar
+      x: width * 0.56,
+      y: Math.max(130, height * 0.17),
       w: ramW,
       h: ramH,
     },
     club: {
-      x: (width - clubW) / 2,
-      y: (height - clubH) / 2,
+      x: width * 0.4 - clubW / 2,
+      y: (height - clubH) / 2 + 20,
       w: clubW,
       h: clubH,
     },
@@ -172,19 +230,71 @@ export function HeroAboutScroll() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const ramaiahImgRef = useRef<HTMLImageElement>(null);
   const clubImgRef = useRef<HTMLImageElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
   const targetProgressRef = useRef(0);
   const startTimeRef = useRef<number>(0);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [isResolved, setIsResolved] = useState(false);
+  const [isIntroDone, setIsIntroDone] = useState(false);
+  const [isRobotIn, setIsRobotIn] = useState(false);
   const [layout, setLayout] = useState<LogoLayout>(() =>
     typeof window !== 'undefined'
       ? getLogoLayout(window.innerWidth, window.innerHeight)
       : getLogoLayout(1280, 800),
   );
 
+  const playHandOnce = useCallback(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      video.currentTime = HAND_HOLD_SECONDS;
+      setIsRobotIn(true);
+      return;
+    }
+    setIsRobotIn(false);
+    video.currentTime = 0;
+    void video.play().catch(() => {});
+  }, []);
+
   const replayTransition = useCallback(() => {
     startTimeRef.current = performance.now();
     setIsResolved(false);
+    playHandOnce();
+  }, [playHandOnce]);
+
+  // Stop the hand on its "holding" pose instead of looping
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    let rafId = 0;
+    const watch = () => {
+      if (video.currentTime >= HAND_HOLD_SECONDS) {
+        video.pause();
+        video.currentTime = HAND_HOLD_SECONDS;
+        setIsRobotIn(true);
+        rafId = 0;
+        return;
+      }
+      rafId = window.requestAnimationFrame(watch);
+    };
+    const onPlay = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(watch);
+    };
+    video.addEventListener('play', onPlay);
+    if (video.readyState >= 1) playHandOnce();
+    else video.addEventListener('loadedmetadata', playHandOnce, { once: true });
+    return () => {
+      video.removeEventListener('play', onPlay);
+      video.removeEventListener('loadedmetadata', playHandOnce);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, [playHandOnce]);
+
+  // Reveal the headline and card once the logos have mostly formed
+  useEffect(() => {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const id = window.setTimeout(() => setIsIntroDone(true), reduced ? 0 : 1500);
+    return () => window.clearTimeout(id);
   }, []);
 
   // Track scroll progress within the 400vh sticky container
@@ -275,6 +385,7 @@ export function HeroAboutScroll() {
       resolveT: number,
       globalFade: number,
       scatterT: number,
+      baseFilter = '',
     ) => {
       if (!img) return;
 
@@ -295,11 +406,11 @@ export function HeroAboutScroll() {
         img.style.maskImage = mask;
         img.style.webkitMaskImage = mask;
         const blurPx = (1 - resolveT) * 2.4;
-        img.style.filter = `blur(${blurPx.toFixed(2)}px)`;
+        img.style.filter = `${baseFilter} blur(${blurPx.toFixed(2)}px)`.trim();
       } else {
         img.style.maskImage = '';
         img.style.webkitMaskImage = '';
-        img.style.filter = '';
+        img.style.filter = baseFilter;
       }
     };
 
@@ -314,7 +425,7 @@ export function HeroAboutScroll() {
       ctx.clearRect(0, 0, width, height);
 
       const p = targetProgressRef.current;
-      const scatterT = clamp01((p - 0.15) / 0.25);
+      const scatterT = clamp01((p - 0.28) / 0.14);
       const globalFade = Math.max(0, 1 - scatterT);
 
       const elapsed = reducedMotion ? 10 : Math.max(0, (now - startTimeRef.current) / 1000);
@@ -327,8 +438,19 @@ export function HeroAboutScroll() {
         setIsResolved(lastResolvedState);
       }
 
-      applySharpLogoStyle(ramaiahImgRef.current, ramResolveT, globalFade, scatterT);
-      applySharpLogoStyle(clubImgRef.current, resolveT, globalFade, scatterT);
+      applySharpLogoStyle(
+        ramaiahImgRef.current,
+        ramResolveT,
+        globalFade,
+        scatterT,
+      );
+      applySharpLogoStyle(
+        clubImgRef.current,
+        resolveT,
+        globalFade,
+        scatterT,
+        'saturate(1.25) brightness(1.1) drop-shadow(0 0 24px rgba(120,110,255,0.25))',
+      );
 
       if (globalFade > 0.01 && particles.length > 0) {
         ctx.font =
@@ -403,7 +525,7 @@ export function HeroAboutScroll() {
             }
           }
 
-          ctx.fillStyle = onWaveEdge ? '#1d4ed8' : '#1f2937';
+          ctx.fillStyle = onWaveEdge ? '#60a5fa' : '#d4d4d8';
           ctx.globalAlpha = pt.alpha * effectiveAlpha;
           ctx.fillText(ch, pt.x, pt.y);
         }
@@ -447,54 +569,107 @@ export function HeroAboutScroll() {
     };
   }, []);
 
-  // State B (0.68..0.88): Smoothly dissolve robotic hand into a crisp full-white editorial reveal
-  const aboutT = smootherstep(0.70, 0.88, scrollProgress);
-  const veilOpacity = smootherstep(0.66, 0.85, scrollProgress);
+  // State B (0.66..0.86): the hand dissolves into the dark "impact" statement
+  const aboutT = smootherstep(0.34, 0.48, scrollProgress);
+  const veilOpacity = smootherstep(0.3, 0.44, scrollProgress);
   const heroHintOpacity = Math.max(0, 1 - scrollProgress / 0.14);
-  const videoScale = 1 + Math.min(1, scrollProgress / 0.72) * 0.08;
-  const videoOpacity = Math.max(0, 1 - smootherstep(0.68, 0.88, scrollProgress));
+  const stateAOpacity = 1 - smootherstep(0.28, 0.4, scrollProgress);
+  const videoScale = 1 + Math.min(1, scrollProgress / 0.5) * 0.08;
+  const videoOpacity = Math.max(0, 1 - smootherstep(0.3, 0.44, scrollProgress));
+  const introClass = isIntroDone
+    ? 'opacity-100 translate-y-0'
+    : 'opacity-0 translate-y-4';
 
   return (
     <section
       id="top"
       ref={containerRef}
       aria-label="RUAS AI Club Hero and About"
-      className="relative h-[400vh] w-full bg-white"
+      className="relative h-[240vh] w-full bg-[#0A0A0B] text-white"
     >
       {/* Anchor positioned so clicking #about lands cleanly in State B */}
-      <div id="about" className="absolute top-[76%] left-0 w-px h-px pointer-events-none" />
+      <div id="about" className="absolute top-[50%] left-0 w-px h-px pointer-events-none" />
 
-      <div className="sticky top-0 h-screen w-full overflow-hidden bg-white">
-        {/* Native autoplaying robotic hand background video */}
-        <video
-          autoPlay
-          muted
-          loop
-          playsInline
-          src={HERO_VIDEO_URL}
-          style={{
-            transform: `scale(${videoScale.toFixed(4)})`,
-            opacity: videoOpacity,
-          }}
-          className="absolute inset-0 w-full h-full object-cover pointer-events-none will-change-transform"
+      <div className="sticky top-0 h-screen w-full overflow-hidden bg-[#0A0A0B]">
+        {/* Robotic hand: the hero's centrepiece, shown as a pale sculpture on black */}
+        <div
+          className="absolute inset-0 md:left-[14%] md:right-[34%] pointer-events-none z-[6] mix-blend-screen [mask-image:radial-gradient(ellipse_52%_58%_at_50%_52%,black_55%,transparent_100%)]"
+          style={{ opacity: videoOpacity }}
+        >
+          <video
+            ref={videoRef}
+            muted
+            playsInline
+            preload="auto"
+            src={HERO_VIDEO_URL}
+            style={{ transform: `scale(${videoScale.toFixed(4)})` }}
+            className="absolute inset-0 w-full h-full object-cover invert hue-rotate-180 contrast-[1.15] brightness-[0.92] will-change-transform"
+          />
+          {/* Edges fade out through the mask on this wrapper (it is screen-blended, so overlays would not darken) */}
+        </div>
+
+        <div
+          aria-hidden="true"
+          style={{ opacity: videoOpacity }}
+          className="md:hidden absolute inset-x-0 bottom-0 h-[62%] z-[7] pointer-events-none bg-gradient-to-b from-transparent via-[#0A0A0B]/85 to-[#0A0A0B]"
         />
 
-        {/* Pure full-white transition veil (eliminates washed-out grey fade) */}
+        {/* 3D robot (head follows the cursor) */}
+        <div
+          data-robot-slot
+          style={{ opacity: videoOpacity }}
+          className="absolute inset-y-0 left-0 w-[48%] z-[5] hidden md:block pointer-events-none [mask-image:linear-gradient(to_right,black_62%,transparent_96%)]"
+        >
+          <div
+            className={`w-full h-full transition-all duration-[1100ms] ease-[cubic-bezier(0.2,0.8,0.2,1)] ${
+              isRobotIn ? 'opacity-100 translate-y-[9%]' : 'opacity-0 translate-y-[24%]'
+            }`}
+          >
+            <div className="relative w-full h-full origin-bottom scale-[0.9] -translate-x-[16%]">
+              <HeroRobot className="block w-full h-full" />
+              {/* Ramaiah University badge on the robot's chest */}
+              <img
+                src="/ramaiah-logo-on-dark.png"
+                alt=""
+                draggable={false}
+                className="absolute left-1/2 top-[42%] w-[15%] -translate-x-1/2 -translate-y-1/2 select-none opacity-90 [filter:drop-shadow(0_1px_1px_rgba(0,0,0,0.8))]"
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Fine grid floor, gives depth without glow effects */}
+        <div
+          aria-hidden="true"
+          style={{ opacity: videoOpacity * 0.5 }}
+          className="absolute inset-0 pointer-events-none bg-[linear-gradient(rgba(255,255,255,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.05)_1px,transparent_1px)] bg-[size:64px_64px] [mask-image:linear-gradient(to_top,black,transparent_55%)]"
+        />
+
         <div
           aria-hidden="true"
           style={{ opacity: veilOpacity }}
-          className="absolute inset-0 bg-white pointer-events-none"
+          className="absolute inset-0 bg-[#0A0A0B] pointer-events-none"
+        />
+
+        {/* Dark halo behind the club logo: the glass mark is designed for a dark ground */}
+        <div
+          aria-hidden="true"
+          style={{
+            left: `${layout.club.x - layout.club.w * 0.22}px`,
+            top: `${layout.club.y - layout.club.h * 0.3}px`,
+            width: `${layout.club.w * 1.44}px`,
+            height: `${layout.club.h * 1.6}px`,
+            opacity: videoOpacity * (isIntroDone ? 1 : 0),
+          }}
+          className="absolute z-[8] pointer-events-none rounded-full bg-[radial-gradient(closest-side,rgba(10,10,11,0.96)_55%,rgba(10,10,11,0.75)_72%,transparent)] transition-opacity duration-700"
         />
 
         {/* Sharp Logo Layer (exact pixel lock to ASCII grid boxes) */}
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 pointer-events-none z-[9]"
-        >
+        <div aria-hidden="true" className="absolute inset-0 pointer-events-none z-[9]">
           <img
             ref={ramaiahImgRef}
-            src="/ramaiah-logo.png"
-            alt=""
+            src="/ramaiah-naac.webp"
+            alt="Ramaiah University of Applied Sciences, accredited A+ by NAAC"
             draggable={false}
             style={{
               left: `${layout.ramaiah.x}px`,
@@ -503,7 +678,7 @@ export function HeroAboutScroll() {
               height: `${layout.ramaiah.h}px`,
               opacity: 0,
             }}
-            className="absolute object-contain select-none will-change-transform drop-shadow-[0_4px_14px_rgba(15,23,42,0.10)]"
+            className="absolute object-contain select-none will-change-transform"
           />
           <img
             ref={clubImgRef}
@@ -517,87 +692,232 @@ export function HeroAboutScroll() {
               height: `${layout.club.h}px`,
               opacity: 0,
             }}
-            className="absolute object-contain select-none will-change-transform drop-shadow-[0_10px_28px_rgba(15,23,42,0.18)]"
+            className="absolute object-contain select-none will-change-transform"
           />
         </div>
 
-        {/* State A: Interactive ASCII Canvas that crystallizes into the sharp logos */}
+        <CursorTrail className="z-[11]" />
+
         <canvas
           ref={canvasRef}
           aria-label="Interactive ASCII art transitioning into Ramaiah University of Applied Sciences and AI Club logos"
           className="absolute inset-0 w-full h-full pointer-events-none z-10"
         />
 
-        {/* State A bottom scroll cue + subtle Replay ASCII button */}
+        {/* State A: recruiting strip, headline and announcement card */}
+        <div
+          style={{
+            opacity: stateAOpacity,
+            pointerEvents: stateAOpacity > 0.4 ? 'auto' : 'none',
+          }}
+          className="absolute inset-0 z-20"
+        >
+          <p
+            className={`absolute top-[68px] sm:top-[78px] inset-x-0 px-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center text-[12px] sm:text-[13px] transition-all duration-700 ${introClass}`}
+          >
+            <span
+              className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.28em]"
+              style={{ color: ACCENT }}
+            >
+              Recruiting
+            </span>
+            <span aria-hidden="true" className="hidden sm:inline h-3.5 w-px bg-white/25" />
+            <span className="text-white/75">Any faculty, any year. No AI experience needed.</span>
+            <a
+              href="#join"
+              className="font-semibold text-white underline decoration-2 underline-offset-4 hover:decoration-blue-500"
+              style={{ textDecorationColor: ACCENT }}
+            >
+              Apply now
+            </a>
+          </p>
+
+          <div className="absolute inset-x-0 bottom-24 sm:bottom-auto sm:top-[50%] md:top-[54%] sm:-translate-y-1/2 px-5 sm:px-0 md:left-[56%] md:right-[5%] sm:left-[8%] sm:right-[8%]">
+            <div className={`transition-all duration-700 delay-150 ${introClass}`}>
+              <h1 className="font-display font-extrabold tracking-[-0.035em] leading-[0.92] text-[44px] sm:text-[64px] lg:text-[86px]">
+                <span className="block text-white/90">Learn. Build.</span>
+                <span className="block">
+                  <span style={{ color: ACCENT }}>AI</span> Club
+                </span>
+              </h1>
+              <p className="mt-3 sm:mt-4 text-[14px] sm:text-[17px] italic font-medium text-white/85">
+                Student-run AI community at Ramaiah University of Applied Sciences
+              </p>
+            </div>
+
+            {/* Offset announcement card */}
+            <div
+              className={`relative mt-6 sm:mt-9 max-w-[460px] transition-all duration-700 delay-300 ${introClass}`}
+            >
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 translate-x-2 translate-y-2 rounded-[3px]"
+                style={{ backgroundColor: ACCENT }}
+              />
+              <div className="relative rounded-[3px] border border-white/12 bg-[#111214] px-5 py-4 sm:px-6 sm:py-5">
+                <p
+                  className="font-mono text-[10px] font-semibold uppercase tracking-[0.26em]"
+                  style={{ color: ACCENT }}
+                >
+                  Now open · core team applications
+                </p>
+                <p className="mt-1.5 font-display text-[19px] sm:text-[22px] font-bold tracking-tight">
+                  Join the RUAS AI Club
+                </p>
+                <p className="mt-1 text-[13px] sm:text-[14px] text-white/65">
+                  Technical, Events, Marketing, Design and Media teams.
+                </p>
+                <div className="mt-4 flex flex-wrap items-center gap-4">
+                  <a
+                    href="#join"
+                    className="inline-flex items-center rounded-[3px] px-4 py-2.5 text-[13px] font-semibold text-white transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                    style={{ backgroundColor: ACCENT }}
+                  >
+                    Apply to join
+                  </a>
+                  <a
+                    href="#events"
+                    className="text-[13px] font-semibold text-white underline underline-offset-4 decoration-white/40 hover:decoration-white"
+                  >
+                    See upcoming events
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Scroll cue + Replay ASCII */}
         <div
           style={{
             opacity: heroHintOpacity,
             pointerEvents: heroHintOpacity > 0.2 ? 'auto' : 'none',
           }}
-          className="absolute bottom-8 left-0 right-0 z-20 flex flex-col items-center gap-2.5"
+          className="absolute bottom-6 left-0 right-0 z-20 flex flex-col items-center gap-2"
         >
           <div className="flex items-center gap-2">
-            <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#141414]/80 bg-white/85 backdrop-blur-sm px-3.5 py-1 rounded-full border border-black/8 shadow-xs pointer-events-none">
-              RUAS AI Club • Scroll to Explore
+            <span className="font-mono text-[10.5px] uppercase tracking-[0.22em] text-white/55 pointer-events-none">
+              Scroll to explore
             </span>
             {isResolved && (
               <button
                 type="button"
                 onClick={replayTransition}
-                className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-[#141414]/75 hover:text-[#141414] bg-white/85 hover:bg-white backdrop-blur-sm px-3 py-1 rounded-full border border-black/10 shadow-xs transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-white/55 hover:text-white px-2 py-1 rounded transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
               >
                 <RotateCcw className="w-3 h-3" aria-hidden="true" />
-                Replay ASCII
+                Replay
               </button>
             )}
           </div>
-          <ArrowDown className="w-4 h-4 text-[#141414]/70 animate-bounce pointer-events-none" aria-hidden="true" />
+          <ArrowDown className="w-4 h-4 text-white/50 animate-bounce pointer-events-none" aria-hidden="true" />
         </div>
 
-        {/* State B: Clean Open Editorial About Composition on Pure White */}
+        {/* State B: impact statement + team network */}
         <div
           style={{
             opacity: aboutT,
-            transform: `translateY(${((1 - aboutT) * 28).toFixed(1)}px)`,
             pointerEvents: aboutT > 0.35 ? 'auto' : 'none',
           }}
-          className="relative z-20 h-full w-full flex items-center justify-center px-5 sm:px-10"
+          className="absolute inset-0 z-20 flex items-center px-5 sm:px-10 pb-16"
         >
-          <div className="max-w-4xl w-full border-t border-black/10 pt-8 sm:pt-10">
-            <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
-              <p className="font-mono text-[11px] sm:text-xs font-semibold tracking-[0.22em] uppercase text-blue-600">
-                01 / Applied Intelligence • RUAS
+          <div className="max-w-7xl w-full mx-auto grid grid-cols-1 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] gap-8 lg:gap-12 items-center">
+            <div>
+              <p
+                className="font-mono text-[11px] sm:text-xs font-semibold tracking-[0.22em] uppercase mb-6"
+                style={{ color: ACCENT }}
+              >
+                01 / Applied Intelligence · RUAS
               </p>
-              <span className="font-mono text-[11px] tracking-[0.18em] uppercase text-[#141414]/50">
-                Learn • Build • Share
-              </span>
+
+              <h2 className="font-display font-bold tracking-[-0.03em] leading-[1.04] text-[34px] sm:text-[52px] xl:text-[62px]">
+                {[
+                  <>
+                    <span style={{ color: ACCENT }}>{MEMBER_COUNT} students</span>,{' '}
+                    <span style={{ color: ACCENT }}>{CORE_TEAMS.length} teams</span>,
+                  </>,
+                  <>one club building AI</>,
+                  <>across every faculty at Ramaiah.</>,
+                ].map((line, i) => {
+                  const t = clamp01((aboutT - i * 0.14) / 0.58);
+                  return (
+                    <span key={i} className="block overflow-hidden pb-[0.08em]">
+                      <span
+                        className="block will-change-transform"
+                        style={{ transform: `translateY(${((1 - t) * 105).toFixed(1)}%)` }}
+                      >
+                        {line}
+                      </span>
+                    </span>
+                  );
+                })}
+              </h2>
+
+              <dl className="mt-8 flex flex-wrap gap-x-9 gap-y-3 text-[14px]">
+                {IMPACT_STATS.map(([value, label]) => (
+                  <CountStat key={label} value={value} label={label} start={aboutT > 0.6} />
+                ))}
+              </dl>
+
+              <div
+                className="mt-9 flex flex-col sm:flex-row sm:items-end gap-6 border-t border-white/10 pt-7"
+                style={{
+                  opacity: clamp01((aboutT - 0.45) / 0.4),
+                  transform: `translateY(${((1 - clamp01((aboutT - 0.45) / 0.4)) * 16).toFixed(1)}px)`,
+                }}
+              >
+                <p className="text-[15px] sm:text-base text-white/65 leading-relaxed max-w-xl">
+                  The RUAS AI Club brings together engineers, researchers and designers to study
+                  modern machine learning, ship open-source systems, and host hands-on build
+                  sprints every semester.
+                </p>
+                <div className="flex flex-wrap items-center gap-3 shrink-0">
+                  <a
+                    href="#events"
+                    className="inline-flex items-center justify-center rounded-[3px] text-white text-sm font-semibold px-6 py-3 transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                    style={{ backgroundColor: ACCENT }}
+                  >
+                    Explore events →
+                  </a>
+                  <a
+                    href="#team"
+                    className="inline-flex items-center justify-center rounded-[3px] text-white text-sm font-semibold px-6 py-3 border border-white/20 hover:border-white/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                  >
+                    Meet the team
+                  </a>
+                </div>
+              </div>
             </div>
 
-            <h1 className="text-4xl sm:text-6xl font-bold tracking-tight text-[#141414] leading-[1.04] mb-6">
-              Applied Intelligence, Built by Students at Ramaiah University.
-            </h1>
-
-            <div className="grid grid-cols-1 md:grid-cols-[1fr_auto] gap-8 items-end pt-2">
-              <p className="text-base sm:text-xl text-[#141414]/70 leading-relaxed max-w-2xl">
-                The RUAS AI Club brings together engineers, researchers, and designers across
-                Ramaiah University of Applied Sciences to study modern machine learning, ship
-                open-source systems, and host hands-on build sprints every semester.
+            {/* Team network: one dot per member, clustered by team */}
+            <div className="hidden lg:block relative aspect-square max-h-[68vh] w-full">
+              <div aria-hidden="true" className="absolute inset-[6%] rounded-full border border-white/[0.06]" />
+              <div aria-hidden="true" className="absolute inset-[24%] rounded-full border border-dashed border-white/[0.06]" />
+              <TeamConstellation
+                clusters={TEAM_CLUSTERS}
+                leaders={CLUB_LEADERSHIP.length}
+                active={aboutT > 0.5}
+                accent={ACCENT}
+                className="absolute inset-0 w-full h-full"
+              />
+              <p className="absolute bottom-0 left-0 right-0 text-center font-mono text-[10px] uppercase tracking-[0.2em] text-white/35">
+                President &amp; Vice President at the centre
               </p>
+            </div>
+          </div>
 
-              <div className="flex flex-wrap items-center gap-3 shrink-0">
-                <a
-                  href="#events"
-                  className="inline-flex items-center justify-center rounded-full bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-6 py-3 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
-                >
-                  Explore Events →
-                </a>
-                <a
-                  href="#team"
-                  className="inline-flex items-center justify-center rounded-full bg-transparent hover:bg-black/[0.04] text-[#141414] text-sm font-medium px-6 py-3 border border-black/15 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
-                >
-                  Meet the Archive
-                </a>
-              </div>
+          {/* Domains strip */}
+          <div
+            aria-hidden="true"
+            className="absolute bottom-0 inset-x-0 border-t border-white/10 py-4 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]"
+          >
+            <div className="flex w-max gap-10 animate-[marquee_38s_linear_infinite] motion-reduce:animate-none font-mono text-[11px] uppercase tracking-[0.2em] text-white/45">
+              {[...DOMAINS, ...DOMAINS].map((d, i) => (
+                <span key={i} className="flex items-center gap-10 whitespace-nowrap">
+                  {d}
+                  <span className="h-1 w-1 rounded-full" style={{ backgroundColor: ACCENT }} />
+                </span>
+              ))}
             </div>
           </div>
         </div>

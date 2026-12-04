@@ -1,30 +1,9 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import {
-  Calendar,
-  CheckCircle2,
-  ExternalLink,
-  MapPin,
-  Users,
-  X,
-} from 'lucide-react';
+import { useMemo } from 'react';
+import { Calendar, ExternalLink, MapPin } from 'lucide-react';
 import { type ClubEvent } from '../data/events';
 
 interface EventsSectionProps {
   events: ClubEvent[];
-}
-
-type RegType = 'individual' | 'team';
-
-interface TicketData {
-  ticketId: string;
-  event: ClubEvent;
-  regType: RegType;
-  attendeeName: string;
-  registerNo: string;
-  email: string;
-  teamName?: string;
-  teamMembers?: string[];
-  isWaitlist: boolean;
 }
 
 const POSTER_PALETTES: Record<
@@ -52,73 +31,6 @@ const POSTER_PALETTES: Record<
     sub: 'Applied Modeling Challenge',
   },
 };
-
-function MockQrSvg({ seed }: { seed: string }) {
-  const size = 21;
-  const cells = useMemo(() => {
-    let hash = 2166136261;
-    for (let i = 0; i < seed.length; i++) {
-      hash ^= seed.charCodeAt(i);
-      hash = Math.imul(hash, 16777619);
-    }
-
-    const grid: boolean[][] = Array.from({ length: size }, () =>
-      Array(size).fill(false),
-    );
-
-    const drawFinder = (ox: number, oy: number) => {
-      for (let r = 0; r < 7; r++) {
-        for (let c = 0; c < 7; c++) {
-          const border = r === 0 || r === 6 || c === 0 || c === 6;
-          const inner = r >= 2 && r <= 4 && c >= 2 && c <= 4;
-          grid[oy + r][ox + c] = border || inner;
-        }
-      }
-    };
-
-    drawFinder(0, 0);
-    drawFinder(size - 7, 0);
-    drawFinder(0, size - 7);
-
-    for (let r = 0; r < size; r++) {
-      for (let c = 0; c < size; c++) {
-        const inFinder =
-          (r < 8 && c < 8) ||
-          (r < 8 && c >= size - 8) ||
-          (r >= size - 8 && c < 8);
-        if (inFinder) continue;
-        hash ^= (r * 31 + c * 17) & 0xff;
-        hash = Math.imul(hash, 16777619);
-        grid[r][c] = (hash >>> 0) % 3 !== 0;
-      }
-    }
-    return grid;
-  }, [seed]);
-
-  return (
-    <svg
-      viewBox={`0 0 ${size} ${size}`}
-      className="w-36 h-36 bg-white p-2 rounded-xl border border-black/10 shrink-0"
-      role="img"
-      aria-label={`QR code for ticket ${seed}`}
-    >
-      {cells.map((row, r) =>
-        row.map((filled, c) =>
-          filled ? (
-            <rect
-              key={`${r}-${c}`}
-              x={c}
-              y={r}
-              width={1}
-              height={1}
-              fill="#141414"
-            />
-          ) : null,
-        ),
-      )}
-    </svg>
-  );
-}
 
 function EventEditorialCover({
   event,
@@ -167,6 +79,7 @@ function EventEditorialCover({
         className="absolute right-6 bottom-6 w-20 h-20 rounded-full border border-blue-500/25 pointer-events-none"
       />
 
+      <img src="/ai-club-mark.png" alt="" className="absolute right-3 top-12 h-16 w-auto opacity-90 pointer-events-none" />
       <div className="relative z-10 flex items-center justify-between gap-2">
         <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] px-2.5 py-1 rounded-full bg-white/10 text-white border border-white/15">
           {event.category}
@@ -192,89 +105,12 @@ function EventEditorialCover({
 }
 
 export function EventsSection({ events }: EventsSectionProps) {
-  const [selectedEvent, setSelectedEvent] = useState<ClubEvent | null>(null);
-  const [regType, setRegType] = useState<RegType>('individual');
-  const [attendeeName, setAttendeeName] = useState('');
-  const [registerNo, setRegisterNo] = useState('');
-  const [email, setEmail] = useState('');
-  const [teamName, setTeamName] = useState('');
-  const [teamMembersText, setTeamMembersText] = useState('');
-  const [ticket, setTicket] = useState<TicketData | null>(null);
-  const [claimedSeats, setClaimedSeats] = useState<Record<string, number>>({});
-
   const upcomingEvents = useMemo(
     () => events.filter((ev) => ev.status === 'upcoming'),
     [events],
   );
 
-  useEffect(() => {
-    if (!selectedEvent) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setSelectedEvent(null);
-        setTicket(null);
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [selectedEvent]);
-
-  const openModal = (event: ClubEvent) => {
-    setSelectedEvent(event);
-    setRegType(event.registrationMode === 'team' ? 'team' : 'individual');
-    setAttendeeName('');
-    setRegisterNo('');
-    setEmail('');
-    setTeamName('');
-    setTeamMembersText('');
-    setTicket(null);
-  };
-
-  const closeModal = () => {
-    setSelectedEvent(null);
-    setTicket(null);
-  };
-
-  const getRemainingSeats = (ev: ClubEvent) =>
-    Math.max(0, ev.seatsRemaining - (claimedSeats[ev.id] ?? 0));
-
-  const handleSubmit = (e: FormEvent) => {
-    e.preventDefault();
-    if (!selectedEvent) return;
-
-    const cleanName = attendeeName.trim() || 'Student Member';
-    const cleanReg = registerNo.trim().toUpperCase() || '23ETCS000';
-    const suffix = Math.random().toString(36).substring(2, 7).toUpperCase();
-    const ticketId = `${selectedEvent.accentLabel}-${cleanReg.slice(-4)}-${suffix}`;
-    const remainingBefore = getRemainingSeats(selectedEvent);
-
-    const parsedMembers =
-      regType === 'team'
-        ? teamMembersText
-            .split(',')
-            .map((m) => m.trim())
-            .filter(Boolean)
-        : undefined;
-
-    if (remainingBefore > 0) {
-      setClaimedSeats((prev) => ({
-        ...prev,
-        [selectedEvent.id]: (prev[selectedEvent.id] ?? 0) + 1,
-      }));
-    }
-
-    setTicket({
-      ticketId,
-      event: selectedEvent,
-      regType,
-      attendeeName: cleanName,
-      registerNo: cleanReg,
-      email: email.trim() || 'student@msruas.ac.in',
-      teamName: regType === 'team' ? teamName.trim() || 'Team RUAS' : undefined,
-      teamMembers: parsedMembers,
-      isWaitlist: remainingBefore === 0,
-    });
-  };
+  const getRemainingSeats = (ev: ClubEvent) => Math.max(0, ev.seatsRemaining);
 
   return (
     <section
@@ -399,7 +235,9 @@ export function EventsSection({ events }: EventsSectionProps) {
 
                     <button
                       type="button"
-                      onClick={() => openModal(event)}
+                      onClick={() => {
+                        window.location.href = `/register/${event.id}`;
+                      }}
                       className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#141414] hover:bg-blue-600 text-white px-4 py-2.5 text-sm font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
                     >
                       {isWaitlist ? 'Join Waitlist →' : 'Register Now →'}
@@ -410,242 +248,6 @@ export function EventsSection({ events }: EventsSectionProps) {
           })}
         </div>
       </div>
-
-      {/* Registration & QR Ticket Modal */}
-      {selectedEvent && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="reg-modal-title"
-          className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/50 backdrop-blur-[2px]"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) closeModal();
-          }}
-        >
-          <div className="relative w-full max-w-lg bg-[#FAF9F5] border border-black/10 rounded-3xl p-6 sm:p-8 shadow-2xl max-h-[90vh] overflow-y-auto">
-            <button
-              type="button"
-              onClick={closeModal}
-              aria-label="Close registration modal"
-              className="absolute top-5 right-5 w-9 h-9 rounded-full bg-[#ECE8E0] hover:bg-[#141414] hover:text-white flex items-center justify-center text-[#141414] cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
-            >
-              <X className="w-4 h-4" />
-            </button>
-
-            {!ticket ? (
-              <>
-                <p className="font-mono text-xs uppercase tracking-widest text-blue-600 mb-1">
-                  {selectedEvent.accentLabel} • Registration
-                </p>
-                <h3
-                  id="reg-modal-title"
-                  className="text-xl sm:text-2xl font-bold text-[#141414] pr-8 mb-1"
-                >
-                  {selectedEvent.title}
-                </h3>
-                <p className="font-mono text-xs text-[#141414]/55 mb-5">
-                  {selectedEvent.date} • {selectedEvent.venue}
-                </p>
-
-                {/* Individual vs Team Toggle */}
-                <div className="flex gap-2 p-1 rounded-xl bg-[#ECE8E0] border border-black/5 mb-5">
-                  {(['individual', 'team'] as const).map((mode) => {
-                    const allowed =
-                      selectedEvent.registrationMode === 'both' ||
-                      selectedEvent.registrationMode === mode;
-                    const active = regType === mode;
-                    return (
-                      <button
-                        key={mode}
-                        type="button"
-                        disabled={!allowed}
-                        onClick={() => setRegType(mode)}
-                        className={`flex-1 py-2 px-3 rounded-lg text-xs sm:text-sm font-medium capitalize transition-colors flex items-center justify-center gap-1.5 ${
-                          !allowed
-                            ? 'text-[#141414]/30 cursor-not-allowed'
-                            : active
-                              ? 'bg-[#141414] text-white cursor-pointer'
-                              : 'text-[#141414]/70 hover:text-[#141414] cursor-pointer'
-                        }`}
-                      >
-                        {mode === 'team' && <Users className="w-3.5 h-3.5" aria-hidden="true" />}
-                        {mode}
-                      </button>
-                    );
-                  })}
-                </div>
-
-                <form onSubmit={handleSubmit} className="space-y-4">
-                  <div>
-                    <label
-                      htmlFor="reg-name"
-                      className="block text-xs font-medium text-[#141414]/80 mb-1"
-                    >
-                      {regType === 'team' ? 'Team Lead Full Name' : 'Full Name'}
-                    </label>
-                    <input
-                      id="reg-name"
-                      type="text"
-                      required
-                      value={attendeeName}
-                      onChange={(e) => setAttendeeName(e.target.value)}
-                      placeholder="e.g. Aarav Kulkarni"
-                      className="w-full rounded-xl bg-white border border-black/10 px-3.5 py-2.5 text-sm text-[#141414] focus:outline-none focus:ring-2 focus:ring-blue-600"
-                    />
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                      <label
-                        htmlFor="reg-no"
-                        className="block text-xs font-medium text-[#141414]/80 mb-1"
-                      >
-                        RUAS Register Number
-                      </label>
-                      <input
-                        id="reg-no"
-                        type="text"
-                        required
-                        value={registerNo}
-                        onChange={(e) => setRegisterNo(e.target.value)}
-                        placeholder="e.g. 23ETCS042"
-                        className="w-full rounded-xl bg-white border border-black/10 px-3.5 py-2.5 text-sm font-mono text-[#141414] focus:outline-none focus:ring-2 focus:ring-blue-600"
-                      />
-                    </div>
-                    <div>
-                      <label
-                        htmlFor="reg-email"
-                        className="block text-xs font-medium text-[#141414]/80 mb-1"
-                      >
-                        University Email
-                      </label>
-                      <input
-                        id="reg-email"
-                        type="email"
-                        required
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        placeholder="name@msruas.ac.in"
-                        className="w-full rounded-xl bg-white border border-black/10 px-3.5 py-2.5 text-sm text-[#141414] focus:outline-none focus:ring-2 focus:ring-blue-600"
-                      />
-                    </div>
-                  </div>
-
-                  {regType === 'team' && (
-                    <>
-                      <div>
-                        <label
-                          htmlFor="reg-team-name"
-                          className="block text-xs font-medium text-[#141414]/80 mb-1"
-                        >
-                          Team Name
-                        </label>
-                        <input
-                          id="reg-team-name"
-                          type="text"
-                          required
-                          value={teamName}
-                          onChange={(e) => setTeamName(e.target.value)}
-                          placeholder="e.g. TensorSquad"
-                          className="w-full rounded-xl bg-white border border-black/10 px-3.5 py-2.5 text-sm text-[#141414] focus:outline-none focus:ring-2 focus:ring-blue-600"
-                        />
-                      </div>
-                      <div>
-                        <label
-                          htmlFor="reg-team-members"
-                          className="block text-xs font-medium text-[#141414]/80 mb-1"
-                        >
-                          Team Members (comma-separated names &amp; register nos.)
-                        </label>
-                        <input
-                          id="reg-team-members"
-                          type="text"
-                          value={teamMembersText}
-                          onChange={(e) => setTeamMembersText(e.target.value)}
-                          placeholder="Diya (23ETCS019), Rohan (23ETCS088)"
-                          className="w-full rounded-xl bg-white border border-black/10 px-3.5 py-2.5 text-sm text-[#141414] focus:outline-none focus:ring-2 focus:ring-blue-600"
-                        />
-                      </div>
-                    </>
-                  )}
-
-                  <button
-                    type="submit"
-                    className="w-full rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-medium text-sm py-3 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
-                  >
-                    {getRemainingSeats(selectedEvent) === 0
-                      ? 'Join Waitlist & Generate Pass'
-                      : 'Confirm Registration & Generate QR'}
-                  </button>
-                </form>
-              </>
-            ) : (
-              /* Instant QR Ticket View */
-              <div className="space-y-5">
-                <div className="flex items-center justify-between pr-8">
-                  <span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
-                    <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
-                    {ticket.isWaitlist ? 'Waitlisted / Pass Issued' : 'Verified / Registered'}
-                  </span>
-                  <span className="font-mono text-xs text-[#141414]/55">{ticket.ticketId}</span>
-                </div>
-
-                <div>
-                  <h3 id="reg-modal-title" className="text-xl font-bold text-[#141414]">
-                    {ticket.event.title}
-                  </h3>
-                  <p className="font-mono text-xs text-[#141414]/55 mt-1">
-                    {ticket.event.date} • {ticket.event.time}
-                  </p>
-                </div>
-
-                <div className="bg-white border border-black/10 rounded-2xl p-5 flex flex-col sm:flex-row items-center gap-5">
-                  <MockQrSvg seed={ticket.ticketId} />
-
-                  <div className="flex-1 w-full space-y-2 text-sm">
-                    <div>
-                      <p className="font-mono text-[10px] uppercase tracking-wider text-[#141414]/50">
-                        Attendee
-                      </p>
-                      <p className="font-semibold text-[#141414]">{ticket.attendeeName}</p>
-                      <p className="font-mono text-xs text-[#141414]/70">{ticket.registerNo}</p>
-                    </div>
-
-                    {ticket.teamName && (
-                      <div>
-                        <p className="font-mono text-[10px] uppercase tracking-wider text-[#141414]/50">
-                          Team
-                        </p>
-                        <p className="font-medium text-blue-600">{ticket.teamName}</p>
-                        {ticket.teamMembers && ticket.teamMembers.length > 0 && (
-                          <p className="text-xs text-[#141414]/65">
-                            {ticket.teamMembers.join(', ')}
-                          </p>
-                        )}
-                      </div>
-                    )}
-
-                    <div>
-                      <p className="font-mono text-[10px] uppercase tracking-wider text-[#141414]/50">
-                        Venue
-                      </p>
-                      <p className="text-xs text-[#141414]/80 break-all">{ticket.event.venue}</p>
-                    </div>
-                  </div>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={closeModal}
-                  className="w-full rounded-xl bg-[#141414] hover:bg-blue-600 text-white text-sm font-medium py-2.5 transition-colors cursor-pointer"
-                >
-                  Done
-                </button>
-              </div>
-            )}
-          </div>
-        </div>
-      )}
 
     </section>
   );

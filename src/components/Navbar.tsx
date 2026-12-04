@@ -70,18 +70,7 @@ export function Navbar({ memberUsername, onOpenPortal }: NavbarProps) {
           aria-label="RUAS AI Club — Back to top"
           className="w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center hover:bg-black/[0.05] active:scale-95 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
         >
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 256 256"
-            aria-hidden="true"
-            className="shrink-0"
-          >
-            <path
-              fill="#141414"
-              d="M 160 88 L 194 34 L 216 0 L 256 0 L 256 40 L 221.5 93.5 L 200 128 L 256 128 L 256 256 L 96 256 L 96 168 L 64.246 220 L 40 256 L 0 256 L 0 216 L 34 162 L 56 128 L 0 128 L 0 0 L 160 0 Z"
-            />
-          </svg>
+          <img src="/ai-club-mark-on-light.png" alt="" className="h-9 w-auto" />
         </a>
 
         {/* Primary Links */}
@@ -121,7 +110,7 @@ export function Navbar({ memberUsername, onOpenPortal }: NavbarProps) {
           onClick={onOpenPortal}
           className="rounded-full px-3 sm:px-4 py-1.5 bg-[#141414] hover:bg-blue-600 text-white text-[11px] sm:text-[12px] font-medium tracking-tight transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 whitespace-nowrap"
         >
-          {memberUsername ? `@${memberUsername}` : 'Member Login'}
+          {memberUsername ? `@${memberUsername}` : 'Sign in'}
         </button>
       </div>
     </header>

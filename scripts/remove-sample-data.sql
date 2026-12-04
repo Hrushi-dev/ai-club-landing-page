@@ -1,0 +1,20 @@
+-- Removes the sample events and demo students (local testing data only).
+DELETE FROM scores WHERE submission_id IN (SELECT id FROM submissions WHERE event_id LIKE 'EVT-SAMPLE-%');
+DELETE FROM submissions WHERE event_id LIKE 'EVT-SAMPLE-%';
+DELETE FROM attendance_claims WHERE event_id LIKE 'EVT-SAMPLE-%';
+DELETE FROM certificates WHERE event_id LIKE 'EVT-SAMPLE-%';
+DELETE FROM cert_templates WHERE event_id LIKE 'EVT-SAMPLE-%';
+DELETE FROM feedback WHERE event_id LIKE 'EVT-SAMPLE-%';
+DELETE FROM report_photos WHERE event_id LIKE 'EVT-SAMPLE-%';
+DELETE FROM reports WHERE event_id LIKE 'EVT-SAMPLE-%';
+DELETE FROM team_members WHERE event_id LIKE 'EVT-SAMPLE-%';
+DELETE FROM teams WHERE event_id LIKE 'EVT-SAMPLE-%';
+DELETE FROM attendees WHERE event_id LIKE 'EVT-SAMPLE-%' OR email LIKE '%@demo.example.com';
+DELETE FROM registrations WHERE event_id LIKE 'EVT-SAMPLE-%';
+DELETE FROM events WHERE id LIKE 'EVT-SAMPLE-%';
+DELETE FROM team_members WHERE user_id IN (SELECT id FROM users WHERE email LIKE '%@demo.example.com');
+DELETE FROM sessions WHERE user_id IN (SELECT id FROM users WHERE email LIKE '%@demo.example.com');
+DELETE FROM email_tokens WHERE user_id IN (SELECT id FROM users WHERE email LIKE '%@demo.example.com');
+DELETE FROM profiles WHERE user_id IN (SELECT id FROM users WHERE email LIKE '%@demo.example.com');
+DELETE FROM users WHERE email LIKE '%@demo.example.com';
+DELETE FROM mail WHERE to_addr LIKE '%@demo.example.com';
