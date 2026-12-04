@@ -22,6 +22,11 @@ export interface ClubProject {
   githubUrl: string;
   coverColor: string;
   spineColor: string;
+  coverImage?: string;
+  screenshots?: string[];
+  technologies?: string[];
+  demoUrl?: string;
+  videoUrl?: string;
 }
 
 export const INITIAL_PROJECTS: ClubProject[] = [

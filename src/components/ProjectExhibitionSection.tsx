@@ -10,6 +10,8 @@ import {
   ChevronRight,
   ExternalLink,
   Grid,
+  Image as ImageIcon,
+  Maximize2,
   Orbit,
   Search,
   X,
@@ -36,10 +38,10 @@ interface BookBodyState {
   opacity: number;
 }
 
-const BOOK_W = 104;
-const BOOK_H = 148;
-const BOOK_D = 18;
-const PAGE_INSET = 3;
+const BOOK_W = 144;
+const BOOK_H = 204;
+const BOOK_D = 24;
+const PAGE_INSET = 4;
 
 function superellipsePoint(angle: number, rx: number, ry: number): [number, number] {
   const cos = Math.cos(angle);
@@ -60,13 +62,12 @@ export function ProjectExhibitionSection({
   const [viewMode, setViewMode] = useState<'orbit' | 'grid'>('orbit');
   const [focusedId, setFocusedId] = useState<string | null>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
-  const [tooltipPos, setTooltipPos] = useState<{ x: number; y: number }>({
-    x: 0,
-    y: 0,
-  });
+  const [shotIndex, setShotIndex] = useState(0);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
 
   const sectionRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
+  const tooltipRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const bookRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const coverRefs = useRef<Record<string, HTMLDivElement | null>>({});
@@ -131,6 +132,14 @@ export function ProjectExhibitionSection({
   filteredRef.current = filteredProjects;
   const filteredSetRef = useRef<Set<string>>(filteredSet);
   filteredSetRef.current = filteredSet;
+  const lightboxRef = useRef(false);
+  lightboxRef.current = lightboxOpen;
+
+  // Reset gallery index whenever a different project is focused
+  useEffect(() => {
+    setShotIndex(0);
+    setLightboxOpen(false);
+  }, [focusedId]);
 
   // '/' shortcut focuses search; Esc / ArrowLeft / ArrowRight navigate Focus View
   useEffect(() => {
@@ -151,8 +160,15 @@ export function ProjectExhibitionSection({
       if (!focusedRef.current) return;
 
       if (e.key === 'Escape') {
-        setFocusedId(null);
-      } else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        if (lightboxRef.current) {
+          setLightboxOpen(false);
+        } else {
+          setFocusedId(null);
+        }
+      } else if (
+        !lightboxRef.current &&
+        (e.key === 'ArrowRight' || e.key === 'ArrowLeft')
+      ) {
         const list =
           filteredRef.current.length > 0
             ? filteredRef.current
@@ -179,13 +195,13 @@ export function ProjectExhibitionSection({
       (entries) => {
         isVisibleRef.current = entries[0]?.isIntersecting ?? true;
       },
-      { threshold: 0.05 },
+      { threshold: 0.03 },
     );
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
 
-  // Main spring physics + superellipse orbit loop
+  // Main spring physics + superellipse digital-library orbit loop
   useEffect(() => {
     const reducedMotion = window.matchMedia(
       '(prefers-reduced-motion: reduce)',
@@ -199,22 +215,25 @@ export function ProjectExhibitionSection({
 
       if (isVisibleRef.current && viewModeRef.current === 'orbit') {
         const stage = stageRef.current;
-        const stageW = stage ? stage.clientWidth : 1080;
-        const stageH = stage ? stage.clientHeight : 660;
+        const stageW = stage ? stage.clientWidth : 1280;
+        const stageH = stage ? stage.clientHeight : 780;
         const cx = stageW / 2;
         const cy = stageH / 2;
-        const rx = Math.min(stageW * 0.4, 460);
-        const ry = Math.min(stageH * 0.37, 255);
+        const isSmall = stageW < 768;
+        const baseBookScale = isSmall ? 0.72 : stageW < 1100 ? 0.88 : 1;
+
+        // Wide ring that lets outer books gracefully kiss/extend near the viewport edges
+        const rx = isSmall ? stageW * 0.42 : Math.min(stageW * 0.45, 620);
+        const ry = isSmall ? stageH * 0.36 : Math.min(stageH * 0.39, 315);
 
         if (!reducedMotion && !focusedRef.current) {
-          orbitPhaseRef.current += dt * 0.095;
+          orbitPhaseRef.current += dt * 0.085;
         }
 
         const all = projectsRef.current;
         const matching = filteredRef.current;
         const matchSet = filteredSetRef.current;
         const activeFocus = focusedRef.current;
-        const isSmall = stageW < 768;
 
         for (let i = 0; i < all.length; i++) {
           const proj = all[i];
@@ -231,7 +250,7 @@ export function ProjectExhibitionSection({
               vy: 0,
               rotY: -18,
               rotX: 0,
-              scale: 1,
+              scale: baseBookScale,
               coverAngle: 0,
               opacity: 1,
             };
@@ -245,37 +264,35 @@ export function ProjectExhibitionSection({
 
           let targetX = body.x;
           let targetY = body.y;
-          let targetRotY = -16;
-          let targetRotX = 0;
-          let targetScale = 1;
+          let targetRotY = -18 + Math.sin(i * 1.7) * 6;
+          let targetRotX = Math.cos(i * 1.3) * 4;
+          let targetScale = baseBookScale;
           let targetCoverAngle = 0;
           let targetOpacity = 1;
 
           if (isFocused) {
-            targetX = isSmall ? cx : Math.max(150, stageW * 0.28);
-            targetY = isSmall ? Math.max(150, stageH * 0.24) : cy + 8;
-            targetRotY = 10;
-            targetRotX = -4;
-            targetScale = isSmall ? 1.28 : 1.58;
-            targetCoverAngle = -150;
-            targetOpacity = 1;
+            targetX = cx;
+            targetY = cy;
+            targetRotY = 0;
+            targetRotX = 0;
+            targetScale = baseBookScale * 1.1;
+            targetCoverAngle = 0;
+            targetOpacity = 0.08;
           } else if (activeFocus) {
-            // Push non-focused books outward and fade
             const mIdx = Math.max(0, matching.findIndex((m) => m.id === proj.id));
             const angle =
               orbitPhaseRef.current +
               (mIdx / Math.max(1, matching.length)) * Math.PI * 2;
-            const [sx, sy] = superellipsePoint(angle, rx * 1.28, ry * 1.25);
+            const [sx, sy] = superellipsePoint(angle, rx * 1.25, ry * 1.22);
             targetX = cx + sx;
             targetY = cy + sy;
             targetRotY = -18;
-            targetScale = 0.88;
-            targetOpacity = isMatch ? 0.14 : 0;
+            targetScale = baseBookScale * 0.86;
+            targetOpacity = isMatch ? 0.12 : 0;
           } else if (!isMatch) {
-            // Drop non-matching books off the bottom
             targetX = body.x;
-            targetY = stageH + 220;
-            targetScale = 0.85;
+            targetY = stageH + 240;
+            targetScale = baseBookScale * 0.85;
             targetOpacity = 0;
           } else {
             const mIdx = matching.findIndex((m) => m.id === proj.id);
@@ -285,35 +302,39 @@ export function ProjectExhibitionSection({
             const [sx, sy] = superellipsePoint(angle, rx, ry);
             const bob = reducedMotion
               ? 0
-              : Math.sin(now * 0.0016 + i * 0.85) * 5;
+              : Math.sin(now * 0.0014 + i * 0.85) * 6;
             targetX = cx + sx;
             targetY = cy + sy + bob;
 
-            // Subtle cursor repel & tilt
+            // Subtle cursor parallax & repel
             if (pointerRef.current.inside && !isDragged) {
               const dx = targetX - pointerRef.current.x;
               const dy = targetY - pointerRef.current.y;
               const dist = Math.hypot(dx, dy);
-              const repelR = 140;
+              const repelR = 160;
               if (dist < repelR && dist > 1) {
-                const push = (1 - dist / repelR) * 24;
+                const push = (1 - dist / repelR) * 26;
                 targetX += (dx / dist) * push;
                 targetY += (dy / dist) * push;
               }
-              targetRotY = -16 + Math.max(-10, Math.min(10, -dx * 0.03));
-              targetRotX = Math.max(-8, Math.min(8, dy * 0.025));
+              const normX = (pointerRef.current.x - cx) / Math.max(1, stageW);
+              const normY = (pointerRef.current.y - cy) / Math.max(1, stageH);
+              targetRotY =
+                -18 + Math.sin(i * 1.7) * 6 + normX * 12 - dx * 0.02;
+              targetRotX =
+                Math.cos(i * 1.3) * 4 - normY * 9 + dy * 0.015;
             }
 
             if (isHovered) {
-              targetY -= 12;
-              targetScale = 1.08;
-              targetCoverAngle = -20;
+              targetY -= 14;
+              targetScale = baseBookScale * 1.09;
+              targetCoverAngle = -22;
               targetRotY = -8;
             }
           }
 
           if (isDragged) {
-            targetScale = 1.1;
+            targetScale = baseBookScale * 1.1;
             targetRotY = Math.max(-28, Math.min(28, body.vx * 0.03));
             targetRotX = Math.max(-18, Math.min(18, -body.vy * 0.025));
             body.opacity += (1 - body.opacity) * 0.25;
@@ -337,14 +358,13 @@ export function ProjectExhibitionSection({
 
           el.style.transform = `translate3d(${(body.x - BOOK_W / 2).toFixed(1)}px, ${(body.y - BOOK_H / 2).toFixed(1)}px, 0px) scale(${body.scale.toFixed(3)}) rotateX(${body.rotX.toFixed(2)}deg) rotateY(${body.rotY.toFixed(2)}deg)`;
           el.style.opacity = body.opacity.toFixed(3);
-          el.style.pointerEvents = body.opacity > 0.25 ? 'auto' : 'none';
-          el.style.zIndex = isFocused
-            ? '60'
-            : isDragged
-              ? '50'
-              : isHovered
-                ? '40'
-                : String(10 + Math.round(body.y * 0.02));
+          el.style.pointerEvents =
+            !activeFocus && body.opacity > 0.25 ? 'auto' : 'none';
+          el.style.zIndex = isDragged
+            ? '50'
+            : isHovered
+              ? '40'
+              : String(10 + Math.round(body.y * 0.02));
 
           const coverEl = coverRefs.current[proj.id];
           if (coverEl) {
@@ -354,7 +374,7 @@ export function ProjectExhibitionSection({
           const shadowEl = shadowRefs.current[proj.id];
           if (shadowEl) {
             shadowEl.style.opacity = String(
-              Math.max(0, body.opacity * (isFocused ? 0.35 : 0.22)),
+              Math.max(0, body.opacity * 0.28),
             );
           }
         }
@@ -374,8 +394,9 @@ export function ProjectExhibitionSection({
     const y = e.clientY - rect.top;
     pointerRef.current = { x, y, inside: true };
 
-    if (hoveredId) {
-      setTooltipPos({ x, y });
+    if (tooltipRef.current && hoveredRef.current && !dragRef.current.id) {
+      tooltipRef.current.style.left = `${x.toFixed(1)}px`;
+      tooltipRef.current.style.top = `${Math.max(16, y - 46).toFixed(1)}px`;
     }
 
     const activeId = dragRef.current.id;
@@ -446,494 +467,702 @@ export function ProjectExhibitionSection({
     ? projects.find((p) => p.id === hoveredId)
     : null;
 
+  const focusedShots = focusedProject?.screenshots ?? [];
+
   return (
     <section
       id="projects"
       ref={sectionRef}
       aria-labelledby="projects-heading"
-      className="relative min-h-screen overflow-hidden bg-[#f0f0ee] py-16 sm:py-20 px-4 sm:px-8 select-none"
+      className="relative w-full min-h-screen overflow-hidden bg-[#FAF9F5] border-t border-black/10 py-14 sm:py-16 select-none"
     >
-      <div className="max-w-6xl mx-auto">
-        {viewMode === 'grid' ? (
-          <>
-            {/* Grid Header Controls */}
-            <div className="flex flex-col items-center text-center gap-4 mb-12">
-              <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-blue-500">
+      {viewMode === 'grid' ? (
+        <div className="max-w-7xl mx-auto px-5 sm:px-10">
+          {/* Grid Header Controls */}
+          <div className="flex flex-col items-center text-center gap-4 mb-12">
+            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-blue-600">
+              04 / Project Exhibition
+            </p>
+            <h2
+              id="projects-heading"
+              className="text-3xl sm:text-5xl font-bold tracking-tight text-[#141414] uppercase"
+            >
+              Built by RUAS AI Club
+            </h2>
+            <p className="text-sm sm:text-base text-[#141414]/65 max-w-md">
+              Student-led systems, models, and hardware.
+            </p>
+
+            {/* Search + Category Chips + Toggle */}
+            <div className="flex flex-col items-center gap-3 w-full max-w-2xl mt-2">
+              <div className="relative w-full max-w-md">
+                <Search
+                  className="w-4 h-4 text-[#141414]/40 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
+                  aria-hidden="true"
+                />
+                <input
+                  ref={searchInputRef}
+                  type="search"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search project title or creator… (press /)"
+                  aria-label="Search club projects"
+                  className="w-full rounded-full bg-white border border-black/12 pl-10 pr-4 py-2.5 text-sm text-[#141414] placeholder:text-[#141414]/40 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                />
+              </div>
+
+              <div className="flex flex-wrap items-center justify-center gap-2">
+                {PROJECT_CATEGORIES.map((cat) => {
+                  const active = activeCategory === cat;
+                  return (
+                    <button
+                      key={cat}
+                      type="button"
+                      onClick={() => setActiveCategory(active ? null : cat)}
+                      className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                        active
+                          ? 'bg-[#141414] text-white'
+                          : 'bg-white text-[#141414]/75 hover:bg-[#ECE8E0] border border-black/10'
+                      }`}
+                    >
+                      {cat}
+                    </button>
+                  );
+                })}
+                <button
+                  type="button"
+                  onClick={() => setViewMode('orbit')}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white px-4 py-1.5 text-xs font-medium transition-colors cursor-pointer"
+                >
+                  <Orbit className="w-3.5 h-3.5" />
+                  Back to Library Orbit
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Responsive 2-col / 4-col Project Grid */}
+          {filteredProjects.length === 0 ? (
+            <div className="rounded-2xl bg-white border border-black/10 p-12 text-center text-sm text-[#141414]/60">
+              No projects match your current filter.
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              {filteredProjects.map((proj) => (
+                <button
+                  key={proj.id}
+                  type="button"
+                  onClick={() => setFocusedId(proj.id)}
+                  className="group text-left rounded-2xl bg-white border border-black/10 p-4 flex flex-col justify-between gap-4 hover:border-blue-600/50 hover:shadow-[0_14px_32px_rgba(20,20,20,0.07)] transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                >
+                  <div
+                    style={{
+                      backgroundColor: proj.coverColor,
+                      backgroundImage: proj.coverImage
+                        ? `url(${proj.coverImage})`
+                        : undefined,
+                      backgroundSize: 'cover',
+                      backgroundPosition: 'center',
+                    }}
+                    className="relative aspect-[3/4] w-full rounded-lg p-4 flex flex-col justify-between text-white overflow-hidden shadow-md border border-black/15"
+                  >
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-black/25 pointer-events-none"
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-y-0 left-0 w-3 bg-gradient-to-r from-black/50 via-white/15 to-transparent pointer-events-none"
+                    />
+                    <span className="relative font-mono text-[9.5px] uppercase tracking-widest text-blue-400 pl-1.5">
+                      {proj.category}
+                    </span>
+                    <div className="relative pl-1.5">
+                      <h3 className="text-base font-bold leading-snug break-words">
+                        {proj.title}
+                      </h3>
+                      <p className="font-mono text-[10.5px] text-white/75 mt-1">
+                        {proj.creatorName}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between text-xs px-0.5">
+                    <span className="font-mono text-[11px] text-[#141414]/55 truncate">
+                      {proj.branch}
+                    </span>
+                    <span className="font-mono text-[11px] font-semibold text-blue-600 group-hover:translate-x-0.5 transition-transform">
+                      Inspect →
+                    </span>
+                  </div>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      ) : (
+        /* Full-Bleed Digital Library 3D Superellipse Orbit */
+        <div
+          ref={stageRef}
+          onPointerMove={handleStagePointerMove}
+          onPointerUp={handleStagePointerUp}
+          onPointerLeave={() => {
+            pointerRef.current.inside = false;
+            setHoveredId(null);
+            if (dragRef.current.id) {
+              dragRef.current.id = null;
+            }
+          }}
+          style={{ perspective: '2000px' }}
+          className="relative w-full h-[780px] sm:h-[860px] lg:h-[90vh] min-h-[760px] overflow-hidden"
+        >
+          {/* Prominent Central Editorial Controls */}
+          <div
+            className={`relative z-20 h-full flex flex-col items-center justify-center text-center px-4 pointer-events-none transition-opacity duration-300 ${
+              focusedId ? 'opacity-0' : 'opacity-100'
+            }`}
+          >
+            <div className="max-w-xl w-full pointer-events-auto flex flex-col items-center gap-3.5 bg-[#FAF9F5]/88 backdrop-blur-md rounded-3xl px-6 py-7 sm:px-9 sm:py-8 border border-black/[0.08] shadow-[0_14px_48px_rgba(20,20,20,0.06)]">
+              <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-blue-600">
                 04 / Project Exhibition
               </p>
               <h2
                 id="projects-heading"
-                className="text-3xl sm:text-5xl font-bold tracking-tight text-[#141414]"
+                className="text-3xl sm:text-5xl font-bold tracking-tight text-[#141414] uppercase leading-[1.02]"
               >
-                Built by RUAS AI Club.
+                Built by RUAS AI Club
               </h2>
-              <p className="text-sm sm:text-base text-gray-500 max-w-md">
+              <p className="text-sm sm:text-base text-[#141414]/65">
                 Student-led systems, models, and hardware.
               </p>
 
-              {/* Search + Category Chips + Toggle */}
-              <div className="flex flex-col items-center gap-3 w-full max-w-2xl mt-2">
-                <div className="relative w-full max-w-md">
-                  <Search
-                    className="w-4 h-4 text-gray-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
-                    aria-hidden="true"
-                  />
-                  <input
-                    ref={searchInputRef}
-                    type="search"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search title, creator, branch… (press /)"
-                    aria-label="Search club projects"
-                    className="w-full rounded-full bg-[#EDEDED] border border-black/10 pl-10 pr-4 py-2.5 text-sm text-[#141414] placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  />
-                </div>
-
-                <div className="flex flex-wrap items-center justify-center gap-2">
-                  {PROJECT_CATEGORIES.map((cat) => {
-                    const active = activeCategory === cat;
-                    return (
-                      <button
-                        key={cat}
-                        type="button"
-                        onClick={() =>
-                          setActiveCategory(active ? null : cat)
-                        }
-                        className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
-                          active
-                            ? 'bg-[#141414] text-white'
-                            : 'bg-[#EDEDED] text-gray-700 hover:bg-gray-200 border border-black/5'
-                        }`}
-                      >
-                        {cat}
-                      </button>
-                    );
-                  })}
-                  <button
-                    type="button"
-                    onClick={() => setViewMode('orbit')}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-blue-500 hover:bg-blue-600 text-white px-4 py-1.5 text-xs font-medium transition-colors cursor-pointer"
-                  >
-                    <Orbit className="w-3.5 h-3.5" />
-                    Back to Orbit
-                  </button>
-                </div>
+              {/* Prominent Pill Search Bar */}
+              <div className="relative w-full max-w-md mt-1">
+                <Search
+                  className="w-4 h-4 text-[#141414]/40 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
+                  aria-hidden="true"
+                />
+                <input
+                  ref={searchInputRef}
+                  type="search"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search project title or creator… (/)"
+                  aria-label="Search club projects"
+                  className="w-full rounded-full bg-white border border-black/12 pl-10 pr-4 py-2.5 text-xs sm:text-sm text-[#141414] placeholder:text-[#141414]/40 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                />
               </div>
-            </div>
 
-            {/* Responsive 2-col / 4-col Project Grid */}
-            {filteredProjects.length === 0 ? (
-              <div className="rounded-2xl bg-[#EDEDED] border border-black/5 p-10 text-center text-sm text-gray-500">
-                No projects match your current filter.
-              </div>
-            ) : (
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-5">
-                {filteredProjects.map((proj) => (
-                  <button
-                    key={proj.id}
-                    type="button"
-                    onClick={() => {
-                      setViewMode('orbit');
-                      setFocusedId(proj.id);
-                    }}
-                    className="group text-left rounded-2xl bg-[#EDEDED] border border-black/8 p-4 flex flex-col justify-between gap-4 hover:border-blue-500/50 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
-                  >
-                    <div
-                      style={{ backgroundColor: proj.coverColor }}
-                      className="relative aspect-[3/4] w-full rounded-md p-3.5 flex flex-col justify-between text-white overflow-hidden shadow-md border border-black/15"
+              {/* 4 Category Filter Chips */}
+              <div className="flex flex-wrap items-center justify-center gap-1.5">
+                {PROJECT_CATEGORIES.map((cat) => {
+                  const active = activeCategory === cat;
+                  return (
+                    <button
+                      key={cat}
+                      type="button"
+                      onClick={() => setActiveCategory(active ? null : cat)}
+                      className={`rounded-full px-3.5 py-1.5 text-[11px] font-medium transition-colors cursor-pointer ${
+                        active
+                          ? 'bg-[#141414] text-white'
+                          : 'bg-white text-[#141414]/75 hover:bg-[#ECE8E0] border border-black/10'
+                      }`}
                     >
-                      <div
-                        aria-hidden="true"
-                        className="absolute inset-y-0 left-0 w-2.5 bg-gradient-to-r from-black/45 via-white/10 to-transparent"
-                      />
-                      <span className="font-mono text-[9px] uppercase tracking-widest text-blue-400 pl-1">
-                        {proj.category}
-                      </span>
-                      <div className="pl-1">
-                        <h3 className="text-sm sm:text-base font-bold leading-snug break-words">
-                          {proj.title}
-                        </h3>
-                        <p className="font-mono text-[10px] text-gray-300 mt-1">
-                          {proj.creatorName}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-mono text-[11px] text-gray-500 truncate">
-                        {proj.branch}
-                      </span>
-                      <span className="font-mono text-[11px] font-semibold text-blue-500 group-hover:translate-x-0.5 transition-transform">
-                        Open →
-                      </span>
-                    </div>
-                  </button>
-                ))}
+                      {cat}
+                    </button>
+                  );
+                })}
               </div>
-            )}
-          </>
-        ) : (
-          /* 3D Superellipse Book-Orbit Stage */
-          <div
-            ref={stageRef}
-            onPointerMove={handleStagePointerMove}
-            onPointerUp={handleStagePointerUp}
-            onPointerLeave={() => {
-              pointerRef.current.inside = false;
-              setHoveredId(null);
-              if (dragRef.current.id) {
-                dragRef.current.id = null;
-              }
-            }}
-            style={{ perspective: '1900px' }}
-            className="relative w-full h-[760px] sm:h-[780px] rounded-3xl overflow-hidden"
-          >
-            {/* Center Controls (Protected safe zone inside the superellipse ring) */}
-            <div
-              className={`relative z-20 h-full flex flex-col items-center justify-center text-center px-4 pointer-events-none transition-opacity duration-300 ${
-                focusedId ? 'opacity-0' : 'opacity-100'
-              }`}
-            >
-              <div className="max-w-lg w-full pointer-events-auto flex flex-col items-center gap-3 bg-[#f0f0ee]/85 backdrop-blur-xs rounded-3xl p-5 sm:p-7 border border-black/5">
-                <p className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.2em] text-blue-500">
-                  04 / Project Exhibition
-                </p>
-                <h2
-                  id="projects-heading"
-                  className="text-2xl sm:text-4xl font-bold tracking-tight text-[#141414]"
-                >
-                  Built by RUAS AI Club.
-                </h2>
-                <p className="text-xs sm:text-sm text-gray-500">
-                  Student-led systems, models, and hardware.
-                </p>
 
-                {/* Pill Search Bar */}
-                <div className="relative w-full max-w-sm mt-1">
-                  <Search
-                    className="w-3.5 h-3.5 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
-                    aria-hidden="true"
-                  />
-                  <input
-                    ref={searchInputRef}
-                    type="search"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search title, creator, branch… (/)"
-                    aria-label="Search club projects"
-                    className="w-full rounded-full bg-[#EDEDED] border border-black/10 pl-9 pr-4 py-2 text-xs sm:text-sm text-[#141414] placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  />
-                </div>
-
-                {/* 4 Category Filter Chips */}
-                <div className="flex flex-wrap items-center justify-center gap-1.5">
-                  {PROJECT_CATEGORIES.map((cat) => {
-                    const active = activeCategory === cat;
-                    return (
-                      <button
-                        key={cat}
-                        type="button"
-                        onClick={() =>
-                          setActiveCategory(active ? null : cat)
-                        }
-                        className={`rounded-full px-3 py-1 text-[11px] font-medium transition-colors cursor-pointer ${
-                          active
-                            ? 'bg-[#141414] text-white'
-                            : 'bg-[#EDEDED] text-gray-700 hover:bg-gray-200 border border-black/5'
-                        }`}
-                      >
-                        {cat}
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {/* View Grid Primary Pill */}
-                <button
-                  type="button"
-                  onClick={() => setViewMode('grid')}
-                  className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-blue-500 hover:bg-blue-600 text-white px-4 py-1.5 text-xs font-medium shadow-xs transition-colors cursor-pointer"
-                >
-                  <Grid className="w-3.5 h-3.5" />
-                  View Grid
-                </button>
-              </div>
+              {/* Grid View Primary Action */}
+              <button
+                type="button"
+                onClick={() => setViewMode('grid')}
+                className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 text-xs font-medium shadow-xs transition-colors cursor-pointer"
+              >
+                <Grid className="w-3.5 h-3.5" />
+                Grid View
+              </button>
             </div>
+          </div>
 
-            {/* 12+ CSS-3D Hardcover Project Books */}
-            {projects.map((proj) => (
+          {/* Large Floating 3D Hardcover Project Books */}
+          {projects.map((proj) => (
+            <div
+              key={proj.id}
+              ref={(el) => {
+                bookRefs.current[proj.id] = el;
+              }}
+              role="button"
+              tabIndex={filteredSet.has(proj.id) ? 0 : -1}
+              aria-label={`${proj.title} by ${proj.creatorName}`}
+              onPointerDown={(e) => handleBookPointerDown(e, proj)}
+              onPointerEnter={() => {
+                if (!focusedId) setHoveredId(proj.id);
+              }}
+              onPointerLeave={() => {
+                if (hoveredId === proj.id) setHoveredId(null);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  setFocusedId(proj.id);
+                }
+              }}
+              style={{
+                width: `${BOOK_W}px`,
+                height: `${BOOK_H}px`,
+                transformStyle: 'preserve-3d',
+              }}
+              className="absolute top-0 left-0 cursor-grab active:cursor-grabbing focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded-[4px]"
+            >
+              {/* Soft Floor Shadow */}
               <div
-                key={proj.id}
                 ref={(el) => {
-                  bookRefs.current[proj.id] = el;
+                  shadowRefs.current[proj.id] = el;
                 }}
-                role="button"
-                tabIndex={filteredSet.has(proj.id) ? 0 : -1}
-                aria-label={`${proj.title} by ${proj.creatorName}`}
-                onPointerDown={(e) => handleBookPointerDown(e, proj)}
-                onPointerEnter={() => {
-                  if (!focusedId) setHoveredId(proj.id);
+                aria-hidden="true"
+                style={{
+                  width: `${BOOK_W + 32}px`,
+                  height: '28px',
+                  left: '-16px',
+                  bottom: '-24px',
+                  transform: 'rotateX(82deg)',
+                  background:
+                    'radial-gradient(50% 50% at 50% 50%, rgba(20,20,20,0.45), transparent 72%)',
                 }}
-                onPointerLeave={() => {
-                  if (hoveredId === proj.id) setHoveredId(null);
+                className="absolute pointer-events-none blur-[4px]"
+              />
+
+              {/* Inside Page */}
+              <div
+                style={{
+                  width: `${BOOK_W - PAGE_INSET}px`,
+                  height: `${BOOK_H - PAGE_INSET * 2}px`,
+                  top: `${PAGE_INSET}px`,
+                  left: '2px',
+                  transform: `translateZ(${(BOOK_D / 2 - 2).toFixed(1)}px)`,
+                  backfaceVisibility: 'hidden',
                 }}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    setFocusedId(proj.id);
-                  }
+                className="absolute bg-[#F7F5EE] text-[#141414] rounded-r-[3px] p-3 flex flex-col justify-between border border-black/10 pointer-events-none"
+              >
+                <span className="font-mono text-[8px] uppercase tracking-wider text-blue-600">
+                  {proj.year} • {proj.branch}
+                </span>
+                <p className="text-[9.5px] leading-snug text-[#141414]/75 line-clamp-5">
+                  {proj.summary}
+                </p>
+                <span className="font-mono text-[7.5px] uppercase text-[#141414]/45">
+                  RUAS AI CLUB
+                </span>
+              </div>
+
+              {/* Front Cover */}
+              <div
+                ref={(el) => {
+                  coverRefs.current[proj.id] = el;
                 }}
                 style={{
                   width: `${BOOK_W}px`,
                   height: `${BOOK_H}px`,
-                  transformStyle: 'preserve-3d',
+                  transformOrigin: '0% 50%',
+                  transform: `translateZ(${(BOOK_D / 2).toFixed(1)}px)`,
+                  backfaceVisibility: 'hidden',
+                  backgroundColor: proj.coverColor,
+                  backgroundImage: proj.coverImage
+                    ? `url(${proj.coverImage})`
+                    : undefined,
+                  backgroundSize: 'cover',
+                  backgroundPosition: 'center',
+                  boxShadow:
+                    '0 22px 38px -18px rgba(20,20,20,0.45), 0 4px 12px -4px rgba(20,20,20,0.2)',
                 }}
-                className="absolute top-0 left-0 cursor-grab active:cursor-grabbing focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded-[3px]"
+                className="absolute inset-0 rounded-r-[4px] rounded-l-[1px] p-3.5 flex flex-col justify-between text-white border border-white/12 overflow-hidden"
               >
-                {/* Blurred Floor Shadow */}
                 <div
-                  ref={(el) => {
-                    shadowRefs.current[proj.id] = el;
-                  }}
                   aria-hidden="true"
-                  style={{
-                    width: `${BOOK_W + 24}px`,
-                    height: '22px',
-                    left: '-12px',
-                    bottom: '-18px',
-                    transform: 'rotateX(82deg)',
-                    background:
-                      'radial-gradient(50% 50% at 50% 50%, rgba(20,20,20,0.45), transparent 72%)',
-                  }}
-                  className="absolute pointer-events-none blur-[3px]"
+                  className="absolute inset-0 bg-gradient-to-br from-white/14 via-transparent to-black/35 pointer-events-none"
+                />
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-y-0 left-0 w-2.5 bg-gradient-to-r from-black/50 via-white/15 to-transparent pointer-events-none"
                 />
 
-                {/* Inside Page (revealed when front cover swings open -150deg in Focus View) */}
-                <div
-                  style={{
-                    width: `${BOOK_W - PAGE_INSET}px`,
-                    height: `${BOOK_H - PAGE_INSET * 2}px`,
-                    top: `${PAGE_INSET}px`,
-                    left: '2px',
-                    transform: `translateZ(${(BOOK_D / 2 - 2).toFixed(1)}px)`,
-                    backfaceVisibility: 'hidden',
-                  }}
-                  className="absolute bg-[#F7F5EE] text-[#141414] rounded-r-[2px] p-2.5 flex flex-col justify-between border border-black/10 pointer-events-none"
-                >
-                  <span className="font-mono text-[6.5px] uppercase tracking-wider text-blue-500">
-                    {proj.year} • {proj.branch}
-                  </span>
-                  <p className="text-[7.5px] leading-snug text-gray-600 line-clamp-5">
-                    {proj.summary}
-                  </p>
-                  <span className="font-mono text-[6.5px] uppercase text-gray-400">
-                    RUAS AI CLUB
-                  </span>
-                </div>
+                <span className="relative font-mono text-[8.5px] uppercase tracking-[0.14em] text-blue-400 pl-1.5 truncate">
+                  {proj.category}
+                </span>
 
-                {/* Front Cover (hinged on left spine edge so it swings open cleanly) */}
-                <div
-                  ref={(el) => {
-                    coverRefs.current[proj.id] = el;
-                  }}
-                  style={{
-                    width: `${BOOK_W}px`,
-                    height: `${BOOK_H}px`,
-                    transformOrigin: '0% 50%',
-                    transform: `translateZ(${(BOOK_D / 2).toFixed(1)}px)`,
-                    backfaceVisibility: 'hidden',
-                    backgroundColor: proj.coverColor,
-                  }}
-                  className="absolute inset-0 rounded-r-[3px] rounded-l-[1px] p-2.5 flex flex-col justify-between text-white border border-white/10 shadow-lg overflow-hidden"
-                >
-                  {/* Spine Hinge Crease */}
-                  <div
-                    aria-hidden="true"
-                    className="absolute inset-y-0 left-0 w-2 bg-gradient-to-r from-black/45 via-white/15 to-transparent pointer-events-none"
-                  />
-                  {/* Specular Sheen */}
-                  <div
-                    aria-hidden="true"
-                    className="absolute inset-0 bg-gradient-to-br from-white/12 via-transparent to-black/25 pointer-events-none"
-                  />
-
-                  <span className="relative font-mono text-[7px] uppercase tracking-[0.12em] text-blue-400 pl-1.5 truncate">
-                    {proj.category}
-                  </span>
-
-                  <div className="relative pl-1.5">
-                    <h3 className="text-[11px] font-bold leading-tight break-words">
-                      {proj.title}
-                    </h3>
-                  </div>
-
-                  <div className="relative flex items-center justify-between font-mono text-[7px] text-gray-300 pl-1.5">
-                    <span className="truncate">{proj.creatorName}</span>
-                    <span>{proj.year}</span>
-                  </div>
-                </div>
-
-                {/* Spine (Left Edge) */}
-                <div
-                  style={{
-                    width: `${BOOK_D}px`,
-                    height: `${BOOK_H}px`,
-                    left: `${(-BOOK_D / 2).toFixed(1)}px`,
-                    transform: 'rotateY(-90deg)',
-                    backfaceVisibility: 'hidden',
-                    backgroundColor: proj.spineColor,
-                  }}
-                  className="absolute top-0 flex items-center justify-center border-y border-white/10"
-                >
-                  <span
-                    style={{ writingMode: 'vertical-rl' }}
-                    className="rotate-180 font-mono text-[6.5px] uppercase tracking-widest text-white/75 truncate max-h-[120px]"
-                  >
+                <div className="relative pl-1.5">
+                  <h3 className="text-[14px] font-bold leading-tight break-words">
                     {proj.title}
-                  </span>
+                  </h3>
                 </div>
 
-                {/* Back Cover */}
-                <div
-                  style={{
-                    width: `${BOOK_W}px`,
-                    height: `${BOOK_H}px`,
-                    transform: `rotateY(180deg) translateZ(${(BOOK_D / 2).toFixed(1)}px)`,
-                    backfaceVisibility: 'hidden',
-                    backgroundColor: proj.spineColor,
-                  }}
-                  className="absolute inset-0 rounded-[2px] border border-white/10"
-                />
-
-                {/* Cream Page Fore-Edge (Right) */}
-                <div
-                  style={{
-                    width: `${BOOK_D - 4}px`,
-                    height: `${BOOK_H - PAGE_INSET * 2}px`,
-                    top: `${PAGE_INSET}px`,
-                    right: `${(-BOOK_D / 2 + 2).toFixed(1)}px`,
-                    transform: 'rotateY(90deg)',
-                    backgroundImage:
-                      'repeating-linear-gradient(90deg, #F6F3EA 0px, #F6F3EA 2px, #DCD6C6 2px, #DCD6C6 3px)',
-                  }}
-                  className="absolute border border-black/10"
-                />
-
-                {/* Cream Page Top */}
-                <div
-                  style={{
-                    width: `${BOOK_W - PAGE_INSET}px`,
-                    height: `${BOOK_D - 4}px`,
-                    top: `${(-BOOK_D / 2 + 2).toFixed(1)}px`,
-                    left: '2px',
-                    transform: 'rotateX(90deg)',
-                    backgroundImage:
-                      'repeating-linear-gradient(0deg, #F6F3EA 0px, #F6F3EA 2px, #DCD6C6 2px, #DCD6C6 3px)',
-                  }}
-                  className="absolute border border-black/10"
-                />
-
-                {/* Cream Page Bottom */}
-                <div
-                  style={{
-                    width: `${BOOK_W - PAGE_INSET}px`,
-                    height: `${BOOK_D - 4}px`,
-                    bottom: `${(-BOOK_D / 2 + 2).toFixed(1)}px`,
-                    left: '2px',
-                    transform: 'rotateX(-90deg)',
-                    backgroundImage:
-                      'repeating-linear-gradient(0deg, #EDE9DC 0px, #EDE9DC 2px, #D2CCB9 2px, #D2CCB9 3px)',
-                  }}
-                  className="absolute border border-black/10"
-                />
+                <div className="relative flex items-center justify-between font-mono text-[8.5px] text-white/75 pl-1.5">
+                  <span className="truncate">{proj.creatorName}</span>
+                  <span>{proj.year}</span>
+                </div>
               </div>
-            ))}
 
-            {/* Hover Tooltip */}
-            {hoveredProject && !focusedId && !dragRef.current.id && (
+              {/* Spine (Left Edge) */}
               <div
                 style={{
-                  left: `${tooltipPos.x}px`,
-                  top: `${Math.max(16, tooltipPos.y - 44)}px`,
+                  width: `${BOOK_D}px`,
+                  height: `${BOOK_H}px`,
+                  left: `${(-BOOK_D / 2).toFixed(1)}px`,
+                  transform: 'rotateY(-90deg)',
+                  backfaceVisibility: 'hidden',
+                  backgroundColor: proj.spineColor,
                 }}
-                className="absolute -translate-x-1/2 z-50 pointer-events-none rounded-full bg-[#141414] text-white px-3 py-1 font-mono text-[10.5px] whitespace-nowrap shadow-md"
+                className="absolute top-0 flex items-center justify-center border-y border-white/10"
               >
-                {hoveredProject.title} · {hoveredProject.creatorName}
-              </div>
-            )}
-
-            {/* Focus View Backdrop + Right-Side Details Panel */}
-            {focusedProject && (
-              <>
-                <div
-                  onClick={() => setFocusedId(null)}
-                  className="absolute inset-0 z-30 bg-[#f0f0ee]/60 backdrop-blur-[2px]"
-                />
-
-                {/* Top-Left Close Button */}
-                <button
-                  type="button"
-                  onClick={() => setFocusedId(null)}
-                  aria-label="Close project focus view"
-                  className="absolute top-5 left-5 z-50 w-10 h-10 rounded-full bg-[#EDEDED] hover:bg-[#141414] hover:text-white text-[#141414] border border-black/10 flex items-center justify-center shadow-sm transition-colors cursor-pointer"
+                <span
+                  style={{ writingMode: 'vertical-rl' }}
+                  className="rotate-180 font-mono text-[8px] uppercase tracking-widest text-white/75 truncate max-h-[160px]"
                 >
-                  <X className="w-4 h-4" />
-                </button>
+                  {proj.title}
+                </span>
+              </div>
 
-                {/* Right-Side Detail Panel */}
-                <div className="absolute right-4 sm:right-10 bottom-6 sm:top-1/2 sm:bottom-auto sm:-translate-y-1/2 z-50 w-[calc(100%-2rem)] sm:w-[390px] bg-[#EDEDED]/95 border border-black/10 rounded-3xl p-6 sm:p-7 shadow-xl text-left">
-                  <p className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.18em] text-blue-500">
-                    {focusedProject.category} • {focusedProject.year}
-                  </p>
-                  <h3 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#141414] mt-1.5 leading-tight">
-                    {focusedProject.title}
-                  </h3>
-                  <p className="font-mono text-xs text-gray-600 mt-2">
-                    <span className="font-semibold text-[#141414]">
-                      {focusedProject.creatorName}
-                    </span>{' '}
-                    · {focusedProject.branch}
-                  </p>
-                  <p className="text-sm text-gray-600 leading-relaxed mt-4">
-                    {focusedProject.summary}
-                  </p>
+              {/* Back Cover */}
+              <div
+                style={{
+                  width: `${BOOK_W}px`,
+                  height: `${BOOK_H}px`,
+                  transform: `rotateY(180deg) translateZ(${(BOOK_D / 2).toFixed(1)}px)`,
+                  backfaceVisibility: 'hidden',
+                  backgroundColor: proj.spineColor,
+                }}
+                className="absolute inset-0 rounded-[3px] border border-white/10"
+              />
 
-                  <div className="mt-6 flex items-center justify-between gap-3">
-                    <a
-                      href={focusedProject.githubUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-2 rounded-xl bg-[#141414] hover:bg-blue-600 text-white text-xs font-medium px-4 py-2.5 transition-colors"
+              {/* Cream Page Fore-Edge (Right) */}
+              <div
+                style={{
+                  width: `${BOOK_D - 4}px`,
+                  height: `${BOOK_H - PAGE_INSET * 2}px`,
+                  top: `${PAGE_INSET}px`,
+                  right: `${(-BOOK_D / 2 + 2).toFixed(1)}px`,
+                  transform: 'rotateY(90deg)',
+                  backgroundImage:
+                    'repeating-linear-gradient(90deg, #F6F3EA 0px, #F6F3EA 2px, #DCD6C6 2px, #DCD6C6 3px)',
+                }}
+                className="absolute border border-black/10"
+              />
+
+              {/* Cream Page Top */}
+              <div
+                style={{
+                  width: `${BOOK_W - PAGE_INSET}px`,
+                  height: `${BOOK_D - 4}px`,
+                  top: `${(-BOOK_D / 2 + 2).toFixed(1)}px`,
+                  left: '2px',
+                  transform: 'rotateX(90deg)',
+                  backgroundImage:
+                    'repeating-linear-gradient(0deg, #F6F3EA 0px, #F6F3EA 2px, #DCD6C6 2px, #DCD6C6 3px)',
+                }}
+                className="absolute border border-black/10"
+              />
+
+              {/* Cream Page Bottom */}
+              <div
+                style={{
+                  width: `${BOOK_W - PAGE_INSET}px`,
+                  height: `${BOOK_D - 4}px`,
+                  bottom: `${(-BOOK_D / 2 + 2).toFixed(1)}px`,
+                  left: '2px',
+                  transform: 'rotateX(-90deg)',
+                  backgroundImage:
+                    'repeating-linear-gradient(0deg, #EDE9DC 0px, #EDE9DC 2px, #D2CCB9 2px, #D2CCB9 3px)',
+                }}
+                className="absolute border border-black/10"
+              />
+            </div>
+          ))}
+
+          {/* Hover Tooltip (positioned via ref for zero-GC 60fps hover) */}
+          {hoveredProject && !focusedId && !dragRef.current.id && (
+            <div
+              ref={tooltipRef}
+              className="absolute -translate-x-1/2 z-50 pointer-events-none rounded-full bg-[#141414] text-white px-3.5 py-1.5 font-mono text-[11px] whitespace-nowrap shadow-lg"
+            >
+              {hoveredProject.title} · {hoveredProject.creatorName}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Project Detail & Multi-Screenshot Gallery Modal */}
+      {focusedProject && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="focused-project-title"
+          className="fixed inset-0 z-[100] bg-black/50 backdrop-blur-[3px] flex items-center justify-center p-4 sm:p-8"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setFocusedId(null);
+          }}
+        >
+          <div className="relative w-full max-w-5xl bg-[#FAF9F5] text-[#141414] border border-black/10 rounded-3xl shadow-2xl max-h-[92vh] overflow-y-auto grid grid-cols-1 lg:grid-cols-[1.15fr_1fr]">
+            <button
+              type="button"
+              onClick={() => setFocusedId(null)}
+              aria-label="Close project detail view"
+              className="absolute top-4 right-4 z-20 w-9 h-9 rounded-full bg-[#ECE8E0] hover:bg-[#141414] hover:text-white flex items-center justify-center text-[#141414] transition-colors cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+
+            {/* Left Column: Project Screenshot Gallery (or Editorial Placeholder when none uploaded) */}
+            <div className="bg-[#ECE8E0] p-6 sm:p-8 flex flex-col justify-between gap-5 border-b lg:border-b-0 lg:border-r border-black/10">
+              {focusedShots.length > 0 ? (
+                <>
+                  <div className="relative aspect-[16/10] w-full rounded-2xl overflow-hidden bg-[#141414] border border-black/10 shadow-md">
+                    <img
+                      src={focusedShots[shotIndex]}
+                      alt={`${focusedProject.title} screenshot ${shotIndex + 1}`}
+                      className="w-full h-full object-cover"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setLightboxOpen(true)}
+                      aria-label="View full-resolution screenshot"
+                      className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-black/65 hover:bg-black/85 text-white px-3 py-1.5 font-mono text-[10px] uppercase tracking-wider cursor-pointer"
                     >
-                      View on GitHub →
-                      <ExternalLink className="w-3.5 h-3.5" />
-                    </a>
+                      <Maximize2 className="w-3 h-3" />
+                      Full Resolution
+                    </button>
 
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => cycleFocused(-1)}
-                        aria-label="Previous project"
-                        className="w-9 h-9 rounded-full bg-white hover:bg-gray-200 border border-black/10 flex items-center justify-center text-[#141414] cursor-pointer transition-colors"
-                      >
-                        <ChevronLeft className="w-4 h-4" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => cycleFocused(1)}
-                        aria-label="Next project"
-                        className="w-9 h-9 rounded-full bg-white hover:bg-gray-200 border border-black/10 flex items-center justify-center text-[#141414] cursor-pointer transition-colors"
-                      >
-                        <ChevronRight className="w-4 h-4" />
-                      </button>
+                    {focusedShots.length > 1 && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setShotIndex(
+                              (shotIndex - 1 + focusedShots.length) %
+                                focusedShots.length,
+                            )
+                          }
+                          aria-label="Previous screenshot"
+                          className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/85 hover:bg-white text-[#141414] flex items-center justify-center shadow cursor-pointer"
+                        >
+                          <ChevronLeft className="w-4 h-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setShotIndex((shotIndex + 1) % focusedShots.length)
+                          }
+                          aria-label="Next screenshot"
+                          className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/85 hover:bg-white text-[#141414] flex items-center justify-center shadow cursor-pointer"
+                        >
+                          <ChevronRight className="w-4 h-4" />
+                        </button>
+                      </>
+                    )}
+                  </div>
+
+                  {focusedShots.length > 1 && (
+                    <div className="flex items-center gap-2 overflow-x-auto pb-1">
+                      {focusedShots.map((src, idx) => (
+                        <button
+                          key={`${src}-${idx}`}
+                          type="button"
+                          onClick={() => setShotIndex(idx)}
+                          className={`relative w-20 h-14 rounded-lg overflow-hidden border-2 shrink-0 cursor-pointer ${
+                            idx === shotIndex
+                              ? 'border-blue-600'
+                              : 'border-transparent opacity-70 hover:opacity-100'
+                          }`}
+                        >
+                          <img
+                            src={src}
+                            alt=""
+                            className="w-full h-full object-cover"
+                          />
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </>
+              ) : (
+                <div className="flex-1 flex flex-col items-center justify-center text-center py-8 px-4 gap-6">
+                  {/* Miniature 3D Book Cover Plate */}
+                  <div
+                    style={{
+                      backgroundColor: focusedProject.coverColor,
+                      backgroundImage: focusedProject.coverImage
+                        ? `url(${focusedProject.coverImage})`
+                        : undefined,
+                      backgroundSize: 'cover',
+                      backgroundPosition: 'center',
+                    }}
+                    className="relative w-44 aspect-[3/4] rounded-r-lg rounded-l-[2px] p-4 flex flex-col justify-between text-white text-left shadow-xl border border-white/15"
+                  >
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-y-0 left-0 w-3 bg-gradient-to-r from-black/50 via-white/15 to-transparent"
+                    />
+                    <span className="relative font-mono text-[9px] uppercase tracking-widest text-blue-400 pl-1.5">
+                      {focusedProject.category}
+                    </span>
+                    <div className="relative pl-1.5">
+                      <p className="font-display text-lg font-bold leading-snug">
+                        {focusedProject.title}
+                      </p>
+                      <p className="font-mono text-[10px] text-white/70 mt-1">
+                        {focusedProject.creatorName}
+                      </p>
                     </div>
                   </div>
+
+                  <div className="space-y-1.5 max-w-xs">
+                    <div className="inline-flex items-center gap-1.5 font-mono text-[10.5px] uppercase tracking-wider text-[#141414]/60">
+                      <ImageIcon className="w-3.5 h-3.5" aria-hidden="true" />
+                      No Screenshots Uploaded Yet
+                    </div>
+                    <p className="text-xs text-[#141414]/55 leading-relaxed">
+                      Project screenshots and demo videos added through the project portal will display in this gallery.
+                    </p>
+                  </div>
                 </div>
-              </>
-            )}
+              )}
+
+              {focusedProject.videoUrl && (
+                <div className="pt-2 border-t border-black/10">
+                  <a
+                    href={focusedProject.videoUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-2 font-mono text-xs font-semibold text-blue-600 hover:underline"
+                  >
+                    Watch Project Demo Video →
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                </div>
+              )}
+            </div>
+
+            {/* Right Column: Project Metadata & Actions */}
+            <div className="p-6 sm:p-8 flex flex-col justify-between gap-6">
+              <div className="space-y-4">
+                <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-blue-600 pr-8">
+                  {focusedProject.category} • {focusedProject.year}
+                </p>
+
+                <h3
+                  id="focused-project-title"
+                  className="text-3xl sm:text-4xl font-bold tracking-tight text-[#141414] leading-[1.08]"
+                >
+                  {focusedProject.title}
+                </h3>
+
+                <p className="font-mono text-xs text-[#141414]/65">
+                  <span className="font-semibold text-[#141414]">
+                    {focusedProject.creatorName}
+                  </span>{' '}
+                  · {focusedProject.branch}
+                </p>
+
+                <p className="text-sm sm:text-base text-[#141414]/75 leading-relaxed pt-1">
+                  {focusedProject.summary}
+                </p>
+
+                {focusedProject.technologies &&
+                  focusedProject.technologies.length > 0 && (
+                    <div className="pt-2">
+                      <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#141414]/50 mb-2">
+                        Technologies
+                      </p>
+                      <div className="flex flex-wrap gap-1.5">
+                        {focusedProject.technologies.map((tech) => (
+                          <span
+                            key={tech}
+                            className="font-mono text-[11px] px-2.5 py-1 rounded-md bg-[#ECE8E0] text-[#141414] border border-black/8"
+                          >
+                            {tech}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+              </div>
+
+              <div className="pt-5 border-t border-black/10 flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <a
+                    href={focusedProject.githubUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-2 rounded-full bg-[#141414] hover:bg-blue-600 text-white text-xs font-medium px-5 py-2.5 transition-colors"
+                  >
+                    View on GitHub
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+
+                  {focusedProject.demoUrl && (
+                    <a
+                      href={focusedProject.demoUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-2 rounded-full bg-white hover:bg-[#ECE8E0] text-[#141414] border border-black/12 text-xs font-medium px-4 py-2.5 transition-colors"
+                    >
+                      Live Demo
+                      <ExternalLink className="w-3.5 h-3.5" />
+                    </a>
+                  )}
+                </div>
+
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => cycleFocused(-1)}
+                    aria-label="Previous project"
+                    className="w-9 h-9 rounded-full bg-white hover:bg-[#ECE8E0] border border-black/12 flex items-center justify-center text-[#141414] cursor-pointer transition-colors"
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => cycleFocused(1)}
+                    aria-label="Next project"
+                    className="w-9 h-9 rounded-full bg-white hover:bg-[#ECE8E0] border border-black/12 flex items-center justify-center text-[#141414] cursor-pointer transition-colors"
+                  >
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            </div>
           </div>
-        )}
-      </div>
+
+          {/* Full-Resolution Screenshot Lightbox */}
+          {lightboxOpen && focusedShots[shotIndex] && (
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Full-resolution project screenshot"
+              className="fixed inset-0 z-[120] bg-black/90 flex items-center justify-center p-4 sm:p-10"
+              onClick={(e) => {
+                if (e.target === e.currentTarget) setLightboxOpen(false);
+              }}
+            >
+              <button
+                type="button"
+                onClick={() => setLightboxOpen(false)}
+                aria-label="Close lightbox"
+                className="absolute top-5 right-5 w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+              <img
+                src={focusedShots[shotIndex]}
+                alt={`${focusedProject.title} full resolution`}
+                className="max-h-[88vh] max-w-full rounded-xl object-contain"
+              />
+            </div>
+          )}
+        </div>
+      )}
     </section>
   );
 }

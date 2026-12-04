@@ -7,21 +7,29 @@ export interface TeamMember {
   projects: string[];
   linkedin: string;
   github: string;
+  photoUrl?: string;
 }
 
 export interface TeamBook {
   id: string;
-  name: 'Technical' | 'Marketing' | 'Media' | 'Event Management' | 'Design';
+  name:
+    | 'Technical'
+    | 'Marketing'
+    | 'Media'
+    | 'Event Management'
+    | 'Design'
+    | "President's Archive";
   coverLabel:
     | 'TECHNICAL TEAM'
     | 'MARKETING TEAM'
     | 'MEDIA TEAM'
     | 'EVENT MANAGEMENT'
-    | 'DESIGN TEAM';
+    | 'DESIGN TEAM'
+    | "PRESIDENT'S ARCHIVE";
   coverImage: string;
   code: string;
   tagline: string;
-  surfaceHex: '#EAEAE6' | '#1C1C1E' | '#2D3138';
+  surfaceHex: '#EAEAE6' | '#1C1C1E' | '#2D3138' | '#1E1B3A';
   inkHex: '#141414' | '#F0F0EE';
   mutedHex: string;
   isDark: boolean;
@@ -369,6 +377,40 @@ export const TEAM_BOOKS: TeamBook[] = [
         initials: 'PT',
         bio: 'Designs technical diagrams, editorial plates, and print-ready club collateral.',
         projects: ['Technical Diagram Kit', 'Editorial Print Pack'],
+        linkedin: 'https://linkedin.com',
+        github: 'https://github.com',
+      },
+    ],
+  },
+  {
+    id: 'presidents-archive',
+    name: "President's Archive",
+    coverLabel: "PRESIDENT'S ARCHIVE",
+    coverImage: '/covers/presidents-archive.png',
+    code: 'VOL. 06',
+    tagline: 'Lead • Inspire • Build',
+    surfaceHex: '#1E1B3A',
+    inkHex: '#F0F0EE',
+    mutedHex: '#9CA3AF',
+    isDark: true,
+    members: [
+      {
+        id: 'pres-1',
+        name: 'Dhruva',
+        role: 'President',
+        initials: 'DH',
+        bio: 'Directs club vision, faculty and industry collaborations, and cross-wing technical initiatives across RUAS.',
+        projects: ['RUAS AI Club Charter', 'Annual BuildSprint'],
+        linkedin: 'https://linkedin.com',
+        github: 'https://github.com',
+      },
+      {
+        id: 'pres-2',
+        name: 'Nishitha',
+        role: 'Vice President',
+        initials: 'NI',
+        bio: 'Coordinates wing leads across Technical, Marketing, Media, Events, and Design to ship semester programs.',
+        projects: ['Cross-Wing Operations', 'Semester Showcase'],
         linkedin: 'https://linkedin.com',
         github: 'https://github.com',
       },

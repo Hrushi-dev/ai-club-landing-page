@@ -1,10 +1,11 @@
-import type { MouseEvent } from 'react';
+import { useEffect, useState, type MouseEvent } from 'react';
 
 const NAV_LINKS = [
-  { label: 'About', href: '#about' },
-  { label: 'Events', href: '#events' },
-  { label: 'Team', href: '#team' },
-  { label: 'Projects', href: '#projects' },
+  { id: 'about', label: 'About', href: '#about' },
+  { id: 'events', label: 'Events', href: '#events' },
+  { id: 'team', label: 'Team', href: '#team' },
+  { id: 'projects', label: 'Projects', href: '#projects' },
+  { id: 'archive', label: 'Archive', href: '#archive' },
 ] as const;
 
 interface NavbarProps {
@@ -13,55 +14,113 @@ interface NavbarProps {
 }
 
 export function Navbar({ memberUsername, onOpenPortal }: NavbarProps) {
+  const [activeId, setActiveId] = useState<string>('');
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => {
+      setScrolled(window.scrollY > 36);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
+    const sections = NAV_LINKS.map((l) => document.getElementById(l.id)).filter(
+      (el): el is HTMLElement => Boolean(el),
+    );
+    if (!sections.length) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            setActiveId(entry.target.id);
+          }
+        }
+      },
+      { rootMargin: '-35% 0px -50% 0px', threshold: 0.01 },
+    );
+
+    sections.forEach((sec) => observer.observe(sec));
+    return () => observer.disconnect();
+  }, []);
+
   const handleScrollTop = (e: MouseEvent<HTMLAnchorElement>) => {
     e.preventDefault();
+    setActiveId('');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   return (
-    <header className="fixed top-0 left-0 right-0 flex items-center justify-center pt-4 sm:pt-6 px-4 gap-2 sm:gap-3 z-50 pointer-events-none">
-      <a
-        href="#top"
-        onClick={handleScrollTop}
-        aria-label="RUAS AI Club — Back to top"
-        className="pointer-events-auto w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/65 backdrop-blur-md flex items-center justify-center border border-white/70 ring-1 ring-black/5 shadow-[0_8px_30px_rgb(0,0,0,0.06)] hover:bg-white/80 hover:scale-105 active:scale-95 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+    <header className="fixed top-0 left-0 right-0 z-50 flex justify-center pt-3.5 sm:pt-5 px-3 sm:px-6 pointer-events-none">
+      <div
+        className={`pointer-events-auto flex items-center justify-between gap-2 sm:gap-6 rounded-full px-2.5 sm:px-3.5 py-1.5 transition-all duration-300 ${
+          scrolled
+            ? 'bg-[#FAF9F5]/85 backdrop-blur-md border border-black/[0.08] shadow-[0_6px_28px_rgba(20,20,20,0.06)]'
+            : 'bg-white/55 backdrop-blur-md border border-black/[0.06] shadow-[0_2px_16px_rgba(20,20,20,0.03)]'
+        }`}
       >
-        <svg
-          width="18"
-          height="18"
-          viewBox="0 0 256 256"
-          aria-hidden="true"
-          className="shrink-0"
+        {/* Brand Emblem */}
+        <a
+          href="#top"
+          onClick={handleScrollTop}
+          aria-label="RUAS AI Club — Back to top"
+          className="w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center hover:bg-black/[0.05] active:scale-95 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
         >
-          <path
-            fill="rgb(84, 84, 84)"
-            d="M 160 88 L 194 34 L 216 0 L 256 0 L 256 40 L 221.5 93.5 L 200 128 L 256 128 L 256 256 L 96 256 L 96 168 L 64.246 220 L 40 256 L 0 256 L 0 216 L 34 162 L 56 128 L 0 128 L 0 0 L 160 0 Z"
-          />
-        </svg>
-      </a>
-
-      <nav
-        aria-label="Primary navigation"
-        className="pointer-events-auto rounded-full px-5 sm:px-8 py-2.5 sm:py-3 bg-white/65 backdrop-blur-md flex items-center gap-4 sm:gap-10 border border-white/70 ring-1 ring-black/5 shadow-[0_8px_30px_rgb(0,0,0,0.06)]"
-      >
-        {NAV_LINKS.map((item) => (
-          <a
-            key={item.href}
-            href={item.href}
-            className="text-[12px] sm:text-[14px] font-medium text-gray-700 hover:text-gray-900 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded"
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 256 256"
+            aria-hidden="true"
+            className="shrink-0"
           >
-            {item.label}
-          </a>
-        ))}
-      </nav>
+            <path
+              fill="#141414"
+              d="M 160 88 L 194 34 L 216 0 L 256 0 L 256 40 L 221.5 93.5 L 200 128 L 256 128 L 256 256 L 96 256 L 96 168 L 64.246 220 L 40 256 L 0 256 L 0 216 L 34 162 L 56 128 L 0 128 L 0 0 L 160 0 Z"
+            />
+          </svg>
+        </a>
 
-      <button
-        type="button"
-        onClick={onOpenPortal}
-        className="pointer-events-auto rounded-full px-3.5 sm:px-4 py-2 sm:py-2.5 bg-white/65 backdrop-blur-md border border-white/70 ring-1 ring-black/5 shadow-[0_8px_30px_rgb(0,0,0,0.06)] text-[11px] sm:text-[12px] font-medium text-gray-700 hover:text-gray-900 hover:bg-white/85 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 whitespace-nowrap"
-      >
-        {memberUsername ? `Member: ${memberUsername}` : 'Member Login'}
-      </button>
+        {/* Primary Links */}
+        <nav
+          aria-label="Primary navigation"
+          className="flex items-center gap-3.5 sm:gap-7 px-1 sm:px-2"
+        >
+          {NAV_LINKS.map((item) => {
+            const isActive = activeId === item.id;
+            return (
+              <a
+                key={item.href}
+                href={item.href}
+                className={`relative py-1 text-[12px] sm:text-[13.5px] font-medium tracking-tight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded ${
+                  isActive
+                    ? 'text-[#141414]'
+                    : 'text-[#141414]/65 hover:text-[#141414]'
+                }`}
+              >
+                {item.label}
+                <span
+                  aria-hidden="true"
+                  className={`absolute left-0 right-0 -bottom-0.5 h-[1.5px] bg-blue-600 rounded-full transition-transform duration-200 origin-center ${
+                    isActive ? 'scale-x-100' : 'scale-x-0'
+                  }`}
+                />
+              </a>
+            );
+          })}
+        </nav>
+
+        {/* Member Portal Action */}
+        <button
+          type="button"
+          onClick={onOpenPortal}
+          className="rounded-full px-3 sm:px-4 py-1.5 bg-[#141414] hover:bg-blue-600 text-white text-[11px] sm:text-[12px] font-medium tracking-tight transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 whitespace-nowrap"
+        >
+          {memberUsername ? `@${memberUsername}` : 'Member Login'}
+        </button>
+      </div>
     </header>
   );
 }

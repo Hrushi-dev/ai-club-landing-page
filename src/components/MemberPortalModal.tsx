@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { LogOut, Plus, UserCheck, X } from 'lucide-react';
 import {
   PROJECT_CATEGORIES,
@@ -41,6 +41,15 @@ export function MemberPortalModal({
   const [summary, setSummary] = useState('');
   const [githubUrl, setGithubUrl] = useState('');
   const [submittedNotice, setSubmittedNotice] = useState(false);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -90,14 +99,17 @@ export function MemberPortalModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="member-portal-title"
-      className="fixed inset-0 z-[110] flex items-center justify-end sm:justify-center p-4 bg-black/35 backdrop-blur-[2px]"
+      className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/45 backdrop-blur-[2px]"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
     >
-      <div className="relative w-full max-w-md bg-[#f0f0ee] text-[#141414] border border-black/10 rounded-3xl p-6 sm:p-7 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div className="relative w-full max-w-md bg-[#FAF9F5] text-[#141414] border border-black/10 rounded-3xl p-6 sm:p-7 shadow-2xl max-h-[90vh] overflow-y-auto">
         <button
           type="button"
           onClick={onClose}
           aria-label="Close member portal"
-          className="absolute top-5 right-5 w-9 h-9 rounded-full bg-[#EDEDED] hover:bg-gray-200 flex items-center justify-center text-gray-700 cursor-pointer transition-colors"
+          className="absolute top-5 right-5 w-9 h-9 rounded-full bg-[#ECE8E0] hover:bg-[#141414] hover:text-white flex items-center justify-center text-[#141414] cursor-pointer transition-colors"
         >
           <X className="w-4 h-4" />
         </button>

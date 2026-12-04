@@ -31,12 +31,12 @@ function computeMetrics(): ShelfMetrics {
   const h = typeof window !== 'undefined' ? window.innerHeight : 800;
   const isPhone = w <= 767;
   const H = isPhone
-    ? Math.min(w * 0.72, h * 0.42, 300)
-    : Math.min(h * 0.46, w * 0.28, 360);
+    ? Math.min(w * 0.74, h * 0.44, 330)
+    : Math.min(h * 0.52, w * 0.30, 420);
   const ws = H * 0.175;
-  const d = H * 0.66; // Generous book cover width so long titles wrap cleanly
-  const gap = H * 0.05;
-  const U = isPhone ? H * 1.15 : H * 1.35;
+  const d = H * 0.68; // Realistic tall hardcover proportions
+  const gap = H * 0.055;
+  const U = isPhone ? H * 1.18 : H * 1.42;
 
   const maxU = Math.ceil(U * 3);
   const steps = Math.ceil(maxU / 2) + 2;
@@ -78,12 +78,15 @@ export function TeamArchiveSection() {
   const [clipInset, setClipInset] = useState('inset(20% 30% 20% 30% round 4px)');
   const [inkReady, setInkReady] = useState(false);
 
+  const sectionRef = useRef<HTMLElement>(null);
   const shelfRef = useRef<HTMLDivElement>(null);
   const bookRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const coverRefs = useRef<Array<HTMLDivElement | null>>([]);
   const spineShadeRefs = useRef<Array<HTMLDivElement | null>>([]);
   const coverShadeRefs = useRef<Array<HTMLDivElement | null>>([]);
   const dotRef = useRef<HTMLDivElement>(null);
+  const isVisibleRef = useRef(true);
+  const timersRef = useRef<number[]>([]);
 
   const sRef = useRef(startSlot);
   const tRef = useRef(startSlot);
@@ -109,6 +112,26 @@ export function TeamArchiveSection() {
     return () => window.removeEventListener('resize', onResize);
   }, []);
 
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        isVisibleRef.current = entries[0]?.isIntersecting ?? true;
+      },
+      { threshold: 0.02 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      timersRef.current.forEach((id) => window.clearTimeout(id));
+      timersRef.current = [];
+    };
+  }, []);
+
   // Bounded 5-book curved arc physics (single requestAnimationFrame loop)
   useEffect(() => {
     const reducedMotion = window.matchMedia(
@@ -120,6 +143,11 @@ export function TeamArchiveSection() {
     const frame = (now: number) => {
       const dt = Math.min(0.05, (now - lastTime) / 1000);
       lastTime = now;
+
+      if (!isVisibleRef.current) {
+        rafId = window.requestAnimationFrame(frame);
+        return;
+      }
 
       const { H, ws, d, gap, U, xsTable } = metrics;
       const P = 1400;
@@ -322,7 +350,13 @@ export function TeamArchiveSection() {
     tRef.current = clampDeptIndex(Math.round(tRef.current));
   };
 
+  const clearPendingTimers = () => {
+    timersRef.current.forEach((id) => window.clearTimeout(id));
+    timersRef.current = [];
+  };
+
   const openDetailSheet = (book: TeamBook, slotIndex: number) => {
+    clearPendingTimers();
     tRef.current = slotIndex;
     sRef.current = slotIndex;
     const coverEl = coverRefs.current[slotIndex] ?? bookRefs.current[slotIndex];
@@ -345,20 +379,25 @@ export function TeamArchiveSection() {
     setPageIndex(0);
     setOpenBook(book);
 
-    window.setTimeout(() => {
-      setClipExpanded(true);
-    }, 20);
-    window.setTimeout(() => {
-      setInkReady(true);
-    }, 360);
+    timersRef.current.push(
+      window.setTimeout(() => {
+        setClipExpanded(true);
+      }, 20),
+      window.setTimeout(() => {
+        setInkReady(true);
+      }, 360),
+    );
   };
 
   const closeDetailSheet = () => {
+    clearPendingTimers();
     setClipExpanded(false);
     setInkReady(false);
-    window.setTimeout(() => {
-      setOpenBook(null);
-    }, 850);
+    timersRef.current.push(
+      window.setTimeout(() => {
+        setOpenBook(null);
+      }, 850),
+    );
   };
 
   const activeBook = TEAM_BOOKS[activeDept];
@@ -369,105 +408,105 @@ export function TeamArchiveSection() {
   return (
     <section
       id="team"
+      ref={sectionRef}
       aria-labelledby="team-heading"
-      style={{ backgroundColor: '#ffffff', colorScheme: 'light' }}
-      className="relative bg-white py-20 sm:py-28 px-4 sm:px-8 select-none"
+      style={{ backgroundColor: '#ECE8E0', colorScheme: 'light' }}
+      className="relative w-full min-h-screen bg-[#ECE8E0] border-t border-black/10 py-16 sm:py-20 overflow-hidden flex flex-col justify-between select-none"
     >
-      <div className="max-w-6xl mx-auto">
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+      {/* Full-Viewport Paper Grain Layer */}
+      <div
+        aria-hidden="true"
+        style={{
+          backgroundImage:
+            "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.45 0 0 0 0 0.42 0 0 0 0 0.38 0 0 0 0.22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E\")",
+          backgroundSize: '220px 220px',
+          mixBlendMode: 'multiply',
+          opacity: 0.6,
+        }}
+        className="absolute inset-0 pointer-events-none z-[1]"
+      />
+
+      {/* Full-Bleed Vertical Halftone Columns Behind the Shelf */}
+      <div
+        aria-hidden="true"
+        style={{
+          writingMode: 'vertical-rl',
+          fontSize: 'clamp(72px, 12vw, 180px)',
+          lineHeight: 1.0,
+          letterSpacing: '0.02em',
+          backgroundImage:
+            'radial-gradient(circle at 50% 50%, rgba(37,99,235,0.22) 0 36%, transparent 40%), linear-gradient(rgba(100,110,140,0.14), rgba(100,110,140,0.14))',
+          backgroundSize: '3px 3px, 100% 100%',
+          WebkitBackgroundClip: 'text',
+          backgroundClip: 'text',
+          color: 'transparent',
+        }}
+        className="absolute left-[1.8vw] top-[12%] font-extrabold uppercase select-none pointer-events-none z-0"
+      >
+        RUAS
+      </div>
+      <div
+        aria-hidden="true"
+        style={{
+          writingMode: 'vertical-rl',
+          fontSize: 'clamp(72px, 12vw, 180px)',
+          lineHeight: 1.0,
+          letterSpacing: '0.02em',
+          backgroundImage:
+            'radial-gradient(circle at 50% 50%, rgba(37,99,235,0.22) 0 36%, transparent 40%), linear-gradient(rgba(100,110,140,0.14), rgba(100,110,140,0.14))',
+          backgroundSize: '3px 3px, 100% 100%',
+          WebkitBackgroundClip: 'text',
+          backgroundClip: 'text',
+          color: 'transparent',
+        }}
+        className="absolute right-[1.8vw] top-[8%] font-extrabold uppercase select-none pointer-events-none z-0"
+      >
+        AI CLUB
+      </div>
+
+      {/* Top Editorial Header */}
+      <div className="relative z-10 max-w-7xl w-full mx-auto px-5 sm:px-10">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-black/10">
           <div>
-            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-blue-600 mb-2">
+            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-blue-600 mb-2">
               03 / Core Team Archive
             </p>
             <h2
               id="team-heading"
-              className="text-3xl sm:text-4xl font-bold tracking-tight text-[#141414]"
+              className="text-3xl sm:text-5xl font-bold tracking-tight text-[#141414]"
             >
-              Five Wings, Core Team
+              Six Volumes, Core Team
             </h2>
             <div className="mt-3 flex flex-wrap items-center gap-2">
               {CLUB_LEADERSHIP.map((leader) => (
                 <span
                   key={leader.role}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[#EDEDED] border border-black/8 px-3 py-1 font-mono text-[11px] text-[#141414]"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-white/75 border border-black/10 px-3.5 py-1 font-mono text-[11px] text-[#141414]"
                 >
-                  <span className="text-gray-500 uppercase">{leader.role}:</span>
+                  <span className="text-[#141414]/55 uppercase">{leader.role}:</span>
                   <span className="font-semibold">{leader.name}</span>
                 </span>
               ))}
             </div>
           </div>
-          <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-gray-500">
+          <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#141414]/55">
             Click, drag, or use arrows • Open center book
           </p>
         </div>
+      </div>
 
-        {/* Curved Book Shelf Stage (Leon Vasari Warm Paper #ECE8E0 + Paper Grain + Halftone Columns + Floor Shadow, NO wheel hijack) */}
-        <div
-          style={{ backgroundColor: '#ECE8E0' }}
-          className="relative bg-[#ECE8E0] pt-10 pb-8 px-4 sm:px-8 rounded-3xl overflow-hidden border border-black/10"
-        >
-          {/* Leon Vasari SVG Paper Grain Layer */}
-          <div
-            aria-hidden="true"
-            style={{
-              backgroundImage:
-                "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.45 0 0 0 0 0.42 0 0 0 0 0.38 0 0 0 0.22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E\")",
-              backgroundSize: '220px 220px',
-              mixBlendMode: 'multiply',
-              opacity: 0.6,
-            }}
-            className="absolute inset-0 pointer-events-none z-[1]"
-          />
-
-          {/* Giant Vertical Halftone Columns Behind the Shelf */}
-          <div
-            aria-hidden="true"
-            style={{
-              writingMode: 'vertical-rl',
-              fontSize: 'clamp(64px, 11vw, 150px)',
-              lineHeight: 1.02,
-              letterSpacing: '0.02em',
-              backgroundImage:
-                'radial-gradient(circle at 50% 50%, rgba(64,82,138,0.48) 0 36%, transparent 40%), linear-gradient(rgba(110,122,160,0.22), rgba(110,122,160,0.22))',
-              backgroundSize: '3px 3px, 100% 100%',
-              WebkitBackgroundClip: 'text',
-              backgroundClip: 'text',
-              color: 'transparent',
-            }}
-            className="absolute left-[2.4vw] top-[8%] font-extrabold uppercase select-none pointer-events-none z-0"
-          >
-            RUAS
-          </div>
-          <div
-            aria-hidden="true"
-            style={{
-              writingMode: 'vertical-rl',
-              fontSize: 'clamp(64px, 11vw, 150px)',
-              lineHeight: 1.02,
-              letterSpacing: '0.02em',
-              backgroundImage:
-                'radial-gradient(circle at 50% 50%, rgba(64,82,138,0.48) 0 36%, transparent 40%), linear-gradient(rgba(110,122,160,0.22), rgba(110,122,160,0.22))',
-              backgroundSize: '3px 3px, 100% 100%',
-              WebkitBackgroundClip: 'text',
-              backgroundClip: 'text',
-              color: 'transparent',
-            }}
-            className="absolute right-[2.4vw] top-[5%] font-extrabold uppercase select-none pointer-events-none z-0"
-          >
-            AI CLUB
-          </div>
-
+      {/* Full-Width 3D Perspective Shelf Stage */}
+      <div className="relative z-10 w-full my-auto py-4">
+        <div className="relative w-full">
           {/* Soft Floor Shadow beneath the books */}
           <div
             aria-hidden="true"
             style={{
-              top: `calc(46% + ${(H * 0.42).toFixed(0)}px)`,
-              width: `min(96vw, ${(H * 3.6).toFixed(0)}px)`,
-              height: `${(H * 0.26).toFixed(0)}px`,
+              top: `calc(50% + ${(H * 0.44).toFixed(0)}px)`,
+              width: `min(96vw, ${(H * 3.8).toFixed(0)}px)`,
+              height: `${(H * 0.28).toFixed(0)}px`,
               background:
-                'radial-gradient(50% 50% at 50% 40%, rgba(40,32,20,0.30), rgba(40,32,20,0.10) 55%, transparent 72%)',
+                'radial-gradient(50% 50% at 50% 40%, rgba(40,32,20,0.32), rgba(40,32,20,0.12) 55%, transparent 72%)',
             }}
             className="absolute left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none z-[2]"
           />
@@ -487,8 +526,8 @@ export function TeamArchiveSection() {
               hoveredSlotRef.current = null;
             }}
             style={{
-              height: `${Math.round(H + 80)}px`,
-              perspective: '1400px',
+              height: `${Math.round(H + 96)}px`,
+              perspective: '1500px',
               perspectiveOrigin: '50% 50%',
               touchAction: 'pan-y',
             }}
@@ -505,9 +544,6 @@ export function TeamArchiveSection() {
                   : book.isDark
                     ? 'border-white/15'
                     : 'border-black/15';
-                const innerPlateBg = book.isDark
-                  ? 'bg-white/[0.04] border-white/10'
-                  : 'bg-black/[0.03] border-black/10';
 
                 return (
                   <button
@@ -611,7 +647,7 @@ export function TeamArchiveSection() {
                       />
                     </div>
 
-                    {/* 2. Book Front Cover */}
+                    {/* 2. Book Front Cover (Custom Artwork Unobstructed) */}
                     <div
                       ref={(el) => {
                         coverRefs.current[v] = el;
@@ -632,18 +668,8 @@ export function TeamArchiveSection() {
                         backgroundSize: 'cover',
                         backgroundPosition: 'center',
                       }}
-                      className={`absolute rounded-[3px] overflow-hidden flex flex-col justify-between p-3.5 sm:p-4 text-left border pointer-events-auto ${borderClass}`}
+                      className={`absolute rounded-[3px] overflow-hidden flex flex-col justify-end p-2.5 sm:p-3 text-left border pointer-events-auto ${borderClass}`}
                     >
-                      {/* Subtle editorial readability scrim over cover artwork */}
-                      <div
-                        aria-hidden="true"
-                        className={`absolute inset-0 pointer-events-none ${
-                          book.isDark
-                            ? 'bg-gradient-to-b from-black/35 via-transparent to-black/45'
-                            : 'bg-gradient-to-b from-[#EAEAE6]/45 via-transparent to-[#EAEAE6]/55'
-                        }`}
-                      />
-
                       {/* Spine Hinge Crease (French groove) */}
                       <div
                         aria-hidden="true"
@@ -654,42 +680,21 @@ export function TeamArchiveSection() {
                         }`}
                       />
 
-                      {/* Top Overlaid Team Label + Sub-Metadata */}
-                      <div className="relative pl-1.5 space-y-1.5 overflow-hidden">
-                        <div className="flex items-start justify-between gap-2">
-                          <h3 className="font-mono text-[10.5px] sm:text-xs font-bold tracking-[0.12em] uppercase leading-snug break-words">
-                            {book.coverLabel}
-                          </h3>
-                          <span
-                            className={`shrink-0 font-mono text-[9px] tracking-[0.12em] uppercase ${
-                              isActive ? 'text-blue-500 font-semibold' : 'text-gray-400'
-                            }`}
-                          >
-                            {book.code}
+                      {/* Subtle Corner Open Anchor */}
+                      <div className="relative flex items-center justify-between gap-2 whitespace-nowrap font-mono text-[8.5px] tracking-[0.12em] uppercase pl-1.5">
+                        <span
+                          className={`px-1.5 py-0.5 rounded backdrop-blur-xs ${
+                            book.isDark
+                              ? 'bg-black/45 text-white/75'
+                              : 'bg-white/75 text-[#141414]/75'
+                          }`}
+                        >
+                          {book.code}
+                        </span>
+                        {isActive && (
+                          <span className="px-2 py-0.5 rounded bg-blue-600 text-white font-bold shadow-xs">
+                            OPEN →
                           </span>
-                        </div>
-
-                        <p className="font-mono text-[9px] tracking-[0.1em] uppercase text-gray-400">
-                          RUAS AI CLUB • {book.members.length} MEMBERS
-                        </p>
-                      </div>
-
-                      {/* Center / Lower Editorial Plate */}
-                      <div
-                        className={`relative my-auto ml-1.5 rounded-[2px] px-2.5 py-2 overflow-hidden border backdrop-blur-[1px] ${innerPlateBg}`}
-                      >
-                        <p className="text-[10.5px] sm:text-[11px] font-medium leading-snug line-clamp-2 break-words">
-                          {book.tagline}
-                        </p>
-                      </div>
-
-                      {/* Bottom Edge Footer: Sub-metadata + OPEN Anchor on Active Cover */}
-                      <div className="relative flex items-center justify-between gap-2 whitespace-nowrap font-mono text-[9.5px] tracking-[0.12em] uppercase pl-1.5">
-                        <span className="text-gray-400">ARCHIVE EDITION</span>
-                        {isActive ? (
-                          <span className="text-blue-500 font-bold">OPEN →</span>
-                        ) : (
-                          <span className="text-gray-400">SELECT</span>
                         )}
                       </div>
 
@@ -766,110 +771,113 @@ export function TeamArchiveSection() {
               })}
             </div>
           </div>
+        </div>
+      </div>
 
-          {/* Caption + Left/Right Arrows */}
-          <div className="relative flex flex-col items-center text-center mt-2 mb-8">
-            <div className="relative w-full max-w-[600px] flex items-center justify-center">
-              <button
-                type="button"
-                onClick={() => stepBy(-1)}
-                disabled={activeDept === 0}
-                aria-label="Previous department book"
-                className="w-11 h-11 flex items-center justify-center text-[#141414] hover:text-blue-600 disabled:opacity-25 disabled:cursor-not-allowed cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded-full"
-              >
-                <svg width="24" height="12" viewBox="0 0 24 12" fill="none">
-                  <path
-                    d="M6 1L1 6l5 5M1 6h23"
-                    stroke="currentColor"
-                    strokeWidth="1.3"
-                  />
-                </svg>
-              </button>
-
-              <div className="flex-1 overflow-hidden px-4">
-                <h3
-                  key={activeBook.id}
-                  className="text-2xl sm:text-3xl font-bold tracking-tight text-[#141414] leading-tight"
-                >
-                  {activeBook.name}
-                </h3>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => stepBy(1)}
-                disabled={activeDept === NUM_DEPTS - 1}
-                aria-label="Next department book"
-                className="w-11 h-11 flex items-center justify-center text-[#141414] hover:text-blue-600 disabled:opacity-25 disabled:cursor-not-allowed cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded-full"
-              >
-                <svg width="24" height="12" viewBox="0 0 24 12" fill="none">
-                  <path
-                    d="M18 1l5 5-5 5M23 6H0"
-                    stroke="currentColor"
-                    strokeWidth="1.3"
-                  />
-                </svg>
-              </button>
-            </div>
-
-            <p className="font-mono text-[10px] font-semibold tracking-[0.2em] uppercase text-blue-600 mt-2">
-              {activeBook.code} • {activeBook.members.length} MEMBERS
-            </p>
-            <div className="w-5 h-px bg-blue-500 my-2.5" />
-            <p className="font-mono text-[11px] font-medium tracking-[0.06em] uppercase text-gray-500 max-w-md">
-              {activeBook.tagline}
-            </p>
+      {/* Bottom Caption + Department Ruler */}
+      <div className="relative z-10 max-w-7xl w-full mx-auto px-5 sm:px-10">
+        {/* Caption + Left/Right Arrows */}
+        <div className="relative flex flex-col items-center text-center mt-2 mb-8">
+          <div className="relative w-full max-w-[600px] flex items-center justify-center">
             <button
               type="button"
-              onClick={() => openDetailSheet(activeBook, activeDept)}
-              className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[#EDEDED] hover:bg-blue-600 hover:text-white text-[#141414] font-mono text-[11px] font-semibold uppercase tracking-[0.14em] px-4 py-2 border border-black/10 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+              onClick={() => stepBy(-1)}
+              disabled={activeDept === 0}
+              aria-label="Previous department book"
+              className="w-11 h-11 flex items-center justify-center text-[#141414] hover:text-blue-600 disabled:opacity-25 disabled:cursor-not-allowed cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded-full"
             >
-              Open {activeBook.name} Book →
+              <svg width="24" height="12" viewBox="0 0 24 12" fill="none">
+                <path
+                  d="M6 1L1 6l5 5M1 6h23"
+                  stroke="currentColor"
+                  strokeWidth="1.3"
+                />
+              </svg>
+            </button>
+
+            <div className="flex-1 overflow-hidden px-4">
+              <h3
+                key={activeBook.id}
+                className="text-2xl sm:text-4xl font-bold tracking-tight text-[#141414] leading-tight"
+              >
+                {activeBook.name}
+              </h3>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => stepBy(1)}
+              disabled={activeDept === NUM_DEPTS - 1}
+              aria-label="Next department book"
+              className="w-11 h-11 flex items-center justify-center text-[#141414] hover:text-blue-600 disabled:opacity-25 disabled:cursor-not-allowed cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded-full"
+            >
+              <svg width="24" height="12" viewBox="0 0 24 12" fill="none">
+                <path
+                  d="M18 1l5 5-5 5M23 6H0"
+                  stroke="currentColor"
+                  strokeWidth="1.3"
+                />
+              </svg>
             </button>
           </div>
 
-          {/* Bounded Department Ruler */}
-          <div className="relative max-w-3xl mx-auto h-10 px-2">
-            <div className="relative w-full h-full">
-              <div className="absolute left-0 right-0 top-3 h-px bg-black/15" />
+          <p className="font-mono text-[10px] font-semibold tracking-[0.2em] uppercase text-blue-600 mt-2">
+            {activeBook.code} • {activeBook.members.length} MEMBERS
+          </p>
+          <div className="w-5 h-px bg-blue-600 my-2.5" />
+          <p className="font-mono text-[11px] font-medium tracking-[0.06em] uppercase text-[#141414]/60 max-w-md">
+            {activeBook.tagline}
+          </p>
+          <button
+            type="button"
+            onClick={() => openDetailSheet(activeBook, activeDept)}
+            className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#141414] hover:bg-blue-600 text-white font-mono text-[11px] font-semibold uppercase tracking-[0.14em] px-5 py-2.5 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+          >
+            Open {activeBook.name} Book →
+          </button>
+        </div>
 
-              {/* Gliding Blue Dot */}
-              <div
-                ref={dotRef}
-                aria-hidden="true"
-                className="absolute top-3 -translate-x-1/2 -translate-y-1/2 w-[9px] h-[9px] rounded-full bg-blue-500 pointer-events-none"
-              />
+        {/* Bounded Department Ruler */}
+        <div className="relative max-w-3xl mx-auto h-10 px-2">
+          <div className="relative w-full h-full">
+            <div className="absolute left-0 right-0 top-3 h-px bg-black/15" />
 
-              <div className="relative flex justify-between items-start">
-                {TEAM_BOOKS.map((book, idx) => {
-                  const isSelected = idx === activeDept;
-                  return (
-                    <button
-                      key={book.id}
-                      type="button"
-                      onClick={() => jumpToDept(idx)}
-                      className="group flex flex-col items-center cursor-pointer pt-1.5 focus-visible:outline-none"
+            {/* Gliding Blue Dot */}
+            <div
+              ref={dotRef}
+              aria-hidden="true"
+              className="absolute top-3 -translate-x-1/2 -translate-y-1/2 w-[9px] h-[9px] rounded-full bg-blue-600 pointer-events-none"
+            />
+
+            <div className="relative flex justify-between items-start">
+              {TEAM_BOOKS.map((book, idx) => {
+                const isSelected = idx === activeDept;
+                return (
+                  <button
+                    key={book.id}
+                    type="button"
+                    onClick={() => jumpToDept(idx)}
+                    className="group flex flex-col items-center cursor-pointer pt-1.5 focus-visible:outline-none"
+                  >
+                    <span
+                      className={`w-px transition-all ${
+                        isSelected
+                          ? 'h-3.5 bg-blue-600'
+                          : 'h-2.5 bg-black/25 group-hover:bg-blue-600/60'
+                      }`}
+                    />
+                    <span
+                      className={`mt-1.5 font-mono text-[9.5px] tracking-wider uppercase transition-colors ${
+                        isSelected
+                          ? 'text-blue-600 font-semibold'
+                          : 'text-[#141414]/55 group-hover:text-[#141414]'
+                      }`}
                     >
-                      <span
-                        className={`w-px transition-all ${
-                          isSelected
-                            ? 'h-3.5 bg-blue-500'
-                            : 'h-2.5 bg-black/25 group-hover:bg-blue-500/60'
-                        }`}
-                      />
-                      <span
-                        className={`mt-1.5 font-mono text-[9.5px] tracking-wider uppercase transition-colors ${
-                          isSelected
-                            ? 'text-blue-600 font-semibold'
-                            : 'text-gray-500 group-hover:text-[#141414]'
-                        }`}
-                      >
-                        {book.name}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
+                      {book.name}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           </div>
         </div>
@@ -966,7 +974,7 @@ export function TeamArchiveSection() {
                   </div>
                 </div>
 
-                {/* Right Column: Member Photo Placeholder with Clip Reveal */}
+                {/* Right Column: Member Photo or Wing Monogram Card */}
                 <div className="flex justify-center">
                   <div
                     style={{
@@ -990,24 +998,34 @@ export function TeamArchiveSection() {
                       <span className="text-blue-500">{member.id.toUpperCase()}</span>
                     </div>
 
-                    <div
-                      className={`flex-1 my-4 rounded-[2px] flex flex-col items-center justify-center gap-3 border ${
-                        openBook.isDark
-                          ? 'bg-white/[0.04] border-white/10'
-                          : 'bg-[#f0f0ee] border-black/10'
-                      }`}
-                    >
-                      <div className="w-20 h-20 rounded-full border-2 border-blue-500 text-blue-500 flex items-center justify-center font-bold text-2xl bg-[#f0f0ee]">
-                        {member.initials}
+                    {member.photoUrl ? (
+                      <div className="flex-1 my-4 rounded-[2px] overflow-hidden border border-black/10">
+                        <img
+                          src={member.photoUrl}
+                          alt={member.name}
+                          className="w-full h-full object-cover"
+                        />
                       </div>
+                    ) : (
                       <div
-                        style={{ color: openBook.mutedHex }}
-                        className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-widest"
+                        className={`flex-1 my-4 rounded-[2px] flex flex-col items-center justify-center gap-3 border ${
+                          openBook.isDark
+                            ? 'bg-white/[0.04] border-white/10'
+                            : 'bg-[#f0f0ee] border-black/10'
+                        }`}
                       >
-                        <User className="w-3.5 h-3.5" />
-                        <span>Member Portrait</span>
+                        <div className="w-20 h-20 rounded-full border-2 border-blue-500 text-blue-600 flex items-center justify-center font-bold text-2xl bg-[#f0f0ee]">
+                          {member.initials}
+                        </div>
+                        <div
+                          style={{ color: openBook.mutedHex }}
+                          className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-widest"
+                        >
+                          <User className="w-3.5 h-3.5" />
+                          <span>Wing Monogram</span>
+                        </div>
                       </div>
-                    </div>
+                    )}
 
                     <div className="flex items-center justify-between font-mono text-[10px] tracking-[0.14em] uppercase">
                       <span>{member.name}</span>

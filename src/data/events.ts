@@ -12,6 +12,11 @@ export interface ClubEvent {
   registrationMode: 'individual' | 'team' | 'both';
   summary: string;
   accentLabel: string;
+  coverImage?: string;
+  gallery?: string[];
+  highlights?: string[];
+  organizers?: string[];
+  videoUrl?: string;
 }
 
 export const CLUB_EVENTS: ClubEvent[] = [
