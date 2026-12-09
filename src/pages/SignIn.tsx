@@ -122,7 +122,7 @@ export function SignInPage() {
           <img src="/ai-club-logo.png" alt="RUAS AI Club" className="w-full max-w-[380px] saturate-125 drop-shadow-[0_0_40px_rgba(59,130,246,0.25)]" />
         </div>
         <div className="relative">
-          <p className="ui-title text-5xl">Learn. Build.<br /><span className="text-[#3B82F6]">AI</span> Club</p>
+          <p className="ui-title text-5xl">Learn. Build. Belong<br /><span className="text-[#3B82F6]">AI</span> Club</p>
           <p className="mt-3 text-sm italic text-white/70">Student-run AI community at Ramaiah University of Applied Sciences</p>
         </div>
       </aside>

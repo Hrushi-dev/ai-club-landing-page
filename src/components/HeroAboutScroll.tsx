@@ -122,16 +122,16 @@ function getLogoLayout(width: number, height: number): LogoLayout {
     };
   }
 
-  // Desktop: the hand and club logo on the left, the headline column on the right.
-  const ramW = Math.min(width * 0.22, 300);
+  // Desktop: the hand and club logo on the left, the headline column on the right, Ramaiah mark in the top-right corner.
+  const ramW = Math.min(width * 0.17, 220);
   const ramH = ramW * (RAMAIAH_LOGO.srcH / RAMAIAH_LOGO.srcW);
   const clubW = Math.min(width * 0.24, height * 0.44, 340);
   const clubH = clubW * (AI_CLUB_LOGO.srcH / AI_CLUB_LOGO.srcW);
 
   return {
     ramaiah: {
-      x: width * 0.56,
-      y: Math.max(130, height * 0.17),
+      x: width - ramW - Math.max(24, width * 0.03),
+      y: width >= 1100 ? 20 : 108,
       w: ramW,
       h: ramH,
     },
@@ -734,8 +734,8 @@ export function HeroAboutScroll() {
 
           <div className="absolute inset-x-0 bottom-24 sm:bottom-auto sm:top-[50%] md:top-[54%] sm:-translate-y-1/2 px-5 sm:px-0 md:left-[56%] md:right-[5%] sm:left-[8%] sm:right-[8%]">
             <div className={`transition-all duration-700 delay-150 ${introClass}`}>
-              <h1 className="font-display font-extrabold tracking-[-0.035em] leading-[0.92] text-[44px] sm:text-[64px] lg:text-[86px]">
-                <span className="block text-white/90">Learn. Build.</span>
+              <h1 className="font-display font-extrabold tracking-[-0.035em] leading-[0.98] text-[28px] sm:text-[42px] md:text-[36px] lg:text-[44px] xl:text-[54px]">
+                <span className="block whitespace-nowrap text-white/90">Learn. Build. Belong</span>
                 <span className="block">
                   <span style={{ color: ACCENT }}>AI</span> Club
                 </span>
