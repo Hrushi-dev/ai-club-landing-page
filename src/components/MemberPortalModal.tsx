@@ -5,6 +5,10 @@ import {
   type ClubProject,
   type ProjectCategory,
 } from '../data/projects';
+import {
+  isValidRegisterNumber,
+  normalizeRegisterNumber,
+} from '../lib/registrationNumber';
 
 interface MemberPortalModalProps {
   isOpen: boolean;
@@ -42,6 +46,8 @@ export function MemberPortalModal({
   const [branch, setBranch] = useState('B.Tech AI & ML');
   const [summary, setSummary] = useState('');
   const [githubUrl, setGithubUrl] = useState('');
+  const [registerNo, setRegisterNo] = useState('');
+  const [projectError, setProjectError] = useState('');
   const [submittedNotice, setSubmittedNotice] = useState(false);
 
   useEffect(() => {
@@ -70,6 +76,12 @@ export function MemberPortalModal({
   const handleProjectSubmit = (e: FormEvent) => {
     e.preventDefault();
     if (!title.trim() || !summary.trim()) return;
+    const cleanRegisterNo = normalizeRegisterNumber(registerNo);
+    if (!isValidRegisterNumber(cleanRegisterNo)) {
+      setProjectError('Enter a valid university register number.');
+      return;
+    }
+    setProjectError('');
 
     const swatch =
       COVER_SWATCHES[Math.floor(Math.random() * COVER_SWATCHES.length)];
@@ -80,6 +92,7 @@ export function MemberPortalModal({
       title: title.trim(),
       category,
       creatorName: memberUsername || 'RUAS Member',
+      registerNo: cleanRegisterNo,
       branch: branch.trim() || 'B.Tech AI & ML',
       year: String(new Date().getFullYear()),
       summary: summary.trim(),
@@ -92,6 +105,7 @@ export function MemberPortalModal({
     setTitle('');
     setSummary('');
     setGithubUrl('');
+    setRegisterNo('');
     setSubmittedNotice(true);
     window.setTimeout(() => setSubmittedNotice(false), 3000);
   };
@@ -210,6 +224,24 @@ export function MemberPortalModal({
             <form onSubmit={handleProjectSubmit} className="space-y-3.5">
               <div>
                 <label
+                  htmlFor="proj-register-no"
+                  className="block font-mono text-[10px] uppercase tracking-wider text-gray-600 mb-1"
+                >
+                  University Register Number
+                </label>
+                <input
+                  id="proj-register-no"
+                  type="text"
+                  required
+                  maxLength={20}
+                  value={registerNo}
+                  onChange={(e) => setRegisterNo(e.target.value)}
+                  placeholder="e.g. 23ETCS042"
+                  className="w-full rounded-xl bg-[#EDEDED] border border-black/10 px-3.5 py-2 text-sm font-mono text-[#141414] focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+              </div>
+              <div>
+                <label
                   htmlFor="proj-title"
                   className="block font-mono text-[10px] uppercase tracking-wider text-gray-600 mb-1"
                 >
@@ -303,6 +335,12 @@ export function MemberPortalModal({
                   className="w-full rounded-xl bg-[#EDEDED] border border-black/10 px-3.5 py-2 text-sm text-[#141414] focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
+
+              {projectError && (
+                <p role="alert" className="text-xs font-medium text-red-600">
+                  {projectError}
+                </p>
+              )}
 
               {submittedNotice && (
                 <p className="font-mono text-[11px] text-blue-600 font-semibold">

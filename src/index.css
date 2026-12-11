@@ -9,14 +9,14 @@
 @layer base {
   html {
     color-scheme: light;
-    background-color: #ffffff;
+    background-color: #f8fafc;
     color: #141414;
     font-family: var(--font-sans);
     scroll-behavior: smooth;
   }
 
   body {
-    background-color: #ffffff;
+    background-color: #f8fafc;
     color: #141414;
     font-family: var(--font-sans);
     overflow-x: clip;

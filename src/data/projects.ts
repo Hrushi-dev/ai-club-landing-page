@@ -16,6 +16,7 @@ export interface ClubProject {
   title: string;
   category: ProjectCategory;
   creatorName: string;
+  registerNo?: string;
   branch: string;
   year: string;
   summary: string;

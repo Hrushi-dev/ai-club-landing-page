@@ -192,7 +192,7 @@ export function CompletedArchiveSection({
     <section
       id="archive"
       aria-labelledby="archive-heading"
-      className="bg-[#F4F2EC] text-[#141414] border-t border-black/10 py-20 sm:py-28 px-5 sm:px-8"
+      className="bg-[#F8FAFC] text-[#141414] border-t border-black/10 py-20 sm:py-28 px-5 sm:px-8"
     >
       <div className="max-w-7xl mx-auto">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 pb-8 mb-10 border-b border-black/10">

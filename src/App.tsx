@@ -21,8 +21,10 @@ export function App() {
   const [events, setEvents] = useState<ClubEvent[]>(CLUB_EVENTS);
   const [portalOpen, setPortalOpen] = useState(false);
   const [adminOpen, setAdminOpen] = useState(false);
-  const [focusExhibitId, setFocusExhibitId] = useState<string | null>(null);
   const [memberUsername, setMemberUsername] = useState<string | null>(null);
+  const visibleEvents = events.filter(
+    (event) => event.approvalStatus !== 'pending',
+  );
 
   useEffect(() => {
     let active = true;
@@ -61,14 +63,9 @@ export function App() {
     void resetStoredEvents().then((defaults) => setEvents(defaults));
   };
 
-  const handleJumpToExhibit = (eventId: string) => {
-    setAdminOpen(false);
-    setFocusExhibitId(eventId);
-    document.getElementById('archive')?.scrollIntoView({ behavior: 'smooth' });
-  };
 
   return (
-    <div className="min-h-screen bg-white text-[#141414] overflow-x-clip">
+    <div className="min-h-screen bg-[#F8FAFC] text-[#141414] overflow-x-clip">
       <Navbar
         memberUsername={memberUsername}
         onOpenPortal={() => setPortalOpen(true)}
@@ -76,12 +73,14 @@ export function App() {
 
       <main>
         <HeroAboutScroll />
-        <EventsSection events={events} />
+        <EventsSection
+          events={visibleEvents}
+          onSeatsChanged={(updatedEvent) => handleSaveEvent(updatedEvent)}
+        />
         <TeamArchiveSection />
         <ProjectExhibitionSection projects={projects} />
         <CompletedArchiveSection
-          events={events}
-          focusEventId={focusExhibitId}
+          events={visibleEvents}
           onOpenAdmin={() => setAdminOpen(true)}
         />
         <JoinClubSection />
@@ -144,7 +143,6 @@ export function App() {
         onSaveEvent={handleSaveEvent}
         onDeleteEvent={handleDeleteEvent}
         onResetDefaults={handleResetEvents}
-        onJumpToExhibit={handleJumpToExhibit}
       />
     </div>
   );

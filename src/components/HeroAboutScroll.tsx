@@ -447,24 +447,97 @@ export function HeroAboutScroll() {
     };
   }, []);
 
-  // State B (0.68..0.88): Smoothly dissolve robotic hand into a crisp full-white editorial reveal
+  // State B (0.68..0.88): Dissolve the robotic hand while preserving the hero backdrop
   const aboutT = smootherstep(0.70, 0.88, scrollProgress);
   const veilOpacity = smootherstep(0.66, 0.85, scrollProgress);
   const heroHintOpacity = Math.max(0, 1 - scrollProgress / 0.14);
   const videoScale = 1 + Math.min(1, scrollProgress / 0.72) * 0.08;
-  const videoOpacity = Math.max(0, 1 - smootherstep(0.68, 0.88, scrollProgress));
+  const videoOpacity =
+    0.38 + (1 - smootherstep(0.68, 0.88, scrollProgress)) * 0.25;
 
   return (
     <section
       id="top"
       ref={containerRef}
       aria-label="RUAS AI Club Hero and About"
-      className="relative h-[400vh] w-full bg-white"
+      className="relative h-[400vh] w-full bg-[#F8FAFC]"
     >
       {/* Anchor positioned so clicking #about lands cleanly in State B */}
       <div id="about" className="absolute top-[76%] left-0 w-px h-px pointer-events-none" />
 
-      <div className="sticky top-0 h-screen w-full overflow-hidden bg-white">
+      <div className="sticky top-0 h-screen w-full overflow-hidden bg-[#FFF8F5]">
+        {/* Soft coral abstract backdrop inspired by the hero reference */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 z-0 overflow-hidden"
+        >
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_78%_8%,rgba(255,194,188,0.95),transparent_22%),radial-gradient(circle_at_12%_76%,rgba(255,186,125,0.78),transparent_25%),radial-gradient(circle_at_66%_62%,rgba(255,224,216,0.82),transparent_30%),linear-gradient(135deg,#FFFDFC_0%,#FFF7F4_48%,#FFEDE9_100%)]" />
+          <svg
+            viewBox="0 0 1600 900"
+            preserveAspectRatio="none"
+            className="absolute inset-0 h-full w-full"
+          >
+            <defs>
+              <linearGradient id="coralLeft" x1="0" y1="0" x2="1" y2="0.9">
+                <stop offset="0%" stopColor="#FFB7A9" />
+                <stop offset="55%" stopColor="#F45F64" />
+                <stop offset="100%" stopColor="#F9A9AE" />
+              </linearGradient>
+              <linearGradient id="peachRight" x1="0" y1="0" x2="1" y2="0.5">
+                <stop offset="0%" stopColor="#FFD39B" />
+                <stop offset="55%" stopColor="#F6A35E" />
+                <stop offset="100%" stopColor="#FF8C8A" />
+              </linearGradient>
+            </defs>
+            <path
+              d="M-120 730 C 140 420, 390 930, 780 690 C 1040 530, 1190 820, 1720 470 L1720 920 L-120 920Z"
+              fill="url(#coralLeft)"
+              opacity="0.82"
+            />
+            <path
+              d="M-160 590 C 100 220, 390 760, 780 630 C 1180 500, 1260 720, 1760 330 L1760 720 C 1260 820, 1000 620, 760 760 C 390 980, 150 560,-160 760Z"
+              fill="#FFEBCB"
+              opacity="0.92"
+            />
+            <path
+              d="M-120 760 C 180 620, 380 820, 690 760 C 1010 695, 1210 510, 1720 650 L1720 920 L-120 920Z"
+              fill="url(#peachRight)"
+              opacity="0.9"
+            />
+            <path
+              d="M-120 520 C 130 360, 210 720, 560 680 C 930 640, 1120 420, 1720 520"
+              fill="none"
+              stroke="#FFFFFF"
+              strokeWidth="5"
+              opacity="0.96"
+            />
+            <path
+              d="M-120 820 C 170 630, 420 830, 760 760 C 1120 684, 1250 520, 1720 620"
+              fill="none"
+              stroke="#FFFFFF"
+              strokeWidth="5"
+              opacity="0.92"
+            />
+            <path
+              d="M-100 270 C 40 130, 210 100, 330 190 C 450 280, 430 390, 560 430"
+              fill="none"
+              stroke="#FFFFFF"
+              strokeWidth="4"
+              opacity="0.9"
+            />
+            <g fill="#FFFFFF" opacity="0.75">
+              {Array.from({ length: 8 }).map((_, i) => (
+                <circle key={`tl-${i}`} cx={40 + i * 18} cy={92 + (i % 3) * 18} r="3" />
+              ))}
+              {Array.from({ length: 8 }).map((_, i) => (
+                <circle key={`bl-${i}`} cx={40 + i * 18} cy={808 + (i % 3) * 18} r="3" />
+              ))}
+              {Array.from({ length: 8 }).map((_, i) => (
+                <circle key={`br-${i}`} cx={1490 + i * 18} cy={790 + (i % 3) * 18} r="3" />
+              ))}
+            </g>
+          </svg>
+        </div>
         {/* Native autoplaying robotic hand background video */}
         <video
           autoPlay
@@ -479,11 +552,11 @@ export function HeroAboutScroll() {
           className="absolute inset-0 w-full h-full object-cover pointer-events-none will-change-transform"
         />
 
-        {/* Pure full-white transition veil (eliminates washed-out grey fade) */}
+        {/* Transparent scroll veil: video fades out without covering the persistent backdrop */}
         <div
           aria-hidden="true"
           style={{ opacity: veilOpacity }}
-          className="absolute inset-0 bg-white pointer-events-none"
+          className="absolute inset-0 bg-transparent pointer-events-none"
         />
 
         {/* Sharp Logo Layer (exact pixel lock to ASCII grid boxes) */}

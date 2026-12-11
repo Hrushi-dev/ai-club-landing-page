@@ -8,9 +8,21 @@ import {
   X,
 } from 'lucide-react';
 import { type ClubEvent } from '../data/events';
+import {
+  loadRegistrations,
+  saveRegistrations,
+  type EventRegistration,
+} from '../lib/registrationStore';
+import { CompetitionPortalModal } from './CompetitionPortalModal';
+import { EventFeedbackModal } from './EventFeedbackModal';
+import {
+  isValidRegisterNumber,
+  normalizeRegisterNumber,
+} from '../lib/registrationNumber';
 
 interface EventsSectionProps {
   events: ClubEvent[];
+  onSeatsChanged: (event: ClubEvent) => void;
 }
 
 type RegType = 'individual' | 'team';
@@ -191,8 +203,12 @@ function EventEditorialCover({
   );
 }
 
-export function EventsSection({ events }: EventsSectionProps) {
+export function EventsSection({
+  events,
+  onSeatsChanged,
+}: EventsSectionProps) {
   const [selectedEvent, setSelectedEvent] = useState<ClubEvent | null>(null);
+  const [eventView, setEventView] = useState<'upcoming' | 'past'>('upcoming');
   const [regType, setRegType] = useState<RegType>('individual');
   const [attendeeName, setAttendeeName] = useState('');
   const [registerNo, setRegisterNo] = useState('');
@@ -200,10 +216,22 @@ export function EventsSection({ events }: EventsSectionProps) {
   const [teamName, setTeamName] = useState('');
   const [teamMembersText, setTeamMembersText] = useState('');
   const [ticket, setTicket] = useState<TicketData | null>(null);
-  const [claimedSeats, setClaimedSeats] = useState<Record<string, number>>({});
+  const [registrations, setRegistrations] = useState<EventRegistration[]>([]);
+  const [registrationError, setRegistrationError] = useState('');
+  const [competitionEvent, setCompetitionEvent] = useState<ClubEvent | null>(null);
+  const [feedbackEvent, setFeedbackEvent] = useState<ClubEvent | null>(null);
+  const [duplicateError, setDuplicateError] = useState('');
+
+  useEffect(() => {
+    void loadRegistrations().then(setRegistrations);
+  }, []);
 
   const upcomingEvents = useMemo(
     () => events.filter((ev) => ev.status === 'upcoming'),
+    [events],
+  );
+  const pastEvents = useMemo(
+    () => events.filter((ev) => ev.status === 'past'),
     [events],
   );
 
@@ -228,6 +256,8 @@ export function EventsSection({ events }: EventsSectionProps) {
     setTeamName('');
     setTeamMembersText('');
     setTicket(null);
+    setDuplicateError('');
+    setRegistrationError('');
   };
 
   const closeModal = () => {
@@ -236,31 +266,98 @@ export function EventsSection({ events }: EventsSectionProps) {
   };
 
   const getRemainingSeats = (ev: ClubEvent) =>
-    Math.max(0, ev.seatsRemaining - (claimedSeats[ev.id] ?? 0));
+    Math.max(0, ev.seatsRemaining);
+
+  const extractRegisterNumbers = (text: string) =>
+    text
+      .split(',')
+      .map((member) => {
+        const match = member.match(/[A-Za-z0-9-]{6,}/g)?.find((part) =>
+          /[A-Za-z]/.test(part) && /\d/.test(part),
+        );
+        return match ? normalizeRegisterNumber(match) : undefined;
+      })
+      .filter((value): value is string => Boolean(value));
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     if (!selectedEvent) return;
 
-    const cleanName = attendeeName.trim() || 'Student Member';
-    const cleanReg = registerNo.trim().toUpperCase() || '23ETCS000';
+    const cleanName = attendeeName.trim();
+    const cleanReg = normalizeRegisterNumber(registerNo);
+    if (!isValidRegisterNumber(cleanReg)) {
+      setRegistrationError('Enter a valid university register number (4–20 letters, numbers, / or -).');
+      return;
+    }
+    setRegistrationError('');
+    const cleanEmail = email.trim().toLowerCase();
+    const parsedMembers = regType === 'team'
+      ? teamMembersText.split(',').map((member) => member.trim()).filter(Boolean)
+      : [];
+    const memberRegisterNos = extractRegisterNumbers(teamMembersText);
+    const allRegisterNos = [cleanReg, ...memberRegisterNos];
+    const cleanTeamName = teamName.trim();
+    const maxTeamSize = selectedEvent.maxTeamSize ?? 4;
+    const teamSize = regType === 'team' ? 1 + parsedMembers.length : 1;
+
+    if (regType === 'team' && (teamSize > maxTeamSize || teamSize < 2)) {
+      setDuplicateError(`Teams must contain 2 to ${maxTeamSize} people, including the team lead.`);
+      return;
+    }
+
+    const eventRegistrations = registrations.filter(
+      (registration) => registration.eventId === selectedEvent.id,
+    );
+    const duplicate = eventRegistrations.find((registration) => {
+      const knownRegisterNos = [
+        normalizeRegisterNumber(registration.registerNo),
+        ...extractRegisterNumbers(registration.teamMembers.join(',')),
+      ].map(normalizeRegisterNumber);
+      return (
+        registration.email.toLowerCase() === cleanEmail ||
+        allRegisterNos.some((value) => knownRegisterNos.includes(value)) ||
+        (cleanTeamName &&
+          registration.teamName?.trim().toLowerCase() === cleanTeamName.toLowerCase())
+      );
+    });
+
+    if (duplicate) {
+      setDuplicateError(
+        'This email, register number, or team name is already registered for this event.',
+      );
+      return;
+    }
+
+    setDuplicateError('');
+    const remainingBefore = getRemainingSeats(selectedEvent);
+    const isWaitlist = remainingBefore === 0 || teamSize > remainingBefore;
     const suffix = Math.random().toString(36).substring(2, 7).toUpperCase();
     const ticketId = `${selectedEvent.accentLabel}-${cleanReg.slice(-4)}-${suffix}`;
-    const remainingBefore = getRemainingSeats(selectedEvent);
+    const registration: EventRegistration = {
+      id: `REG-${Date.now()}-${suffix}`,
+      eventId: selectedEvent.id,
+      eventTitle: selectedEvent.title,
+      registrationType: regType,
+      attendeeName: cleanName,
+      registerNo: cleanReg,
+      email: cleanEmail,
+      teamName: regType === 'team' ? cleanTeamName : undefined,
+      teamMembers: parsedMembers,
+      seatsUsed: isWaitlist ? 0 : teamSize,
+      isWaitlist,
+      ticketId,
+      createdAt: new Date().toISOString(),
+    };
 
-    const parsedMembers =
-      regType === 'team'
-        ? teamMembersText
-            .split(',')
-            .map((m) => m.trim())
-            .filter(Boolean)
-        : undefined;
+    const nextRegistrations = [...registrations, registration];
+    setRegistrations(nextRegistrations);
+    void saveRegistrations(nextRegistrations);
 
-    if (remainingBefore > 0) {
-      setClaimedSeats((prev) => ({
-        ...prev,
-        [selectedEvent.id]: (prev[selectedEvent.id] ?? 0) + 1,
-      }));
+    if (!isWaitlist) {
+      onSeatsChanged({
+        ...selectedEvent,
+        seatsRemaining: Math.max(0, remainingBefore - teamSize),
+      });
     }
 
     setTicket({
@@ -269,10 +366,10 @@ export function EventsSection({ events }: EventsSectionProps) {
       regType,
       attendeeName: cleanName,
       registerNo: cleanReg,
-      email: email.trim() || 'student@msruas.ac.in',
-      teamName: regType === 'team' ? teamName.trim() || 'Team RUAS' : undefined,
+      email: cleanEmail,
+      teamName: regType === 'team' ? cleanTeamName : undefined,
       teamMembers: parsedMembers,
-      isWaitlist: remainingBefore === 0,
+      isWaitlist,
     });
   };
 
@@ -280,7 +377,7 @@ export function EventsSection({ events }: EventsSectionProps) {
     <section
       id="events"
       aria-labelledby="events-heading"
-      className="bg-[#FAF9F5] border-t border-black/8 py-20 sm:py-28 px-5 sm:px-8"
+      className="bg-[#F8FAFC] border-t border-black/8 py-20 sm:py-28 px-5 sm:px-8"
     >
       <div className="max-w-6xl mx-auto">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 pb-8 mb-10 border-b border-black/10">
@@ -296,16 +393,37 @@ export function EventsSection({ events }: EventsSectionProps) {
             </h2>
           </div>
 
-          <a
-            href="#archive"
-            className="inline-flex items-center gap-2 rounded-full bg-[#ECE8E0] hover:bg-[#141414] hover:text-white text-[#141414] px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.14em] border border-black/8 transition-colors self-start sm:self-auto"
+          <div
+            role="tablist"
+            aria-label="Event type"
+            className="inline-flex p-1 rounded-full bg-[#ECE8E0] border border-black/8 self-start sm:self-auto"
           >
-            3D Past Events Hallway →
-          </a>
+            {([
+              ['upcoming', 'Upcoming'],
+              ['past', 'Past Events'],
+            ] as const).map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={eventView === id}
+                onClick={() => setEventView(id)}
+                className={`rounded-full px-4 py-2 font-mono text-[10.5px] uppercase tracking-wider transition-colors cursor-pointer ${
+                  eventView === id
+                    ? 'bg-[#141414] text-white'
+                    : 'text-[#141414]/65 hover:text-[#141414]'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
         </div>
 
-        {/* Upcoming Events Editorial Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+        {/* Upcoming and Past Event Views */}
+        {eventView === 'upcoming' ? (
+          upcomingEvents.length > 0 ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
           {upcomingEvents.map((event) => {
               const remaining = getRemainingSeats(event);
               const isWaitlist = remaining === 0;
@@ -397,18 +515,79 @@ export function EventsSection({ events }: EventsSectionProps) {
                       </div>
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => openModal(event)}
-                      className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#141414] hover:bg-blue-600 text-white px-4 py-2.5 text-sm font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
-                    >
-                      {isWaitlist ? 'Join Waitlist →' : 'Register Now →'}
-                    </button>
+                    <div className="space-y-2">
+                      <button
+                        type="button"
+                        onClick={() => openModal(event)}
+                        className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#141414] hover:bg-blue-600 text-white px-4 py-2.5 text-sm font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                      >
+                        {isWaitlist ? 'Join Waitlist →' : 'Register Now →'}
+                      </button>
+                      {event.category === 'Competition' && (
+                        <button
+                          type="button"
+                          onClick={() => setCompetitionEvent(event)}
+                          className="w-full rounded-xl border border-black/10 bg-white px-4 py-2.5 text-sm font-medium text-[#141414] transition-colors hover:border-blue-600 hover:text-blue-600"
+                        >
+                          Team Submission &amp; Leaderboard
+                        </button>
+                      )}
+                    </div>
                   </div>
                 </article>
               );
           })}
-        </div>
+            </div>
+          ) : (
+            <div className="rounded-2xl border border-dashed border-black/15 bg-white px-6 py-12 text-center">
+              <p className="font-semibold">No approved upcoming events yet</p>
+              <p className="mt-1 text-sm text-[#141414]/60">New events will appear here after faculty approval.</p>
+            </div>
+          )
+        ) : (
+          pastEvents.length > 0 ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-7">
+              {pastEvents.map((event) => (
+                <article
+                  key={event.id}
+                  className="group bg-white border border-black/10 rounded-2xl overflow-hidden shadow-[0_2px_14px_rgba(20,20,20,0.03)]"
+                >
+                  <EventEditorialCover event={event} aspectClass="h-56" />
+                  <div className="p-6 space-y-3">
+                    <div className="flex items-center justify-between gap-3 font-mono text-[10.5px] uppercase tracking-wider text-[#141414]/55">
+                      <span>{event.category}</span>
+                      <span>{event.date}</span>
+                    </div>
+                    <h3 className="text-xl font-bold tracking-tight">{event.title}</h3>
+                    <p className="text-sm leading-relaxed text-[#141414]/70">{event.summary}</p>
+                    <div className="flex items-center gap-2 text-xs text-[#141414]/65">
+                      <MapPin className="w-3.5 h-3.5" />
+                      <span>{event.venue}</span>
+                    </div>
+                    <a
+                      href="#archive"
+                      className="inline-flex items-center justify-center rounded-xl border border-black/10 bg-[#ECE8E0] hover:bg-[#141414] hover:text-white px-4 py-2.5 text-sm font-medium transition-colors"
+                    >
+                      View in Past Events Archive →
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => setFeedbackEvent(event)}
+                      className="ml-2 inline-flex items-center justify-center rounded-xl bg-[#141414] px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-blue-600"
+                    >
+                      Leave Feedback
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <div className="rounded-2xl border border-dashed border-black/15 bg-white px-6 py-12 text-center">
+              <p className="font-semibold">No approved past events yet</p>
+              <p className="mt-1 text-sm text-[#141414]/60">Faculty-approved past events will appear here.</p>
+            </div>
+          )
+        )}
       </div>
 
       {/* Registration & QR Ticket Modal */}
@@ -565,8 +744,25 @@ export function EventsSection({ events }: EventsSectionProps) {
                           placeholder="Diya (23ETCS019), Rohan (23ETCS088)"
                           className="w-full rounded-xl bg-white border border-black/10 px-3.5 py-2.5 text-sm text-[#141414] focus:outline-none focus:ring-2 focus:ring-blue-600"
                         />
+                        <p className="mt-1 text-[11px] text-[#141414]/50">
+                          Maximum {(selectedEvent.maxTeamSize ?? 4)} people including the team lead.
+                        </p>
                       </div>
                     </>
+                  )}
+
+                  {duplicateError && (
+                    <p
+                      role="alert"
+                      className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-700"
+                    >
+                      {duplicateError}
+                    </p>
+                  )}
+                  {registrationError && (
+                    <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-700">
+                      {registrationError}
+                    </p>
                   )}
 
                   <button
@@ -645,6 +841,19 @@ export function EventsSection({ events }: EventsSectionProps) {
             )}
           </div>
         </div>
+      )}
+
+      {competitionEvent && (
+        <CompetitionPortalModal
+          event={competitionEvent}
+          onClose={() => setCompetitionEvent(null)}
+        />
+      )}
+      {feedbackEvent && (
+        <EventFeedbackModal
+          event={feedbackEvent}
+          onClose={() => setFeedbackEvent(null)}
+        />
       )}
 
     </section>

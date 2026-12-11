@@ -474,7 +474,7 @@ export function ProjectExhibitionSection({
       id="projects"
       ref={sectionRef}
       aria-labelledby="projects-heading"
-      className="relative w-full min-h-screen overflow-hidden bg-[#FAF9F5] border-t border-black/10 py-14 sm:py-16 select-none"
+      className="relative w-full min-h-screen overflow-hidden bg-[#F8FAFC] border-t border-black/10 py-14 sm:py-16 select-none"
     >
       {viewMode === 'grid' ? (
         <div className="max-w-7xl mx-auto px-5 sm:px-10">

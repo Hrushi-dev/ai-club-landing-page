@@ -1,7 +1,7 @@
 import { CLUB_EVENTS, type ClubEvent } from '../data/events';
 
 const DB_NAME = 'ruas_ai_club_db';
-const DB_VERSION = 1;
+const DB_VERSION = 4;
 const STORE_NAME = 'events_store';
 const EVENTS_KEY = 'club_events_v1';
 
@@ -16,6 +16,15 @@ function openDb(): Promise<IDBDatabase> {
       const db = req.result;
       if (!db.objectStoreNames.contains(STORE_NAME)) {
         db.createObjectStore(STORE_NAME);
+      }
+      if (!db.objectStoreNames.contains('registrations_store')) {
+        db.createObjectStore('registrations_store');
+      }
+      if (!db.objectStoreNames.contains('competition_submissions_store')) {
+        db.createObjectStore('competition_submissions_store');
+      }
+      if (!db.objectStoreNames.contains('event_reports_store')) {
+        db.createObjectStore('event_reports_store');
       }
     };
     req.onsuccess = () => resolve(req.result);
@@ -33,7 +42,12 @@ export async function loadStoredEvents(): Promise<ClubEvent[]> {
       req.onsuccess = () => {
         const val = req.result;
         if (Array.isArray(val) && val.length > 0) {
-          resolve(val as ClubEvent[]);
+          resolve(
+            (val as ClubEvent[]).map((event) => ({
+              ...event,
+              approvalStatus: event.approvalStatus ?? 'approved',
+            })),
+          );
         } else {
           resolve(CLUB_EVENTS);
         }

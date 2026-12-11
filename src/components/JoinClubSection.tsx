@@ -1,5 +1,9 @@
 import { useState, type FormEvent } from 'react';
 import { CheckCircle2, Sparkles } from 'lucide-react';
+import {
+  isValidRegisterNumber,
+  normalizeRegisterNumber,
+} from '../lib/registrationNumber';
 
 const WING_OPTIONS = [
   'Technical',
@@ -41,6 +45,7 @@ export function JoinClubSection() {
   const [note, setNote] = useState('');
   const [portfolioUrl, setPortfolioUrl] = useState('');
   const [submission, setSubmission] = useState<JoinSubmission | null>(null);
+  const [formError, setFormError] = useState('');
 
   const toggleWing = (wing: string) => {
     setSelectedWings((prev) =>
@@ -54,10 +59,15 @@ export function JoinClubSection() {
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
+    const cleanRegisterNo = normalizeRegisterNumber(registerNo);
+    if (!isValidRegisterNumber(cleanRegisterNo)) {
+      setFormError('Enter a valid university register number.');
+      return;
+    }
     const record: JoinSubmission = {
       id: `JOIN-${Math.random().toString(36).substring(2, 7).toUpperCase()}`,
       fullName: fullName.trim(),
-      registerNo: registerNo.trim().toUpperCase(),
+      registerNo: cleanRegisterNo,
       email: email.trim(),
       branch: branch.trim(),
       year,
@@ -74,6 +84,12 @@ export function JoinClubSection() {
     try {
       const prevRaw = localStorage.getItem('ruas_ai_club_applications');
       const prevList: JoinSubmission[] = prevRaw ? JSON.parse(prevRaw) : [];
+      if (prevList.some(
+        (item) => normalizeRegisterNumber(item.registerNo) === cleanRegisterNo,
+      )) {
+        setFormError('An application already exists for this register number.');
+        return;
+      }
       localStorage.setItem(
         'ruas_ai_club_applications',
         JSON.stringify([record, ...prevList].slice(0, 20)),
@@ -82,6 +98,7 @@ export function JoinClubSection() {
       // Ignore storage quota errors in private browsing
     }
 
+    setFormError('');
     setSubmission(record);
   };
 
@@ -95,13 +112,14 @@ export function JoinClubSection() {
     setNote('');
     setPortfolioUrl('');
     setSubmission(null);
+    setFormError('');
   };
 
   return (
     <section
       id="join"
       aria-labelledby="join-heading"
-      className="bg-[#ECE8E0] border-t border-black/10 py-20 sm:py-28 px-5 sm:px-8"
+      className="bg-[#F8FAFC] border-t border-black/10 py-20 sm:py-28 px-5 sm:px-8"
     >
       <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-[1fr_1.15fr] gap-12 lg:gap-16 items-start">
         {/* Left Column: Welcoming Editorial Pitch */}
@@ -191,6 +209,11 @@ export function JoinClubSection() {
                     placeholder="e.g. 23ETCS042"
                     className="w-full rounded-xl bg-[#FAF9F5] border border-black/12 px-3.5 py-2.5 text-sm font-mono text-[#141414] placeholder:text-[#141414]/35 focus:outline-none focus:ring-2 focus:ring-blue-600"
                   />
+                  {formError && (
+                    <p role="alert" className="mt-1 text-xs text-red-600">
+                      {formError}
+                    </p>
+                  )}
                 </div>
               </div>
 

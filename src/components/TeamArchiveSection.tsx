@@ -410,8 +410,13 @@ export function TeamArchiveSection() {
       id="team"
       ref={sectionRef}
       aria-labelledby="team-heading"
-      style={{ backgroundColor: '#ECE8E0', colorScheme: 'light' }}
-      className="relative w-full min-h-screen bg-[#ECE8E0] border-t border-black/10 py-16 sm:py-20 overflow-hidden flex flex-col justify-between select-none"
+      style={{
+        backgroundColor: '#F3F6FC',
+        backgroundImage:
+          'radial-gradient(ellipse at 50% 48%, rgba(147,197,253,0.3) 0%, transparent 36%), radial-gradient(ellipse at 0% 100%, rgba(129,140,248,0.14) 0%, transparent 34%), radial-gradient(ellipse at 100% 0%, rgba(103,232,249,0.18) 0%, transparent 32%), linear-gradient(135deg, #F8FAFC 0%, #EEF3FB 54%, #F7F9FD 100%)',
+        colorScheme: 'light',
+      }}
+      className="relative w-full min-h-screen bg-[#F8FAFC] border-t border-black/10 py-16 sm:py-20 overflow-hidden flex flex-col justify-between select-none"
     >
       {/* Full-Viewport Paper Grain Layer */}
       <div
@@ -421,7 +426,7 @@ export function TeamArchiveSection() {
             "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.45 0 0 0 0 0.42 0 0 0 0 0.38 0 0 0 0.22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E\")",
           backgroundSize: '220px 220px',
           mixBlendMode: 'multiply',
-          opacity: 0.6,
+          opacity: 0.35,
         }}
         className="absolute inset-0 pointer-events-none z-[1]"
       />
@@ -506,7 +511,7 @@ export function TeamArchiveSection() {
               width: `min(96vw, ${(H * 3.8).toFixed(0)}px)`,
               height: `${(H * 0.28).toFixed(0)}px`,
               background:
-                'radial-gradient(50% 50% at 50% 40%, rgba(40,32,20,0.32), rgba(40,32,20,0.12) 55%, transparent 72%)',
+                'radial-gradient(50% 50% at 50% 40%, rgba(30,58,100,0.26), rgba(30,58,100,0.09) 55%, transparent 72%)',
             }}
             className="absolute left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none z-[2]"
           />

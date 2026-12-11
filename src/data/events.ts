@@ -3,6 +3,7 @@ export interface ClubEvent {
   title: string;
   category: 'Workshop' | 'Hackathon' | 'Talk' | 'Competition';
   status: 'upcoming' | 'past';
+  approvalStatus?: 'pending' | 'approved';
   date: string;
   time: string;
   venue: string;
@@ -10,6 +11,7 @@ export interface ClubEvent {
   seatsTotal: number;
   seatsRemaining: number;
   registrationMode: 'individual' | 'team' | 'both';
+  maxTeamSize?: number;
   summary: string;
   accentLabel: string;
   coverImage?: string;
@@ -28,6 +30,7 @@ export const CLUB_EVENTS: ClubEvent[] = [
     title: 'Applied Transformers & Local LLM Lab',
     category: 'Workshop',
     status: 'upcoming',
+    approvalStatus: 'approved',
     date: '14 Mar 2026',
     time: '10:00 AM – 01:30 PM',
     venue: 'RUAS Engineering Block, Seminar Hall 2',
@@ -43,6 +46,7 @@ export const CLUB_EVENTS: ClubEvent[] = [
     title: 'RUAS BuildSprint: Autonomous Campus Agents',
     category: 'Hackathon',
     status: 'upcoming',
+    approvalStatus: 'approved',
     date: '28 Mar 2026',
     time: '09:00 AM – 06:00 PM',
     venue: 'Innovation & Incubation Centre, Peenya Campus',
@@ -58,6 +62,7 @@ export const CLUB_EVENTS: ClubEvent[] = [
     title: 'Computer Vision on Edge Devices',
     category: 'Workshop',
     status: 'upcoming',
+    approvalStatus: 'approved',
     date: '11 Apr 2026',
     time: '02:00 PM – 05:00 PM',
     venue: 'https://meet.ruas-aiclub.org/edge-cv',
@@ -74,6 +79,7 @@ export const CLUB_EVENTS: ClubEvent[] = [
     title: 'Foundations of Neural Architectures',
     category: 'Talk',
     status: 'past',
+    approvalStatus: 'approved',
     date: '18 Nov 2025',
     time: '03:00 PM – 05:00 PM',
     venue: 'Main Auditorium, RUAS',
@@ -89,6 +95,7 @@ export const CLUB_EVENTS: ClubEvent[] = [
     title: 'Winter Kaggle & Data Modeling Jam',
     category: 'Competition',
     status: 'past',
+    approvalStatus: 'approved',
     date: '06 Dec 2025',
     time: '10:00 AM – 04:00 PM',
     venue: 'CS Lab 304, RUAS',
