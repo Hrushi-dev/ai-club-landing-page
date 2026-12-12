@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { CursorTrail } from '../components/CursorTrail';
 
-export const ACCENT = '#3B82F6';
+export const ACCENT = '#ffb347';
 
 /** The club logo beside its name, used in every header. */
 export function Brand() {
@@ -41,7 +41,7 @@ export function Shell({ children, wide = false, trail = true }: { children: Reac
         </div>
       )}
       <SideLogos contentWidth={wide ? 1152 : 672} />
-      <header className="no-print relative z-10 flex items-center justify-between gap-4 border-b border-white/10 px-4 py-4 sm:px-8">
+      <header className="no-print relative z-10 flex items-center justify-between gap-4 border-b border-[#f4efe8]/12 px-4 py-4 sm:px-8">
         <Brand />
         <img src="/ramaiah-naac.webp" alt="Ramaiah University of Applied Sciences, accredited A+ by NAAC" className="h-9 w-auto sm:h-11" />
       </header>
@@ -57,7 +57,7 @@ export function Heading({ eyebrow, title, sub }: { eyebrow: string; title: React
     <div className="mb-8">
       <p className="ui-eyebrow">{eyebrow}</p>
       <h1 className="ui-title mt-3 text-[34px] sm:text-[48px]">{title}</h1>
-      {sub && <p className="mt-3 text-[15px] leading-relaxed text-white/65">{sub}</p>}
+      {sub && <p className="mt-3 text-[15px] leading-relaxed text-[#f4efe8]/70">{sub}</p>}
     </div>
   );
 }

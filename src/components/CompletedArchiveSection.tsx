@@ -28,7 +28,7 @@ function ArchiveCover({
 }) {
   if (event.coverImage) {
     return (
-      <div className={`relative ${aspectClass} w-full overflow-hidden bg-[#1C1E22]`}>
+      <div className={`relative ${aspectClass} w-full overflow-hidden bg-[#0c0704]`}>
         <img
           src={event.coverImage}
           alt={event.title}
@@ -36,13 +36,13 @@ function ArchiveCover({
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent"
+          className="absolute inset-0 bg-gradient-to-t from-[#0c0704]/85 via-[#0c0704]/20 to-transparent"
         />
         <div className="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2">
-          <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] px-2.5 py-1 rounded-full bg-white/95 text-[#141414]">
+          <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] px-2.5 py-1 rounded-full bg-[#ffb347] text-[#0c0704]">
             {event.category}
           </span>
-          <span className="font-mono text-[10px] uppercase tracking-[0.14em] px-2 py-0.5 rounded bg-black/55 text-white/90">
+          <span className="font-mono text-[10px] uppercase tracking-[0.14em] px-2 py-0.5 rounded bg-[#0c0704]/80 text-[#f4efe8] border border-[#f4efe8]/15">
             {event.accentLabel}
           </span>
         </div>
@@ -55,43 +55,38 @@ function ArchiveCover({
   if (isTalk) {
     return (
       <div
-        className={`relative ${aspectClass} w-full overflow-hidden bg-[#FAF7F0] text-[#141619] p-6 sm:p-8 flex flex-col justify-between border-b border-black/8`}
+        className={`relative ${aspectClass} w-full overflow-hidden bg-page-archive text-[#f4efe8] p-6 sm:p-8 flex flex-col justify-between border-b border-[#f4efe8]/12`}
       >
         <svg
           aria-hidden="true"
           viewBox="0 0 400 240"
-          className="absolute right-0 top-0 h-full w-3/4 opacity-25 pointer-events-none"
+          className="absolute right-0 top-0 h-full w-3/4 opacity-30 pointer-events-none"
         >
-          <path
-            d="M 180 20 C 310 60, 310 180, 180 220"
-            fill="none"
-            stroke="#2563EB"
-            strokeWidth="2.2"
-          />
-          <circle cx="180" cy="40" r="5" fill="#141619" />
-          <circle cx="245" cy="120" r="5" fill="#141619" />
-          <circle cx="180" cy="200" r="5" fill="#141619" />
-          <line x1="120" y1="70" x2="245" y2="120" stroke="#141619" strokeWidth="1" />
-          <line x1="120" y1="170" x2="245" y2="120" stroke="#141619" strokeWidth="1" />
+          <path d="M 180 20 C 310 60, 310 180, 180 220" fill="none" stroke="#ffb347" strokeWidth="2.2" />
+          <circle cx="180" cy="40" r="5" fill="#f4efe8" />
+          <circle cx="245" cy="120" r="5" fill="#ffb347" />
+          <circle cx="180" cy="200" r="5" fill="#f4efe8" />
+          <line x1="120" y1="70" x2="245" y2="120" stroke="#f4efe8" strokeWidth="1" />
+          <line x1="120" y1="170" x2="245" y2="120" stroke="#f4efe8" strokeWidth="1" />
         </svg>
 
-        <div className="relative z-10 flex items-center justify-between border-b border-black/12 pb-3">
+        <div className="relative z-10 flex items-center justify-between border-b border-[#f4efe8]/15 pb-3">
           <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.18em]">
             Exhibition {event.accentLabel}
           </span>
-          <span className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-blue-600 font-semibold">
+          <span className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-[#ffb347] font-semibold">
             {event.category}
           </span>
         </div>
 
         <div className="relative z-10 space-y-1">
-          <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#141619]/55">
+          <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#f4efe8]/60">
             Archival Monograph
           </p>
           <p className="font-display text-2xl sm:text-3xl font-bold tracking-tight">
             {event.date}
           </p>
-          <p className="font-mono text-[10.5px] text-[#141619]/65">{event.venue}</p>
+          <p className="font-mono text-[10.5px] text-[#f4efe8]/70">{event.venue}</p>
         </div>
       </div>
     );
@@ -99,12 +94,9 @@ function ArchiveCover({
 
   return (
     <div
-      className={`relative ${aspectClass} w-full overflow-hidden bg-[#1C1E22] text-[#FAF7F0] p-6 sm:p-8 flex flex-col justify-between`}
+      className={`relative ${aspectClass} w-full overflow-hidden bg-page-archive text-[#f4efe8] p-6 sm:p-8 flex flex-col justify-between border-b border-[#f4efe8]/12`}
     >
-      <div
-        aria-hidden="true"
-        className="absolute top-0 left-0 right-0 h-1.5 bg-[#D97736]"
-      />
+      <div aria-hidden="true" className="absolute top-0 left-0 right-0 h-1.5 bg-[#ffb347]" />
       <svg
         aria-hidden="true"
         viewBox="0 0 360 220"
@@ -118,29 +110,29 @@ function ArchiveCover({
             rx={r * 1.3}
             ry={r * 0.85}
             fill="none"
-            stroke={i === 2 ? '#2563EB' : '#D97736'}
+            stroke={i === 2 ? '#ffb347' : 'rgba(244,239,232,0.45)'}
             strokeWidth={i === 2 ? '1.8' : '1'}
           />
         ))}
       </svg>
 
       <div className="relative z-10 flex items-center justify-between pt-2">
-        <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[#FAF7F0]/80">
+        <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[#f4efe8]/85">
           Archive // {event.accentLabel}
         </span>
-        <span className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-[#D97736] font-semibold">
+        <span className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-[#ffb347] font-semibold">
           {event.category}
         </span>
       </div>
 
       <div className="relative z-10 space-y-1">
-        <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#FAF7F0]/55">
+        <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#f4efe8]/60">
           Topographic Record
         </p>
         <p className="font-display text-2xl sm:text-3xl font-bold tracking-tight">
           {event.date}
         </p>
-        <p className="font-mono text-[10.5px] text-[#FAF7F0]/65">{event.venue}</p>
+        <p className="font-mono text-[10.5px] text-[#f4efe8]/70">{event.venue}</p>
       </div>
     </div>
   );
@@ -164,22 +156,14 @@ export function CompletedArchiveSection({
     if (!archiveEvent && lightboxIdx === null) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        if (lightboxIdx !== null) {
-          setLightboxIdx(null);
-        } else {
-          setArchiveEvent(null);
-        }
+        if (lightboxIdx !== null) setLightboxIdx(null);
+        else setArchiveEvent(null);
       } else if (lightboxIdx !== null && archiveEvent?.gallery?.length) {
         if (e.key === 'ArrowRight') {
-          setLightboxIdx((i) =>
-            i === null ? 0 : (i + 1) % archiveEvent.gallery!.length,
-          );
+          setLightboxIdx((i) => (i === null ? 0 : (i + 1) % archiveEvent.gallery!.length));
         } else if (e.key === 'ArrowLeft') {
           setLightboxIdx((i) =>
-            i === null
-              ? 0
-              : (i - 1 + archiveEvent.gallery!.length) %
-                archiveEvent.gallery!.length,
+            i === null ? 0 : (i - 1 + archiveEvent.gallery!.length) % archiveEvent.gallery!.length,
           );
         }
       }
@@ -192,22 +176,22 @@ export function CompletedArchiveSection({
     <section
       id="archive"
       aria-labelledby="archive-heading"
-      className="bg-[#F4F2EC] text-[#141414] border-t border-black/10 py-20 sm:py-28 px-5 sm:px-8"
+      className="bg-page-archive text-[#f4efe8] border-t border-[#f4efe8]/12 py-20 sm:py-28 px-5 sm:px-8"
     >
       <div className="max-w-7xl mx-auto">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 pb-8 mb-10 border-b border-black/10">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 pb-8 mb-10 border-b border-[#f4efe8]/12">
           <div>
-            <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-blue-600 font-semibold mb-2.5">
+            <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#ffb347] font-semibold mb-2.5">
               05 / Past Events Archive
             </p>
             <h2
               id="archive-heading"
-              className="text-3xl sm:text-5xl font-bold tracking-tight text-[#141414]"
+              className="text-3xl sm:text-5xl font-bold tracking-tight text-[#f4efe8]"
             >
               Exhibition Pavilion
             </h2>
-            <p className="text-sm sm:text-base text-[#141414]/65 mt-2 max-w-xl">
-              Walk through past RUAS AI Club talks and competitions inside the sunlit 3D pavilion, or browse each curated exhibit in the archive grid.
+            <p className="text-sm sm:text-base text-[#f4efe8]/70 mt-2 max-w-xl">
+              Walk through past RUAS AI Club talks and competitions inside the amber 3D pavilion, or browse each curated exhibit in the archive grid.
             </p>
           </div>
 
@@ -216,7 +200,7 @@ export function CompletedArchiveSection({
               <button
                 type="button"
                 onClick={onOpenAdmin}
-                className="inline-flex items-center gap-1.5 rounded-full bg-white hover:bg-blue-600 text-[#141414] hover:text-white border border-black/12 px-4 py-2 font-mono text-[11px] uppercase tracking-[0.14em] font-medium transition-colors cursor-pointer shadow-xs"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#ffb347] hover:brightness-105 text-[#0c0704] px-4 py-2 font-mono text-[11px] uppercase tracking-[0.14em] font-semibold transition-all cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
                 Add Event &amp; Photos
@@ -226,7 +210,7 @@ export function CompletedArchiveSection({
             <div
               role="tablist"
               aria-label="Past events view mode"
-              className="inline-flex p-1 rounded-full bg-[#E6E2D8] border border-black/8"
+              className="inline-flex p-1 rounded-full bg-[#0c0704]/90 border border-[#f4efe8]/15"
             >
               {([
                 { id: 'hallway', label: '3D Pavilion' },
@@ -240,10 +224,10 @@ export function CompletedArchiveSection({
                     type="button"
                     aria-selected={active}
                     onClick={() => setViewMode(tab.id)}
-                    className={`px-4 sm:px-5 py-2 rounded-full text-xs sm:text-sm font-medium transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
+                    className={`px-4 sm:px-5 py-2 rounded-full text-xs sm:text-sm font-medium transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffb347] ${
                       active
-                        ? 'bg-[#141414] text-white shadow-xs'
-                        : 'text-[#141414]/65 hover:text-[#141414]'
+                        ? 'bg-[#ffb347] text-[#0c0704] font-semibold'
+                        : 'text-[#f4efe8]/70 hover:text-[#ffb347]'
                     }`}
                   >
                     {tab.label}
@@ -284,36 +268,36 @@ export function CompletedArchiveSection({
                       setLightboxIdx(null);
                     }
                   }}
-                  className="group bg-white border border-black/10 rounded-2xl overflow-hidden flex flex-col justify-between shadow-[0_2px_14px_rgba(20,20,20,0.03)] hover:shadow-[0_20px_44px_rgba(20,20,20,0.08)] hover:-translate-y-0.5 transition-all duration-300 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                  className="group bg-[#0c0704]/90 border border-[#f4efe8]/15 rounded-2xl overflow-hidden flex flex-col justify-between shadow-[0_8px_32px_rgba(0,0,0,0.4)] hover:border-[#ffb347]/60 hover:-translate-y-0.5 transition-all duration-300 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffb347]"
                 >
                   <div>
                     <ArchiveCover event={event} aspectClass="h-64 sm:h-72" />
                     <div className="p-6 sm:p-7 space-y-3">
-                      <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-[#141414]/55">
+                      <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-[#f4efe8]/60">
                         <span>
                           {event.date} • {event.venue}
                         </span>
-                        <span className="inline-flex items-center gap-1 text-[#141414]/50">
-                          <Camera className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span className="inline-flex items-center gap-1 text-[#f4efe8]/55">
+                          <Camera className="w-3.5 h-3.5 text-[#ffb347]" aria-hidden="true" />
                           {photoCount > 0 ? `${photoCount} Photos` : 'Curated Exhibit'}
                         </span>
                       </div>
 
-                      <h3 className="text-2xl font-bold text-[#141414] leading-tight tracking-tight group-hover:text-blue-600 transition-colors">
+                      <h3 className="text-2xl font-bold text-[#f4efe8] leading-tight tracking-tight group-hover:text-[#ffb347] transition-colors">
                         {event.title}
                       </h3>
 
-                      <p className="text-sm sm:text-base text-[#141414]/70 leading-relaxed">
+                      <p className="text-sm sm:text-base text-[#f4efe8]/70 leading-relaxed">
                         {event.summary}
                       </p>
                     </div>
                   </div>
 
-                  <div className="px-6 sm:px-7 pb-6 pt-4 border-t border-black/8 flex items-center justify-between">
-                    <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#141414]/50">
+                  <div className="px-6 sm:px-7 pb-6 pt-4 border-t border-[#f4efe8]/12 flex items-center justify-between">
+                    <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#f4efe8]/55">
                       Completed • {event.accentLabel}
                     </span>
-                    <span className="inline-flex items-center gap-1 font-mono text-xs font-semibold text-blue-600">
+                    <span className="inline-flex items-center gap-1 font-mono text-xs font-semibold text-[#ffb347]">
                       Open Exhibition
                       <ArrowUpRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                     </span>
@@ -331,28 +315,28 @@ export function CompletedArchiveSection({
           role="dialog"
           aria-modal="true"
           aria-labelledby="archive-detail-title"
-          className="fixed inset-0 z-[110] bg-[#F4F2EC] text-[#141414] overflow-y-auto"
+          className="fixed inset-0 z-[110] bg-page-archive text-[#f4efe8] overflow-y-auto"
         >
           <div className="max-w-5xl mx-auto px-5 sm:px-10 py-8 sm:py-12 space-y-10">
-            <div className="flex items-center justify-between border-b border-black/10 pb-5">
+            <div className="flex items-center justify-between border-b border-[#f4efe8]/12 pb-5">
               <button
                 type="button"
                 onClick={() => {
                   setArchiveEvent(null);
                   setLightboxIdx(null);
                 }}
-                className="inline-flex items-center gap-2 rounded-full bg-[#E6E2D8] hover:bg-[#141414] hover:text-white px-4 py-2 font-mono text-[11px] uppercase tracking-[0.14em] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 rounded-full bg-[#ffb347] hover:brightness-105 text-[#0c0704] px-4 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] transition-all cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
                 Back to Pavilion
               </button>
-              <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-blue-600 font-semibold">
+              <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#ffb347] font-semibold">
                 {archiveEvent.category} • {archiveEvent.accentLabel}
               </span>
             </div>
 
             <div className="space-y-4">
-              <p className="font-mono text-xs text-[#141414]/60 uppercase tracking-[0.16em]">
+              <p className="font-mono text-xs text-[#f4efe8]/65 uppercase tracking-[0.16em]">
                 {archiveEvent.date} • {archiveEvent.time} • {archiveEvent.venue}
               </p>
               <h3
@@ -361,22 +345,22 @@ export function CompletedArchiveSection({
               >
                 {archiveEvent.title}
               </h3>
-              <p className="text-base sm:text-lg text-[#141414]/75 leading-relaxed max-w-3xl">
+              <p className="text-base sm:text-lg text-[#f4efe8]/75 leading-relaxed max-w-3xl">
                 {archiveEvent.summary}
               </p>
             </div>
 
-            <div className="rounded-2xl overflow-hidden border border-black/10 shadow-sm">
+            <div className="rounded-2xl overflow-hidden border border-[#f4efe8]/15 shadow-sm">
               <ArchiveCover event={archiveEvent} aspectClass="h-72 sm:h-[420px]" />
             </div>
 
             {/* Event Photography Gallery */}
             <div className="space-y-4">
-              <div className="flex items-center justify-between border-b border-black/10 pb-3">
-                <h4 className="font-mono text-xs uppercase tracking-[0.18em] text-[#141414]/75 font-semibold">
+              <div className="flex items-center justify-between border-b border-[#f4efe8]/12 pb-3">
+                <h4 className="font-mono text-xs uppercase tracking-[0.18em] text-[#f4efe8]/80 font-semibold">
                   Event Photography
                 </h4>
-                <span className="font-mono text-[11px] text-[#141414]/50">
+                <span className="font-mono text-[11px] text-[#f4efe8]/55">
                   {archiveEvent.gallery?.length
                     ? `${archiveEvent.gallery.length} photos — click to inspect`
                     : 'No photos uploaded yet'}
@@ -390,7 +374,7 @@ export function CompletedArchiveSection({
                       key={`${src}-${idx}`}
                       type="button"
                       onClick={() => setLightboxIdx(idx)}
-                      className="group relative aspect-[4/3] rounded-xl overflow-hidden border border-black/10 bg-white cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                      className="group relative aspect-[4/3] rounded-xl overflow-hidden border border-[#f4efe8]/15 bg-[#0c0704] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffb347]"
                     >
                       <img
                         src={src}
@@ -401,12 +385,12 @@ export function CompletedArchiveSection({
                   ))}
                 </div>
               ) : (
-                <div className="rounded-2xl border border-dashed border-black/15 bg-white/70 p-10 text-center space-y-2">
-                  <Camera className="w-6 h-6 mx-auto text-[#141414]/35" aria-hidden="true" />
-                  <p className="text-sm font-medium text-[#141414]/75">
+                <div className="rounded-2xl border border-dashed border-[#f4efe8]/20 bg-[#0c0704]/70 p-10 text-center space-y-2">
+                  <Camera className="w-6 h-6 mx-auto text-[#ffb347]/70" aria-hidden="true" />
+                  <p className="text-sm font-medium text-[#f4efe8]/80">
                     Event photographs have not been uploaded yet.
                   </p>
-                  <p className="font-mono text-[11px] text-[#141414]/50">
+                  <p className="font-mono text-[11px] text-[#f4efe8]/55">
                     Real event photographs will display in this gallery once uploaded.
                   </p>
                 </div>
@@ -417,14 +401,14 @@ export function CompletedArchiveSection({
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {archiveEvent.highlights && archiveEvent.highlights.length > 0 && (
                   <div className="space-y-3">
-                    <h4 className="font-mono text-xs uppercase tracking-[0.18em] text-[#141414]/75 font-semibold">
+                    <h4 className="font-mono text-xs uppercase tracking-[0.18em] text-[#f4efe8]/80 font-semibold">
                       Highlights
                     </h4>
                     <ul className="space-y-2.5">
                       {archiveEvent.highlights.map((item) => (
                         <li
                           key={item}
-                          className="rounded-xl bg-white border border-black/10 px-4 py-3 text-sm text-[#141414]/80"
+                          className="rounded-xl bg-[#0c0704]/85 border border-[#f4efe8]/15 px-4 py-3 text-sm text-[#f4efe8]/85"
                         >
                           {item}
                         </li>
@@ -435,14 +419,14 @@ export function CompletedArchiveSection({
 
                 {archiveEvent.outcomes && archiveEvent.outcomes.length > 0 && (
                   <div className="space-y-3">
-                    <h4 className="font-mono text-xs uppercase tracking-[0.18em] text-[#141414]/75 font-semibold">
+                    <h4 className="font-mono text-xs uppercase tracking-[0.18em] text-[#f4efe8]/80 font-semibold">
                       Outcomes
                     </h4>
                     <ul className="space-y-2.5">
                       {archiveEvent.outcomes.map((item) => (
                         <li
                           key={item}
-                          className="rounded-xl bg-white border border-black/10 px-4 py-3 text-sm text-[#141414]/80"
+                          className="rounded-xl bg-[#0c0704]/85 border border-[#f4efe8]/15 px-4 py-3 text-sm text-[#f4efe8]/85"
                         >
                           {item}
                         </li>
@@ -455,7 +439,7 @@ export function CompletedArchiveSection({
 
             {(archiveEvent.teamMembers?.length || archiveEvent.organizers?.length) ? (
               <div className="space-y-2">
-                <h4 className="font-mono text-xs uppercase tracking-[0.18em] text-[#141414]/75 font-semibold">
+                <h4 className="font-mono text-xs uppercase tracking-[0.18em] text-[#f4efe8]/80 font-semibold">
                   Team &amp; Organizers
                 </h4>
                 <div className="flex flex-wrap gap-2">
@@ -465,7 +449,7 @@ export function CompletedArchiveSection({
                   ].map((person) => (
                     <span
                       key={person}
-                      className="font-mono text-xs px-3 py-1.5 rounded-full bg-white border border-black/10 text-[#141414]"
+                      className="font-mono text-xs px-3 py-1.5 rounded-full bg-[#0c0704]/85 border border-[#f4efe8]/15 text-[#f4efe8]"
                     >
                       {person}
                     </span>
@@ -476,7 +460,7 @@ export function CompletedArchiveSection({
 
             {archiveEvent.links && archiveEvent.links.length > 0 && (
               <div className="space-y-2">
-                <h4 className="font-mono text-xs uppercase tracking-[0.18em] text-[#141414]/75 font-semibold">
+                <h4 className="font-mono text-xs uppercase tracking-[0.18em] text-[#f4efe8]/80 font-semibold">
                   Links &amp; Resources
                 </h4>
                 <div className="flex flex-wrap gap-3">
@@ -486,7 +470,7 @@ export function CompletedArchiveSection({
                       href={link.url}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-full bg-[#141414] hover:bg-blue-600 text-white px-4 py-2 text-xs font-medium transition-colors"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-[#ffb347] hover:brightness-105 text-[#0c0704] px-4 py-2 text-xs font-semibold transition-all"
                     >
                       {link.label}
                       <ExternalLink className="w-3.5 h-3.5" />
@@ -497,13 +481,12 @@ export function CompletedArchiveSection({
             )}
           </div>
 
-          {/* Full-Resolution Lightbox */}
           {lightboxIdx !== null && archiveEvent.gallery?.[lightboxIdx] && (
             <div
               role="dialog"
               aria-modal="true"
               aria-label="Full-resolution event photo"
-              className="fixed inset-0 z-[130] bg-black/90 flex items-center justify-center p-4 sm:p-10"
+              className="fixed inset-0 z-[130] bg-[#000]/92 flex items-center justify-center p-4 sm:p-10"
               onClick={(e) => {
                 if (e.target === e.currentTarget) setLightboxIdx(null);
               }}
@@ -512,7 +495,7 @@ export function CompletedArchiveSection({
                 type="button"
                 onClick={() => setLightboxIdx(null)}
                 aria-label="Close photo lightbox"
-                className="absolute top-5 right-5 w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer"
+                className="absolute top-5 right-5 w-10 h-10 rounded-full bg-[#ffb347] hover:brightness-105 text-[#0c0704] flex items-center justify-center cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -524,23 +507,21 @@ export function CompletedArchiveSection({
                     onClick={() =>
                       setLightboxIdx(
                         (lightboxIdx - 1 + archiveEvent.gallery!.length) %
-                          archiveEvent.gallery!.length,
+                        archiveEvent.gallery!.length,
                       )
                     }
                     aria-label="Previous photo"
-                    className="absolute left-4 sm:left-8 w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer"
+                    className="absolute left-4 sm:left-8 w-10 h-10 rounded-full bg-[#ffb347] hover:brightness-105 text-[#0c0704] flex items-center justify-center cursor-pointer"
                   >
                     <ChevronLeft className="w-5 h-5" />
                   </button>
                   <button
                     type="button"
                     onClick={() =>
-                      setLightboxIdx(
-                        (lightboxIdx + 1) % archiveEvent.gallery!.length,
-                      )
+                      setLightboxIdx((lightboxIdx + 1) % archiveEvent.gallery!.length)
                     }
                     aria-label="Next photo"
-                    className="absolute right-4 sm:right-8 w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer"
+                    className="absolute right-4 sm:right-8 w-10 h-10 rounded-full bg-[#ffb347] hover:brightness-105 text-[#0c0704] flex items-center justify-center cursor-pointer"
                   >
                     <ChevronRight className="w-5 h-5" />
                   </button>

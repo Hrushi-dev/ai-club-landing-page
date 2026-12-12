@@ -96,8 +96,8 @@ export function CursorTrail({ className = '' }: { className?: string }) {
       ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
       ctx.globalCompositeOperation = 'lighter';
       phase += 0.0015;
-      const lightness = 50 + Math.sin((285 + Math.sin(phase) * 85) * 0.01) * 30;
-      ctx.strokeStyle = `hsla(0, 0%, ${lightness}%, 0.15)`;
+      const alpha = 0.12 + 0.05 * Math.sin(phase * 10);
+      ctx.strokeStyle = `rgba(255, 179, 71, ${alpha.toFixed(3)})`;
       ctx.lineWidth = 1;
       for (const line of lines) {
         step(line);

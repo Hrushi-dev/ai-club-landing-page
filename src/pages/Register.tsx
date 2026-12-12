@@ -61,7 +61,7 @@ function Register({ id, invite, info, refresh }: { id: string; invite?: string; 
     } catch (e) {
       setMessage((e as Error).message);
     } finally {
-      await sync().catch(() => {});
+      await sync().catch(() => { });
       refresh();
       setBusy(false);
     }
@@ -74,7 +74,7 @@ function Register({ id, invite, info, refresh }: { id: string; invite?: string; 
   // Teammates appear on the leader's screen without reloading.
   useEffect(() => {
     if (!team?.team || team.team.submitted) return;
-    const timer = window.setInterval(() => void sync().catch(() => {}), 5000);
+    const timer = window.setInterval(() => void sync().catch(() => { }), 5000);
     return () => window.clearInterval(timer);
   }, [team?.team, sync]);
 
@@ -123,8 +123,8 @@ function Register({ id, invite, info, refresh }: { id: string; invite?: string; 
 
   const seats = (
     <div className="mb-6">
-      <p className="font-mono text-[11px] uppercase tracking-widest text-white/55">{seatsLeft > 0 ? `${seatsLeft} of ${seatsTotal} seats left` : 'Full · joining the waiting list'}</p>
-      <div className="mt-2 h-1 bg-white/10"><div className="h-1 bg-[#3B82F6] transition-all duration-700" style={{ width: `${Math.min(100, (1 - seatsLeft / seatsTotal) * 100)}%` }} /></div>
+      <p className="font-mono text-[11px] uppercase tracking-widest text-[#f4efe8]/65">{seatsLeft > 0 ? `${seatsLeft} of ${seatsTotal} seats left` : 'Full · joining the waiting list'}</p>
+      <div className="mt-2 h-1 bg-[#f4efe8]/12"><div className="h-1 bg-[#ffb347] transition-all duration-700" style={{ width: `${Math.min(100, (1 - seatsLeft / seatsTotal) * 100)}%` }} /></div>
     </div>
   );
   const who = (
@@ -140,7 +140,7 @@ function Register({ id, invite, info, refresh }: { id: string; invite?: string; 
     const copy = (text: string, done: string) => navigator.clipboard.writeText(text).then(() => setNotice(done)).catch(() => setMessage('Copy it by hand: ' + text));
     const share = () => {
       const payload = { title: `Join team ${current.name}`, text: `Join my team "${current.name}" for ${event.title}. Code: ${current.code}`, url: link };
-      if (navigator.share) void navigator.share(payload).catch(() => {});
+      if (navigator.share) void navigator.share(payload).catch(() => { });
       else void copy(link, 'Invite link copied.');
     };
     const short = team!.min - current.members.length;

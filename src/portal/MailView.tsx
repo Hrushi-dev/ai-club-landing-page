@@ -167,19 +167,19 @@ export function MailView({ user }: { user: SessionUser }) {
   };
 
   const filterButton = (active: boolean) =>
-    `ui-tab flex items-center justify-between gap-3 ${active ? '!bg-[#3B82F6] !text-white' : ''}`;
+    `ui-tab flex items-center justify-between gap-3 ${active ? '!bg-[#ffb347] !text-[#0c0704] font-semibold' : ''}`;
 
   return (
     <div>
       {mode !== 'live' && (
-        <p className="mb-4 rounded-[3px] border border-amber-400/40 bg-amber-400/10 px-4 py-2.5 text-sm text-amber-200">
+        <p className="mb-4 rounded-[3px] border border-[#ffb347]/40 bg-[#ffb347]/10 px-4 py-2.5 text-sm text-[#ffb347]">
           {mode === 'test'
             ? 'Test mode on this computer: sent messages are saved but not delivered.'
             : 'Sending is not set up yet. Incoming mail still appears here.'}
         </p>
       )}
-      {notice && <p role="status" className="mb-4 rounded-[3px] border border-emerald-400/40 bg-emerald-400/10 px-4 py-2.5 text-sm text-emerald-200">{notice}</p>}
-      {error && !draft && <p role="alert" className="mb-4 rounded-[3px] border border-red-400/40 bg-red-400/10 px-4 py-2.5 text-sm text-red-200">{error}</p>}
+      {notice && <p role="status" className="mb-4 rounded-[3px] border border-[#ffb347]/40 bg-[#ffb347]/10 px-4 py-2.5 text-sm text-[#ffb347]">{notice}</p>}
+      {error && !draft && <p role="alert" className="mb-4 rounded-[3px] border border-[#ffb347]/50 bg-[#ffb347]/12 px-4 py-2.5 text-sm text-[#ffb347]">{error}</p>}
 
       <div className="grid gap-4 lg:grid-cols-[200px_minmax(0,340px)_minmax(0,1fr)]">
         {/* folders and addresses */}
@@ -210,10 +210,10 @@ export function MailView({ user }: { user: SessionUser }) {
               {aliases.map((a) => (
                 <button key={a.address} type="button" className={filterButton(alias === a.address)} onClick={() => setAlias(a.address)}>
                   <span>{a.address}@</span>
-                  {unread[a.address] ? <span className="rounded-[2px] bg-white px-1.5 text-[11px] font-semibold text-black">{unread[a.address]}</span> : null}
+                  {unread[a.address] ? <span className="rounded-[2px] bg-[#ffb347] px-1.5 text-[11px] font-semibold text-[#0c0704]">{unread[a.address]}</span> : null}
                 </button>
               ))}
-              <button type="button" className="whitespace-nowrap px-3 py-2 text-left text-sm text-[#60a5fa] hover:underline cursor-pointer" onClick={() => setNewAlias({ address: '', label: '' })}>
+              <button type="button" className="whitespace-nowrap px-3 py-2 text-left text-sm text-[#ffb347] hover:underline cursor-pointer" onClick={() => setNewAlias({ address: '', label: '' })}>
                 + New address
               </button>
             </nav>
@@ -242,7 +242,7 @@ export function MailView({ user }: { user: SessionUser }) {
             {items.length === 0 && <li className="p-6 text-center text-sm text-white/50">No messages here.</li>}
             {items.map((m) => (
               <li key={m.id}>
-                <button type="button" onClick={() => open(m.id)} className={`block w-full px-4 py-3 text-left hover:bg-white/5 cursor-pointer ${thread?.some((t) => t.id === m.id) ? 'bg-[#3B82F6]/15' : ''}`}>
+                <button type="button" onClick={() => open(m.id)} className={`block w-full px-4 py-3 text-left hover:bg-[#f4efe8]/5 cursor-pointer ${thread?.some((t) => t.id === m.id) ? 'bg-[#ffb347]/15' : ''}`}>
                   <span className="flex justify-between gap-2 text-sm">
                     <span className={`truncate ${!m.is_read ? 'font-bold' : ''}`}>{m.direction === 'in' ? m.from_name || m.from_addr : `To ${m.to_addr}`}</span>
                     <span className="shrink-0 text-xs text-white/45">{when(m.created_at)}</span>
@@ -251,7 +251,7 @@ export function MailView({ user }: { user: SessionUser }) {
                   <span className="block truncate text-xs text-white/50">{m.preview}</span>
                   <span className="mt-1 inline-flex gap-1.5">
                     <span className="ui-chip !lowercase">{m.alias}@</span>
-                    {STATUS[m.status] && <span className="ui-chip !border-amber-400/40 !text-amber-200">{STATUS[m.status]}</span>}
+                    {STATUS[m.status] && <span className="ui-chip !border-[#ffb347]/45 !text-[#ffb347]">{STATUS[m.status]}</span>}
                   </span>
                 </button>
               </li>
@@ -281,7 +281,7 @@ export function MailView({ user }: { user: SessionUser }) {
                     <article key={m.id} className="p-4">
                       <p className="text-sm font-semibold break-words">{m.from_name || m.from_addr} <span className="font-normal text-white/50">&lt;{m.from_addr}&gt;</span></p>
                       <p className="text-xs text-white/50 break-words">To {m.to_addr}{m.cc ? ` · Cc ${m.cc}` : ''} · {when(m.created_at)}{m.sent_by ? ` · sent by ${m.sent_by}` : ''}</p>
-                      {STATUS[m.status] && <p className="mt-1 text-xs font-semibold text-amber-300">{STATUS[m.status]}{m.error ? `: ${m.error}` : ''}</p>}
+                      {STATUS[m.status] && <p className="mt-1 text-xs font-semibold text-[#ffb347]">{STATUS[m.status]}{m.error ? `: ${m.error}` : ''}</p>}
                       <div className="mt-3 whitespace-pre-wrap break-words text-sm leading-relaxed">{m.body}</div>
                       {files.length > 0 && (
                         <p className="mt-3 flex items-start gap-1.5 text-xs text-white/60"><Paperclip className="h-3.5 w-3.5 shrink-0" aria-hidden="true" /> {files.join(', ')} (attachments are not stored here yet)</p>

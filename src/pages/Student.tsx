@@ -69,7 +69,7 @@ export function ProfileForm({ user, profile, onSaved }: { user: SessionUser; pro
 function Qr({ token }: { token: string }) {
   const [src, setSrc] = useState('');
   useEffect(() => { void QRCode.toDataURL(`${window.location.origin}/ticket/${token}`, { margin: 1, width: 300 }).then(setSrc); }, [token]);
-  return src ? <a href={`/ticket/${token}`}><img src={src} alt="QR ticket" className="h-28 w-28 rounded-[3px] bg-white p-1" /></a> : null;
+  return src ? <a href={`/ticket/${token}`}><img src={src} alt="QR ticket" className="h-28 w-28 rounded-[3px] bg-[#f4efe8] p-1" /></a> : null;
 }
 
 function TicketCard({ t, onClaim }: { t: Ticket; onClaim: () => void }) {
@@ -83,7 +83,7 @@ function TicketCard({ t, onClaim }: { t: Ticket; onClaim: () => void }) {
           <a className="ui-ghost" href={`/ticket/${t.token}`}>Open ticket</a>
           {t.certificates.map((c) => <a key={c.id} className="ui-btn capitalize" href={`/verify/${c.id}`}>{c.type} certificate</a>)}
           {t.canClaim && !t.claim && <button type="button" className="ui-btn" onClick={onClaim}>Claim attendance</button>}
-          {t.claim?.status === 'requested' && <span className="ui-chip self-center !border-amber-400/50 !text-amber-300">attendance claim waiting for faculty</span>}
+          {t.claim?.status === 'requested' && <span className="ui-chip self-center !border-[#ffb347]/55 !text-[#ffb347]">attendance claim waiting for faculty</span>}
           {t.claim?.status === 'approved' && <a className="ui-btn" href={`/verify/${t.claim.id}`}>Signed attendance letter</a>}
           {t.claim?.status === 'rejected' && <><span className="ui-error self-center">Claim not approved{t.claim.reason && `: ${t.claim.reason}`}</span><button type="button" className="ui-ghost" onClick={onClaim}>Ask again</button></>}
         </div>
@@ -103,12 +103,12 @@ export function AccountPage() {
   const [message, setMessage] = useState('');
   const load = useCallback(() => {
     void api<{ tickets: Ticket[] }>('/me/tickets').then((r) => setTickets(r.tickets)).catch(() => setTickets([]));
-    void api<{ teams: typeof teams }>('/me/teams').then((r) => setTeams(r.teams)).catch(() => {});
+    void api<{ teams: typeof teams }>('/me/teams').then((r) => setTeams(r.teams)).catch(() => { });
   }, []);
   useEffect(() => {
     document.title = 'My account · RUAS AI Club';
     load();
-    void api<{ events: Array<{ id: string; title: string; date: string; status: string }> | null }>('/events').then((r) => setEvents(r.events ?? [])).catch(() => {});
+    void api<{ events: Array<{ id: string; title: string; date: string; status: string }> | null }>('/events').then((r) => setEvents(r.events ?? [])).catch(() => { });
   }, [load]);
   if (!state) return <Shell><p className={error ? 'ui-error' : 'ui-eyebrow'}>{error || 'Loading…'}</p></Shell>;
   const { user, profile } = state;
@@ -146,7 +146,7 @@ export function AccountPage() {
           {teams.length > 0 && (
             <div>
               <p className="ui-eyebrow mb-3">Teams not yet submitted</p>
-              <ul className="space-y-3">{teams.map((t) => <li key={t.eventId} className="ui-panel flex flex-wrap items-center justify-between gap-3 border-amber-400/30 p-4"><div><p className="font-semibold">{t.name} · {t.title}</p><p className="text-sm text-white/55"><span className="font-mono">{t.code}</span> · {t.size} member{t.size === 1 ? '' : 's'}</p></div><a className="ui-btn" href={`/register/${t.eventId}`}>Open team →</a></li>)}</ul>
+              <ul className="space-y-3">{teams.map((t) => <li key={t.eventId} className="ui-panel flex flex-wrap items-center justify-between gap-3 border-[#ffb347]/35 p-4"><div><p className="font-semibold">{t.name} · {t.title}</p><p className="text-sm text-[#f4efe8]/65"><span className="font-mono">{t.code}</span> · {t.size} member{t.size === 1 ? '' : 's'}</p></div><a className="ui-btn" href={`/register/${t.eventId}`}>Open team →</a></li>)}</ul>
             </div>
           )}
           <div>

@@ -12,7 +12,7 @@ not_found_handling = "single-page-application"
 binding = "DB"
 database_name = "ruas-ai-club"
 # Replace with the id printed by `npx wrangler d1 create ruas-ai-club` before deploying.
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "cb76fb76-5879-4835-afca-1daff7f1b990"
 
 [vars]
 MAIL_DOMAIN = "ruasai.club"

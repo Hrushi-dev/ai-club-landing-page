@@ -221,7 +221,7 @@ function drawBespokeExhibitPoster(
     ctx.font = '600 20px "JetBrains Mono", ui-monospace, monospace';
     ctx.fillText(`EXHIBIT 0${idx + 1} // ${event.accentLabel}`, 50, 90);
     ctx.textAlign = 'right';
-    ctx.fillStyle = '#2563EB';
+    ctx.fillStyle = '#ffb347';
     ctx.fillText(event.category.toUpperCase(), w - 50, 90);
     ctx.textAlign = 'left';
 
@@ -251,7 +251,7 @@ function drawBespokeExhibitPoster(
       }
     }
 
-    ctx.strokeStyle = '#2563EB';
+    ctx.strokeStyle = '#ffb347';
     ctx.lineWidth = 2.6;
     ctx.beginPath();
     ctx.moveTo(layerCoords[0][1][0], layerCoords[0][1][1]);
@@ -313,10 +313,10 @@ function drawBespokeExhibitPoster(
     for (let ring = 1; ring <= 9; ring++) {
       ctx.strokeStyle =
         ring === 4
-          ? '#2563EB'
+          ? '#ffb347'
           : ring % 2 === 0
-            ? 'rgba(244, 241, 234, 0.24)'
-            : 'rgba(217, 119, 54, 0.36)';
+            ? 'rgba(244, 239, 232, 0.24)'
+            : 'rgba(255, 179, 71, 0.36)';
       ctx.lineWidth = ring === 4 ? 2.6 : 1.3;
       ctx.beginPath();
       for (let t = 0; t <= 64; t++) {
@@ -366,7 +366,7 @@ function drawBespokeExhibitPoster(
   // Fallback architectural Swiss poster for additional events
   ctx.fillStyle = '#FFFFFF';
   ctx.fillRect(0, 0, w, h);
-  ctx.fillStyle = '#2563EB';
+  ctx.fillStyle = '#ffb347';
   ctx.fillRect(50, 50, 76, 8);
   ctx.fillStyle = '#141619';
   ctx.font = '700 48px "Bricolage Grotesque", sans-serif';
@@ -394,7 +394,7 @@ function drawLecternPlaque(canvas: HTMLCanvasElement, event: ClubEvent, idx: num
   ctx.lineWidth = 4;
   ctx.strokeRect(4, 4, w - 8, h - 8);
 
-  ctx.fillStyle = '#2563EB';
+  ctx.fillStyle = '#ffb347';
   ctx.fillRect(36, 36, 8, 36);
 
   ctx.fillStyle = '#52525B';
@@ -417,7 +417,7 @@ function drawLecternPlaque(canvas: HTMLCanvasElement, event: ClubEvent, idx: num
     ctx.fillText(line, 36, 232 + i * 32),
   );
 
-  ctx.fillStyle = '#2563EB';
+  ctx.fillStyle = '#ffb347';
   ctx.font = '600 20px "JetBrains Mono", ui-monospace, monospace';
   ctx.fillText('CLICK POSTER TO INSPECT FULL ARCHIVE →', 36, h - 36);
 }
@@ -435,7 +435,7 @@ function drawNorthFeatureWallCanvas(canvas: HTMLCanvasElement) {
   ctx.strokeRect(28, 28, w - 56, h - 56);
 
   ctx.textAlign = 'center';
-  ctx.fillStyle = '#2563EB';
+  ctx.fillStyle = '#ffb347';
   ctx.font = '600 24px "JetBrains Mono", ui-monospace, monospace';
   ctx.fillText('RUAS AI CLUB • EXHIBITION PAVILION', w / 2, 165);
 
@@ -508,10 +508,10 @@ export function EventHallway3D({
     const hallD = HALL_Z_MAX - hallZMin;
     const hallCenterZ = (HALL_Z_MAX + hallZMin) / 2;
 
-    // Open sunlit contemporary museum scene
+    // Warm obsidian & amber museum pavilion
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color('#EFF2F6');
-    scene.fog = new THREE.Fog('#F2F0EA', 28, Math.max(68, hallD + 38));
+    scene.background = new THREE.Color('#0c0704');
+    scene.fog = new THREE.Fog('#0c0704', 28, Math.max(68, hallD + 38));
 
     const w0 = Math.max(1, container.clientWidth);
     const h0 = Math.max(1, container.clientHeight);
@@ -576,9 +576,9 @@ export function EventHallway3D({
       metalness: 0.04,
     });
     const glassMat = new THREE.MeshPhysicalMaterial({
-      color: '#DCE7F0',
+      color: '#f4efe8',
       transparent: true,
-      opacity: 0.24,
+      opacity: 0.16,
       roughness: 0.08,
       metalness: 0.05,
       side: THREE.DoubleSide,
@@ -643,7 +643,7 @@ export function EventHallway3D({
 
     // Soft distant exterior courtyard plane outside glass so looking out feels bright & airy
     const extGroundGeo = new THREE.PlaneGeometry(40, hallD + 30);
-    const extGroundMat = new THREE.MeshBasicMaterial({ color: '#E2E6EB' });
+    const extGroundMat = new THREE.MeshBasicMaterial({ color: '#140b06' });
     const extGround = new THREE.Mesh(extGroundGeo, extGroundMat);
     extGround.rotation.x = -Math.PI / 2;
     extGround.position.set(-HALL_HALF_W - 20, -0.05, hallCenterZ);
@@ -760,7 +760,7 @@ export function EventHallway3D({
     const lecternGeo = new THREE.BoxGeometry(0.92, 0.96, 0.56);
     const lecternFaceGeo = new THREE.PlaneGeometry(0.84, 0.52);
     const amberAccentGeo = new THREE.BoxGeometry(PW + 0.14, 0.025, 0.24);
-    const amberAccentMat = new THREE.MeshBasicMaterial({ color: '#F5C487' });
+    const amberAccentMat = new THREE.MeshBasicMaterial({ color: '#ffb347' });
 
     disposables.push(
       posterGeo,
@@ -1390,8 +1390,8 @@ export function EventHallway3D({
     <div
       className={
         isFullscreen
-          ? 'fixed inset-0 z-[90] bg-[#EFF2F6] text-[#141414] select-none'
-          : 'relative w-full h-[560px] sm:h-[680px] rounded-2xl overflow-hidden border border-black/10 bg-[#EFF2F6] text-[#141414] shadow-[0_14px_42px_rgba(20,20,20,0.06)] select-none'
+          ? 'fixed inset-0 z-[90] bg-page-archive text-[#f4efe8] select-none'
+          : 'relative w-full h-[560px] sm:h-[680px] rounded-2xl overflow-hidden border border-[#f4efe8]/15 bg-page-archive text-[#f4efe8] shadow-[0_14px_42px_rgba(0,0,0,0.45)] select-none'
       }
     >
       {/* WebGL Open Architectural Exhibition Pavilion */}
@@ -1401,14 +1401,14 @@ export function EventHallway3D({
       <div
         aria-hidden="true"
         style={{ opacity: veilOpacity }}
-        className="absolute inset-0 bg-[#F2F0EA] pointer-events-none transition-opacity duration-700 ease-out z-10"
+        className="absolute inset-0 bg-[#0c0704] pointer-events-none transition-opacity duration-700 ease-out z-10"
       />
 
       {/* Minimal Architectural Header Controls */}
       <div className="absolute top-4 sm:top-5 left-4 sm:left-6 right-4 sm:right-6 z-20 flex flex-wrap items-center justify-between gap-3 pointer-events-none">
-        <div className="pointer-events-auto inline-flex items-center gap-2.5 rounded-full bg-white/85 backdrop-blur-md border border-black/10 px-3.5 py-1.5 shadow-xs">
-          <span className="w-1.5 h-1.5 rounded-full bg-blue-600" />
-          <span className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-[#141414]/85">
+        <div className="pointer-events-auto inline-flex items-center gap-2.5 rounded-full bg-[#0c0704]/90 backdrop-blur-md border border-[#f4efe8]/15 px-3.5 py-1.5 shadow-xs">
+          <span className="w-1.5 h-1.5 rounded-full bg-[#ffb347]" />
+          <span className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-[#f4efe8]/90">
             {isFullscreen
               ? 'WASD Move • Drag Look • Q / E Switch Exhibit • Click Poster'
               : `RUAS Exhibition Pavilion • ${events.length} Curated Displays`}
@@ -1420,7 +1420,7 @@ export function EventHallway3D({
             <button
               type="button"
               onClick={() => controlsRef.current?.resetOverview()}
-              className="rounded-full bg-white/85 hover:bg-white backdrop-blur-md border border-black/10 px-3.5 py-1.5 font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#141414] transition-colors cursor-pointer"
+              className="rounded-full bg-[#0c0704]/90 hover:bg-[#ffb347] hover:text-[#0c0704] backdrop-blur-md border border-[#f4efe8]/20 px-3.5 py-1.5 font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#f4efe8] transition-colors cursor-pointer"
             >
               Gallery Overview
             </button>
@@ -1428,7 +1428,7 @@ export function EventHallway3D({
           <button
             type="button"
             onClick={() => setIsFullscreen((v) => !v)}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#141414] hover:bg-blue-600 text-white px-4 py-1.5 font-mono text-[10.5px] uppercase tracking-[0.14em] font-medium transition-colors cursor-pointer shadow-xs"
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#ffb347] hover:brightness-105 text-[#0c0704] px-4 py-1.5 font-mono text-[10.5px] uppercase tracking-[0.14em] font-semibold transition-all cursor-pointer shadow-xs"
           >
             {isFullscreen ? (
               <>
@@ -1451,7 +1451,7 @@ export function EventHallway3D({
           type="button"
           onClick={() => controlsRef.current?.cycleExhibit(-1)}
           aria-label="Previous exhibition"
-          className="w-10 h-10 rounded-full border border-black/15 bg-white/85 backdrop-blur-xs text-[#141414] hover:bg-[#141414] hover:text-white flex items-center justify-center transition-colors cursor-pointer shadow-xs"
+          className="w-10 h-10 rounded-full border border-[#f4efe8]/20 bg-[#0c0704]/90 backdrop-blur-xs text-[#f4efe8] hover:bg-[#ffb347] hover:text-[#0c0704] flex items-center justify-center transition-colors cursor-pointer shadow-xs"
         >
           <ArrowLeft className="w-4 h-4" />
         </button>
@@ -1459,7 +1459,7 @@ export function EventHallway3D({
           type="button"
           onClick={() => controlsRef.current?.cycleExhibit(1)}
           aria-label="Next exhibition"
-          className="w-10 h-10 rounded-full border border-black/15 bg-white/85 backdrop-blur-xs text-[#141414] hover:bg-[#141414] hover:text-white flex items-center justify-center transition-colors cursor-pointer shadow-xs"
+          className="w-10 h-10 rounded-full border border-[#f4efe8]/20 bg-[#0c0704]/90 backdrop-blur-xs text-[#f4efe8] hover:bg-[#ffb347] hover:text-[#0c0704] flex items-center justify-center transition-colors cursor-pointer shadow-xs"
         >
           <ArrowRight className="w-4 h-4" />
         </button>
@@ -1478,8 +1478,8 @@ export function EventHallway3D({
                   onClick={() => controlsRef.current?.focusIndex(idx)}
                   className={`px-3 py-1 rounded-full font-mono text-[10px] uppercase tracking-[0.12em] border transition-colors cursor-pointer shadow-xs ${
                     active
-                      ? 'bg-blue-600 border-blue-600 text-white'
-                      : 'bg-white/85 border-black/12 text-[#141414]/80 hover:bg-white hover:text-[#141414]'
+                      ? 'bg-[#ffb347] border-[#ffb347] text-[#0c0704] font-semibold'
+                      : 'bg-[#0c0704]/90 border-[#f4efe8]/20 text-[#f4efe8]/80 hover:border-[#ffb347] hover:text-[#ffb347]'
                   }`}
                 >
                   0{idx + 1} · {ev.title.split(' ').slice(0, 2).join(' ')}
@@ -1489,7 +1489,7 @@ export function EventHallway3D({
           </div>
 
           <div className="flex flex-wrap items-end gap-4">
-            <h3 className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-[#141414] leading-[0.9]">
+            <h3 className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-[#f4efe8] leading-[0.9]">
               Past Events
             </h3>
             {onSwitchToList && (
@@ -1499,7 +1499,7 @@ export function EventHallway3D({
                   setIsFullscreen(false);
                   onSwitchToList();
                 }}
-                className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#141414]/80 border-b border-black/35 pb-0.5 hover:text-blue-600 hover:border-blue-600 transition-colors cursor-pointer"
+                className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#f4efe8]/80 border-b border-[#f4efe8]/35 pb-0.5 hover:text-[#ffb347] hover:border-[#ffb347] transition-colors cursor-pointer"
               >
                 Archive Grid →
               </button>
@@ -1508,7 +1508,7 @@ export function EventHallway3D({
         </div>
 
         <div className="flex flex-col sm:items-end gap-2.5 pointer-events-auto">
-          <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#141414]/70 bg-white/75 backdrop-blur-xs px-3 py-1.5 rounded-xl border border-black/8 sm:text-right leading-relaxed">
+          <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#f4efe8]/75 bg-[#0c0704]/85 backdrop-blur-xs px-3 py-1.5 rounded-xl border border-[#f4efe8]/15 sm:text-right leading-relaxed">
             {isFocused ? (
               <>
                 Click poster to open {focusedEvent?.accentLabel ?? 'exhibit'}
@@ -1531,8 +1531,8 @@ export function EventHallway3D({
           </p>
 
           {onSwitchToList && (
-            <div className="inline-flex p-0.5 rounded-full border border-black/12 bg-white/85 backdrop-blur-xs shadow-xs">
-              <span className="px-3.5 py-1 rounded-full bg-[#141414] text-white font-semibold font-mono text-[10px] uppercase tracking-[0.14em]">
+            <div className="inline-flex p-0.5 rounded-full border border-[#f4efe8]/20 bg-[#0c0704]/90 backdrop-blur-xs shadow-xs">
+              <span className="px-3.5 py-1 rounded-full bg-[#ffb347] text-[#0c0704] font-semibold font-mono text-[10px] uppercase tracking-[0.14em]">
                 3D Pavilion
               </span>
               <button
@@ -1541,7 +1541,7 @@ export function EventHallway3D({
                   setIsFullscreen(false);
                   onSwitchToList();
                 }}
-                className="px-3.5 py-1 rounded-full text-[#141414]/70 hover:text-[#141414] font-mono text-[10px] uppercase tracking-[0.14em] transition-colors cursor-pointer"
+                className="px-3.5 py-1 rounded-full text-[#f4efe8]/75 hover:text-[#ffb347] font-mono text-[10px] uppercase tracking-[0.14em] transition-colors cursor-pointer"
               >
                 Grid
               </button>
@@ -1554,7 +1554,7 @@ export function EventHallway3D({
       <div
         ref={pillRef}
         style={{ opacity: 0 }}
-        className="absolute -translate-x-1/2 -translate-y-1/2 z-30 pointer-events-none rounded-full bg-[#141414] text-white font-semibold font-mono text-[10px] uppercase tracking-[0.14em] px-3.5 py-2 whitespace-nowrap shadow-xl transition-opacity duration-150"
+        className="absolute -translate-x-1/2 -translate-y-1/2 z-30 pointer-events-none rounded-full bg-[#ffb347] text-[#0c0704] font-semibold font-mono text-[10px] uppercase tracking-[0.14em] px-3.5 py-2 whitespace-nowrap shadow-xl transition-opacity duration-150"
       >
         Open Exhibition
       </div>

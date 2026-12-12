@@ -474,22 +474,22 @@ export function ProjectExhibitionSection({
       id="projects"
       ref={sectionRef}
       aria-labelledby="projects-heading"
-      className="relative w-full min-h-screen overflow-hidden bg-[#FAF9F5] border-t border-black/10 py-14 sm:py-16 select-none"
+      className="relative w-full min-h-screen overflow-hidden bg-page-about text-[#f4efe8] border-t border-[#f4efe8]/12 py-14 sm:py-16 select-none"
     >
       {viewMode === 'grid' ? (
         <div className="max-w-7xl mx-auto px-5 sm:px-10">
           {/* Grid Header Controls */}
           <div className="flex flex-col items-center text-center gap-4 mb-12">
-            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-blue-600">
+            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-[#ffb347]">
               04 / Project Exhibition
             </p>
             <h2
               id="projects-heading"
-              className="text-3xl sm:text-5xl font-bold tracking-tight text-[#141414] uppercase"
+              className="text-3xl sm:text-5xl font-bold tracking-tight text-[#f4efe8] uppercase"
             >
               Built by RUAS AI Club
             </h2>
-            <p className="text-sm sm:text-base text-[#141414]/65 max-w-md">
+            <p className="text-sm sm:text-base text-[#f4efe8]/70 max-w-md">
               Student-led systems, models, and hardware.
             </p>
 
@@ -497,7 +497,7 @@ export function ProjectExhibitionSection({
             <div className="flex flex-col items-center gap-3 w-full max-w-2xl mt-2">
               <div className="relative w-full max-w-md">
                 <Search
-                  className="w-4 h-4 text-[#141414]/40 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
+                  className="w-4 h-4 text-[#f4efe8]/50 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
                   aria-hidden="true"
                 />
                 <input
@@ -507,7 +507,7 @@ export function ProjectExhibitionSection({
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search project title or creator… (press /)"
                   aria-label="Search club projects"
-                  className="w-full rounded-full bg-white border border-black/12 pl-10 pr-4 py-2.5 text-sm text-[#141414] placeholder:text-[#141414]/40 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                  className="w-full rounded-full bg-[#0c0704]/85 border border-[#f4efe8]/18 pl-10 pr-4 py-2.5 text-sm text-[#f4efe8] placeholder:text-[#f4efe8]/40 focus:outline-none focus:ring-2 focus:ring-[#ffb347]"
                 />
               </div>
 
@@ -521,8 +521,8 @@ export function ProjectExhibitionSection({
                       onClick={() => setActiveCategory(active ? null : cat)}
                       className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
                         active
-                          ? 'bg-[#141414] text-white'
-                          : 'bg-white text-[#141414]/75 hover:bg-[#ECE8E0] border border-black/10'
+                          ? 'bg-[#ffb347] text-[#0c0704] font-semibold'
+                          : 'bg-[#0c0704]/85 text-[#f4efe8]/75 hover:text-[#ffb347] border border-[#f4efe8]/15'
                       }`}
                     >
                       {cat}
@@ -532,7 +532,7 @@ export function ProjectExhibitionSection({
                 <button
                   type="button"
                   onClick={() => setViewMode('orbit')}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white px-4 py-1.5 text-xs font-medium transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#ffb347] hover:brightness-105 text-[#0c0704] px-4 py-1.5 text-xs font-semibold transition-all cursor-pointer"
                 >
                   <Orbit className="w-3.5 h-3.5" />
                   Back to Library Orbit
@@ -543,7 +543,7 @@ export function ProjectExhibitionSection({
 
           {/* Responsive 2-col / 4-col Project Grid */}
           {filteredProjects.length === 0 ? (
-            <div className="rounded-2xl bg-white border border-black/10 p-12 text-center text-sm text-[#141414]/60">
+            <div className="rounded-2xl bg-[#0c0704]/85 border border-[#f4efe8]/15 p-12 text-center text-sm text-[#f4efe8]/65">
               No projects match your current filter.
             </div>
           ) : (
@@ -553,7 +553,7 @@ export function ProjectExhibitionSection({
                   key={proj.id}
                   type="button"
                   onClick={() => setFocusedId(proj.id)}
-                  className="group text-left rounded-2xl bg-white border border-black/10 p-4 flex flex-col justify-between gap-4 hover:border-blue-600/50 hover:shadow-[0_14px_32px_rgba(20,20,20,0.07)] transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                  className="group text-left rounded-2xl bg-[#0c0704]/85 border border-[#f4efe8]/15 p-4 flex flex-col justify-between gap-4 hover:border-[#ffb347]/70 hover:shadow-[0_14px_32px_rgba(0,0,0,0.45)] transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffb347]"
                 >
                   <div
                     style={{
@@ -564,34 +564,34 @@ export function ProjectExhibitionSection({
                       backgroundSize: 'cover',
                       backgroundPosition: 'center',
                     }}
-                    className="relative aspect-[3/4] w-full rounded-lg p-4 flex flex-col justify-between text-white overflow-hidden shadow-md border border-black/15"
+                    className="relative aspect-[3/4] w-full rounded-lg p-4 flex flex-col justify-between text-[#f4efe8] overflow-hidden shadow-md border border-[#f4efe8]/15"
                   >
                     <div
                       aria-hidden="true"
-                      className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-black/25 pointer-events-none"
+                      className="absolute inset-0 bg-gradient-to-t from-[#000]/75 via-[#000]/10 to-[#000]/25 pointer-events-none"
                     />
                     <div
                       aria-hidden="true"
-                      className="absolute inset-y-0 left-0 w-3 bg-gradient-to-r from-black/50 via-white/15 to-transparent pointer-events-none"
+                      className="absolute inset-y-0 left-0 w-3 bg-gradient-to-r from-[#000]/50 via-[#f4efe8]/15 to-transparent pointer-events-none"
                     />
-                    <span className="relative font-mono text-[9.5px] uppercase tracking-widest text-blue-400 pl-1.5">
+                    <span className="relative font-mono text-[9.5px] uppercase tracking-widest text-[#ffb347] pl-1.5">
                       {proj.category}
                     </span>
                     <div className="relative pl-1.5">
                       <h3 className="text-base font-bold leading-snug break-words">
                         {proj.title}
                       </h3>
-                      <p className="font-mono text-[10.5px] text-white/75 mt-1">
+                      <p className="font-mono text-[10.5px] text-[#f4efe8]/75 mt-1">
                         {proj.creatorName}
                       </p>
                     </div>
                   </div>
 
                   <div className="flex items-center justify-between text-xs px-0.5">
-                    <span className="font-mono text-[11px] text-[#141414]/55 truncate">
+                    <span className="font-mono text-[11px] text-[#f4efe8]/60 truncate">
                       {proj.branch}
                     </span>
-                    <span className="font-mono text-[11px] font-semibold text-blue-600 group-hover:translate-x-0.5 transition-transform">
+                    <span className="font-mono text-[11px] font-semibold text-[#ffb347] group-hover:translate-x-0.5 transition-transform">
                       Inspect →
                     </span>
                   </div>
@@ -618,28 +618,27 @@ export function ProjectExhibitionSection({
         >
           {/* Prominent Central Editorial Controls */}
           <div
-            className={`relative z-20 h-full flex flex-col items-center justify-center text-center px-4 pointer-events-none transition-opacity duration-300 ${
-              focusedId ? 'opacity-0' : 'opacity-100'
-            }`}
+            className={`relative z-20 h-full flex flex-col items-center justify-center text-center px-4 pointer-events-none transition-opacity duration-300 ${focusedId ? 'opacity-0' : 'opacity-100'
+              }`}
           >
-            <div className="max-w-xl w-full pointer-events-auto flex flex-col items-center gap-3.5 bg-[#FAF9F5]/88 backdrop-blur-md rounded-3xl px-6 py-7 sm:px-9 sm:py-8 border border-black/[0.08] shadow-[0_14px_48px_rgba(20,20,20,0.06)]">
-              <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-blue-600">
+            <div className="max-w-xl w-full pointer-events-auto flex flex-col items-center gap-3.5 bg-[#0c0704]/90 backdrop-blur-md rounded-3xl px-6 py-7 sm:px-9 sm:py-8 border border-[#f4efe8]/15 shadow-[0_14px_48px_rgba(0,0,0,0.45)]">
+              <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-[#ffb347]">
                 04 / Project Exhibition
               </p>
               <h2
                 id="projects-heading"
-                className="text-3xl sm:text-5xl font-bold tracking-tight text-[#141414] uppercase leading-[1.02]"
+                className="text-3xl sm:text-5xl font-bold tracking-tight text-[#f4efe8] uppercase leading-[1.02]"
               >
                 Built by RUAS AI Club
               </h2>
-              <p className="text-sm sm:text-base text-[#141414]/65">
+              <p className="text-sm sm:text-base text-[#f4efe8]/70">
                 Student-led systems, models, and hardware.
               </p>
 
               {/* Prominent Pill Search Bar */}
               <div className="relative w-full max-w-md mt-1">
                 <Search
-                  className="w-4 h-4 text-[#141414]/40 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
+                  className="w-4 h-4 text-[#f4efe8]/50 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
                   aria-hidden="true"
                 />
                 <input
@@ -649,7 +648,7 @@ export function ProjectExhibitionSection({
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search project title or creator… (/)"
                   aria-label="Search club projects"
-                  className="w-full rounded-full bg-white border border-black/12 pl-10 pr-4 py-2.5 text-xs sm:text-sm text-[#141414] placeholder:text-[#141414]/40 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                  className="w-full rounded-full bg-[#000]/65 border border-[#f4efe8]/18 pl-10 pr-4 py-2.5 text-xs sm:text-sm text-[#f4efe8] placeholder:text-[#f4efe8]/40 focus:outline-none focus:ring-2 focus:ring-[#ffb347]"
                 />
               </div>
 
@@ -664,8 +663,8 @@ export function ProjectExhibitionSection({
                       onClick={() => setActiveCategory(active ? null : cat)}
                       className={`rounded-full px-3.5 py-1.5 text-[11px] font-medium transition-colors cursor-pointer ${
                         active
-                          ? 'bg-[#141414] text-white'
-                          : 'bg-white text-[#141414]/75 hover:bg-[#ECE8E0] border border-black/10'
+                          ? 'bg-[#ffb347] text-[#0c0704] font-semibold'
+                          : 'bg-[#000]/55 text-[#f4efe8]/75 hover:text-[#ffb347] border border-[#f4efe8]/15'
                       }`}
                     >
                       {cat}
@@ -678,7 +677,7 @@ export function ProjectExhibitionSection({
               <button
                 type="button"
                 onClick={() => setViewMode('grid')}
-                className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 text-xs font-medium shadow-xs transition-colors cursor-pointer"
+                className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-[#ffb347] hover:brightness-105 text-[#0c0704] px-5 py-2 text-xs font-semibold shadow-xs transition-all cursor-pointer"
               >
                 <Grid className="w-3.5 h-3.5" />
                 Grid View
@@ -714,7 +713,7 @@ export function ProjectExhibitionSection({
                 height: `${BOOK_H}px`,
                 transformStyle: 'preserve-3d',
               }}
-              className="absolute top-0 left-0 cursor-grab active:cursor-grabbing focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded-[4px]"
+              className="absolute top-0 left-0 cursor-grab active:cursor-grabbing focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffb347] rounded-[4px]"
             >
               {/* Soft Floor Shadow */}
               <div
@@ -729,7 +728,7 @@ export function ProjectExhibitionSection({
                   bottom: '-24px',
                   transform: 'rotateX(82deg)',
                   background:
-                    'radial-gradient(50% 50% at 50% 50%, rgba(20,20,20,0.45), transparent 72%)',
+                    'radial-gradient(50% 50% at 50% 50%, rgba(0,0,0,0.55), transparent 72%)',
                 }}
                 className="absolute pointer-events-none blur-[4px]"
               />
@@ -744,15 +743,15 @@ export function ProjectExhibitionSection({
                   transform: `translateZ(${(BOOK_D / 2 - 2).toFixed(1)}px)`,
                   backfaceVisibility: 'hidden',
                 }}
-                className="absolute bg-[#F7F5EE] text-[#141414] rounded-r-[3px] p-3 flex flex-col justify-between border border-black/10 pointer-events-none"
+                className="absolute bg-[#f4efe8] text-[#0c0704] rounded-r-[3px] p-3 flex flex-col justify-between border border-[#0c0704]/15 pointer-events-none"
               >
-                <span className="font-mono text-[8px] uppercase tracking-wider text-blue-600">
+                <span className="font-mono text-[8px] uppercase tracking-wider text-[#ffb347] bg-[#0c0704] px-1.5 py-0.5 rounded-[2px] self-start">
                   {proj.year} • {proj.branch}
                 </span>
-                <p className="text-[9.5px] leading-snug text-[#141414]/75 line-clamp-5">
+                <p className="text-[9.5px] leading-snug text-[#0c0704]/80 line-clamp-5">
                   {proj.summary}
                 </p>
-                <span className="font-mono text-[7.5px] uppercase text-[#141414]/45">
+                <span className="font-mono text-[7.5px] uppercase text-[#0c0704]/55">
                   RUAS AI CLUB
                 </span>
               </div>
@@ -775,20 +774,20 @@ export function ProjectExhibitionSection({
                   backgroundSize: 'cover',
                   backgroundPosition: 'center',
                   boxShadow:
-                    '0 22px 38px -18px rgba(20,20,20,0.45), 0 4px 12px -4px rgba(20,20,20,0.2)',
+                    '0 22px 38px -18px rgba(0,0,0,0.55), 0 4px 12px -4px rgba(0,0,0,0.3)',
                 }}
-                className="absolute inset-0 rounded-r-[4px] rounded-l-[1px] p-3.5 flex flex-col justify-between text-white border border-white/12 overflow-hidden"
+                className="absolute inset-0 rounded-r-[4px] rounded-l-[1px] p-3.5 flex flex-col justify-between text-[#f4efe8] border border-[#f4efe8]/15 overflow-hidden"
               >
                 <div
                   aria-hidden="true"
-                  className="absolute inset-0 bg-gradient-to-br from-white/14 via-transparent to-black/35 pointer-events-none"
+                  className="absolute inset-0 bg-gradient-to-br from-[#f4efe8]/12 via-transparent to-[#000]/35 pointer-events-none"
                 />
                 <div
                   aria-hidden="true"
-                  className="absolute inset-y-0 left-0 w-2.5 bg-gradient-to-r from-black/50 via-white/15 to-transparent pointer-events-none"
+                  className="absolute inset-y-0 left-0 w-2.5 bg-gradient-to-r from-[#000]/50 via-[#f4efe8]/15 to-transparent pointer-events-none"
                 />
 
-                <span className="relative font-mono text-[8.5px] uppercase tracking-[0.14em] text-blue-400 pl-1.5 truncate">
+                <span className="relative font-mono text-[8.5px] uppercase tracking-[0.14em] text-[#ffb347] pl-1.5 truncate">
                   {proj.category}
                 </span>
 
@@ -798,7 +797,7 @@ export function ProjectExhibitionSection({
                   </h3>
                 </div>
 
-                <div className="relative flex items-center justify-between font-mono text-[8.5px] text-white/75 pl-1.5">
+                <div className="relative flex items-center justify-between font-mono text-[8.5px] text-[#f4efe8]/75 pl-1.5">
                   <span className="truncate">{proj.creatorName}</span>
                   <span>{proj.year}</span>
                 </div>
@@ -814,11 +813,11 @@ export function ProjectExhibitionSection({
                   backfaceVisibility: 'hidden',
                   backgroundColor: proj.spineColor,
                 }}
-                className="absolute top-0 flex items-center justify-center border-y border-white/10"
+                className="absolute top-0 flex items-center justify-center border-y border-[#f4efe8]/12"
               >
                 <span
                   style={{ writingMode: 'vertical-rl' }}
-                  className="rotate-180 font-mono text-[8px] uppercase tracking-widest text-white/75 truncate max-h-[160px]"
+                  className="rotate-180 font-mono text-[8px] uppercase tracking-widest text-[#f4efe8]/75 truncate max-h-[160px]"
                 >
                   {proj.title}
                 </span>
@@ -833,10 +832,10 @@ export function ProjectExhibitionSection({
                   backfaceVisibility: 'hidden',
                   backgroundColor: proj.spineColor,
                 }}
-                className="absolute inset-0 rounded-[3px] border border-white/10"
+                className="absolute inset-0 rounded-[3px] border border-[#f4efe8]/12"
               />
 
-              {/* Cream Page Fore-Edge (Right) */}
+              {/* Page Fore-Edge (Right) */}
               <div
                 style={{
                   width: `${BOOK_D - 4}px`,
@@ -845,12 +844,12 @@ export function ProjectExhibitionSection({
                   right: `${(-BOOK_D / 2 + 2).toFixed(1)}px`,
                   transform: 'rotateY(90deg)',
                   backgroundImage:
-                    'repeating-linear-gradient(90deg, #F6F3EA 0px, #F6F3EA 2px, #DCD6C6 2px, #DCD6C6 3px)',
+                    'repeating-linear-gradient(90deg, #f4efe8 0px, #f4efe8 2px, #d8cfc2 2px, #d8cfc2 3px)',
                 }}
-                className="absolute border border-black/10"
+                className="absolute border border-[#0c0704]/20"
               />
 
-              {/* Cream Page Top */}
+              {/* Page Top */}
               <div
                 style={{
                   width: `${BOOK_W - PAGE_INSET}px`,
@@ -859,12 +858,12 @@ export function ProjectExhibitionSection({
                   left: '2px',
                   transform: 'rotateX(90deg)',
                   backgroundImage:
-                    'repeating-linear-gradient(0deg, #F6F3EA 0px, #F6F3EA 2px, #DCD6C6 2px, #DCD6C6 3px)',
+                    'repeating-linear-gradient(0deg, #f4efe8 0px, #f4efe8 2px, #d8cfc2 2px, #d8cfc2 3px)',
                 }}
-                className="absolute border border-black/10"
+                className="absolute border border-[#0c0704]/20"
               />
 
-              {/* Cream Page Bottom */}
+              {/* Page Bottom */}
               <div
                 style={{
                   width: `${BOOK_W - PAGE_INSET}px`,
@@ -873,18 +872,17 @@ export function ProjectExhibitionSection({
                   left: '2px',
                   transform: 'rotateX(-90deg)',
                   backgroundImage:
-                    'repeating-linear-gradient(0deg, #EDE9DC 0px, #EDE9DC 2px, #D2CCB9 2px, #D2CCB9 3px)',
+                    'repeating-linear-gradient(0deg, #ede5d8 0px, #ede5d8 2px, #cfc5b5 2px, #cfc5b5 3px)',
                 }}
-                className="absolute border border-black/10"
+                className="absolute border border-[#0c0704]/20"
               />
             </div>
           ))}
 
-          {/* Hover Tooltip (positioned via ref for zero-GC 60fps hover) */}
           {hoveredProject && !focusedId && !dragRef.current.id && (
             <div
               ref={tooltipRef}
-              className="absolute -translate-x-1/2 z-50 pointer-events-none rounded-full bg-[#141414] text-white px-3.5 py-1.5 font-mono text-[11px] whitespace-nowrap shadow-lg"
+              className="absolute -translate-x-1/2 z-50 pointer-events-none rounded-full bg-[#0c0704] border border-[#ffb347]/40 text-[#f4efe8] px-3.5 py-1.5 font-mono text-[11px] whitespace-nowrap shadow-lg"
             >
               {hoveredProject.title} · {hoveredProject.creatorName}
             </div>
@@ -898,26 +896,25 @@ export function ProjectExhibitionSection({
           role="dialog"
           aria-modal="true"
           aria-labelledby="focused-project-title"
-          className="fixed inset-0 z-[100] bg-black/50 backdrop-blur-[3px] flex items-center justify-center p-4 sm:p-8"
+          className="fixed inset-0 z-[100] bg-[#000]/70 backdrop-blur-[3px] flex items-center justify-center p-4 sm:p-8"
           onClick={(e) => {
             if (e.target === e.currentTarget) setFocusedId(null);
           }}
         >
-          <div className="relative w-full max-w-5xl bg-[#FAF9F5] text-[#141414] border border-black/10 rounded-3xl shadow-2xl max-h-[92vh] overflow-y-auto grid grid-cols-1 lg:grid-cols-[1.15fr_1fr]">
+          <div className="relative w-full max-w-5xl bg-[#0c0704] text-[#f4efe8] border border-[#f4efe8]/15 rounded-3xl shadow-2xl max-h-[92vh] overflow-y-auto grid grid-cols-1 lg:grid-cols-[1.15fr_1fr]">
             <button
               type="button"
               onClick={() => setFocusedId(null)}
               aria-label="Close project detail view"
-              className="absolute top-4 right-4 z-20 w-9 h-9 rounded-full bg-[#ECE8E0] hover:bg-[#141414] hover:text-white flex items-center justify-center text-[#141414] transition-colors cursor-pointer"
+              className="absolute top-4 right-4 z-20 w-9 h-9 rounded-full bg-[#ffb347] hover:brightness-105 flex items-center justify-center text-[#0c0704] transition-all cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
 
-            {/* Left Column: Project Screenshot Gallery (or Editorial Placeholder when none uploaded) */}
-            <div className="bg-[#ECE8E0] p-6 sm:p-8 flex flex-col justify-between gap-5 border-b lg:border-b-0 lg:border-r border-black/10">
+            <div className="bg-[#000]/55 p-6 sm:p-8 flex flex-col justify-between gap-5 border-b lg:border-b-0 lg:border-r border-[#f4efe8]/12">
               {focusedShots.length > 0 ? (
                 <>
-                  <div className="relative aspect-[16/10] w-full rounded-2xl overflow-hidden bg-[#141414] border border-black/10 shadow-md">
+                  <div className="relative aspect-[16/10] w-full rounded-2xl overflow-hidden bg-[#0c0704] border border-[#f4efe8]/15 shadow-md">
                     <img
                       src={focusedShots[shotIndex]}
                       alt={`${focusedProject.title} screenshot ${shotIndex + 1}`}
@@ -927,7 +924,7 @@ export function ProjectExhibitionSection({
                       type="button"
                       onClick={() => setLightboxOpen(true)}
                       aria-label="View full-resolution screenshot"
-                      className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-black/65 hover:bg-black/85 text-white px-3 py-1.5 font-mono text-[10px] uppercase tracking-wider cursor-pointer"
+                      className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-[#ffb347] hover:brightness-105 text-[#0c0704] px-3 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider cursor-pointer"
                     >
                       <Maximize2 className="w-3 h-3" />
                       Full Resolution
@@ -940,11 +937,11 @@ export function ProjectExhibitionSection({
                           onClick={() =>
                             setShotIndex(
                               (shotIndex - 1 + focusedShots.length) %
-                                focusedShots.length,
+                              focusedShots.length,
                             )
                           }
                           aria-label="Previous screenshot"
-                          className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/85 hover:bg-white text-[#141414] flex items-center justify-center shadow cursor-pointer"
+                          className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-[#ffb347] hover:brightness-105 text-[#0c0704] flex items-center justify-center shadow cursor-pointer"
                         >
                           <ChevronLeft className="w-4 h-4" />
                         </button>
@@ -954,7 +951,7 @@ export function ProjectExhibitionSection({
                             setShotIndex((shotIndex + 1) % focusedShots.length)
                           }
                           aria-label="Next screenshot"
-                          className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/85 hover:bg-white text-[#141414] flex items-center justify-center shadow cursor-pointer"
+                          className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-[#ffb347] hover:brightness-105 text-[#0c0704] flex items-center justify-center shadow cursor-pointer"
                         >
                           <ChevronRight className="w-4 h-4" />
                         </button>
@@ -971,7 +968,7 @@ export function ProjectExhibitionSection({
                           onClick={() => setShotIndex(idx)}
                           className={`relative w-20 h-14 rounded-lg overflow-hidden border-2 shrink-0 cursor-pointer ${
                             idx === shotIndex
-                              ? 'border-blue-600'
+                              ? 'border-[#ffb347]'
                               : 'border-transparent opacity-70 hover:opacity-100'
                           }`}
                         >
@@ -987,7 +984,6 @@ export function ProjectExhibitionSection({
                 </>
               ) : (
                 <div className="flex-1 flex flex-col items-center justify-center text-center py-8 px-4 gap-6">
-                  {/* Miniature 3D Book Cover Plate */}
                   <div
                     style={{
                       backgroundColor: focusedProject.coverColor,
@@ -997,31 +993,31 @@ export function ProjectExhibitionSection({
                       backgroundSize: 'cover',
                       backgroundPosition: 'center',
                     }}
-                    className="relative w-44 aspect-[3/4] rounded-r-lg rounded-l-[2px] p-4 flex flex-col justify-between text-white text-left shadow-xl border border-white/15"
+                    className="relative w-44 aspect-[3/4] rounded-r-lg rounded-l-[2px] p-4 flex flex-col justify-between text-[#f4efe8] text-left shadow-xl border border-[#f4efe8]/15"
                   >
                     <div
                       aria-hidden="true"
-                      className="absolute inset-y-0 left-0 w-3 bg-gradient-to-r from-black/50 via-white/15 to-transparent"
+                      className="absolute inset-y-0 left-0 w-3 bg-gradient-to-r from-[#000]/50 via-[#f4efe8]/15 to-transparent"
                     />
-                    <span className="relative font-mono text-[9px] uppercase tracking-widest text-blue-400 pl-1.5">
+                    <span className="relative font-mono text-[9px] uppercase tracking-widest text-[#ffb347] pl-1.5">
                       {focusedProject.category}
                     </span>
                     <div className="relative pl-1.5">
                       <p className="font-display text-lg font-bold leading-snug">
                         {focusedProject.title}
                       </p>
-                      <p className="font-mono text-[10px] text-white/70 mt-1">
+                      <p className="font-mono text-[10px] text-[#f4efe8]/75 mt-1">
                         {focusedProject.creatorName}
                       </p>
                     </div>
                   </div>
 
                   <div className="space-y-1.5 max-w-xs">
-                    <div className="inline-flex items-center gap-1.5 font-mono text-[10.5px] uppercase tracking-wider text-[#141414]/60">
-                      <ImageIcon className="w-3.5 h-3.5" aria-hidden="true" />
+                    <div className="inline-flex items-center gap-1.5 font-mono text-[10.5px] uppercase tracking-wider text-[#f4efe8]/65">
+                      <ImageIcon className="w-3.5 h-3.5 text-[#ffb347]" aria-hidden="true" />
                       No Screenshots Uploaded Yet
                     </div>
-                    <p className="text-xs text-[#141414]/55 leading-relaxed">
+                    <p className="text-xs text-[#f4efe8]/60 leading-relaxed">
                       Project screenshots and demo videos added through the project portal will display in this gallery.
                     </p>
                   </div>
@@ -1029,12 +1025,12 @@ export function ProjectExhibitionSection({
               )}
 
               {focusedProject.videoUrl && (
-                <div className="pt-2 border-t border-black/10">
+                <div className="pt-2 border-t border-[#f4efe8]/12">
                   <a
                     href={focusedProject.videoUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-2 font-mono text-xs font-semibold text-blue-600 hover:underline"
+                    className="inline-flex items-center gap-2 font-mono text-xs font-semibold text-[#ffb347] hover:underline"
                   >
                     Watch Project Demo Video →
                     <ExternalLink className="w-3.5 h-3.5" />
@@ -1043,42 +1039,41 @@ export function ProjectExhibitionSection({
               )}
             </div>
 
-            {/* Right Column: Project Metadata & Actions */}
             <div className="p-6 sm:p-8 flex flex-col justify-between gap-6">
               <div className="space-y-4">
-                <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-blue-600 pr-8">
+                <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-[#ffb347] pr-8">
                   {focusedProject.category} • {focusedProject.year}
                 </p>
 
                 <h3
                   id="focused-project-title"
-                  className="text-3xl sm:text-4xl font-bold tracking-tight text-[#141414] leading-[1.08]"
+                  className="text-3xl sm:text-4xl font-bold tracking-tight text-[#f4efe8] leading-[1.08]"
                 >
                   {focusedProject.title}
                 </h3>
 
-                <p className="font-mono text-xs text-[#141414]/65">
-                  <span className="font-semibold text-[#141414]">
+                <p className="font-mono text-xs text-[#f4efe8]/65">
+                  <span className="font-semibold text-[#f4efe8]">
                     {focusedProject.creatorName}
                   </span>{' '}
                   · {focusedProject.branch}
                 </p>
 
-                <p className="text-sm sm:text-base text-[#141414]/75 leading-relaxed pt-1">
+                <p className="text-sm sm:text-base text-[#f4efe8]/75 leading-relaxed pt-1">
                   {focusedProject.summary}
                 </p>
 
                 {focusedProject.technologies &&
                   focusedProject.technologies.length > 0 && (
                     <div className="pt-2">
-                      <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#141414]/50 mb-2">
+                      <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#f4efe8]/55 mb-2">
                         Technologies
                       </p>
                       <div className="flex flex-wrap gap-1.5">
                         {focusedProject.technologies.map((tech) => (
                           <span
                             key={tech}
-                            className="font-mono text-[11px] px-2.5 py-1 rounded-md bg-[#ECE8E0] text-[#141414] border border-black/8"
+                            className="font-mono text-[11px] px-2.5 py-1 rounded-md bg-[#000]/60 text-[#f4efe8] border border-[#f4efe8]/15"
                           >
                             {tech}
                           </span>
@@ -1088,13 +1083,13 @@ export function ProjectExhibitionSection({
                   )}
               </div>
 
-              <div className="pt-5 border-t border-black/10 flex flex-wrap items-center justify-between gap-3">
+              <div className="pt-5 border-t border-[#f4efe8]/12 flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-2.5">
                   <a
                     href={focusedProject.githubUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-2 rounded-full bg-[#141414] hover:bg-blue-600 text-white text-xs font-medium px-5 py-2.5 transition-colors"
+                    className="inline-flex items-center gap-2 rounded-full bg-[#ffb347] hover:brightness-105 text-[#0c0704] text-xs font-semibold px-5 py-2.5 transition-all"
                   >
                     View on GitHub
                     <ExternalLink className="w-3.5 h-3.5" />
@@ -1105,7 +1100,7 @@ export function ProjectExhibitionSection({
                       href={focusedProject.demoUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-2 rounded-full bg-white hover:bg-[#ECE8E0] text-[#141414] border border-black/12 text-xs font-medium px-4 py-2.5 transition-colors"
+                      className="inline-flex items-center gap-2 rounded-full bg-[#000]/65 hover:border-[#ffb347] hover:text-[#ffb347] text-[#f4efe8] border border-[#f4efe8]/20 text-xs font-medium px-4 py-2.5 transition-colors"
                     >
                       Live Demo
                       <ExternalLink className="w-3.5 h-3.5" />
@@ -1118,7 +1113,7 @@ export function ProjectExhibitionSection({
                     type="button"
                     onClick={() => cycleFocused(-1)}
                     aria-label="Previous project"
-                    className="w-9 h-9 rounded-full bg-white hover:bg-[#ECE8E0] border border-black/12 flex items-center justify-center text-[#141414] cursor-pointer transition-colors"
+                    className="w-9 h-9 rounded-full bg-[#000]/65 hover:bg-[#ffb347] hover:text-[#0c0704] border border-[#f4efe8]/20 flex items-center justify-center text-[#f4efe8] cursor-pointer transition-colors"
                   >
                     <ChevronLeft className="w-4 h-4" />
                   </button>
@@ -1126,7 +1121,7 @@ export function ProjectExhibitionSection({
                     type="button"
                     onClick={() => cycleFocused(1)}
                     aria-label="Next project"
-                    className="w-9 h-9 rounded-full bg-white hover:bg-[#ECE8E0] border border-black/12 flex items-center justify-center text-[#141414] cursor-pointer transition-colors"
+                    className="w-9 h-9 rounded-full bg-[#000]/65 hover:bg-[#ffb347] hover:text-[#0c0704] border border-[#f4efe8]/20 flex items-center justify-center text-[#f4efe8] cursor-pointer transition-colors"
                   >
                     <ChevronRight className="w-4 h-4" />
                   </button>
@@ -1135,13 +1130,12 @@ export function ProjectExhibitionSection({
             </div>
           </div>
 
-          {/* Full-Resolution Screenshot Lightbox */}
           {lightboxOpen && focusedShots[shotIndex] && (
             <div
               role="dialog"
               aria-modal="true"
               aria-label="Full-resolution project screenshot"
-              className="fixed inset-0 z-[120] bg-black/90 flex items-center justify-center p-4 sm:p-10"
+              className="fixed inset-0 z-[120] bg-[#000]/92 flex items-center justify-center p-4 sm:p-10"
               onClick={(e) => {
                 if (e.target === e.currentTarget) setLightboxOpen(false);
               }}
@@ -1150,7 +1144,7 @@ export function ProjectExhibitionSection({
                 type="button"
                 onClick={() => setLightboxOpen(false)}
                 aria-label="Close lightbox"
-                className="absolute top-5 right-5 w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer"
+                className="absolute top-5 right-5 w-10 h-10 rounded-full bg-[#ffb347] hover:brightness-105 text-[#0c0704] flex items-center justify-center cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>

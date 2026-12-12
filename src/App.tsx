@@ -24,6 +24,7 @@ export function App() {
   const [adminOpen, setAdminOpen] = useState(false);
   const [focusExhibitId, setFocusExhibitId] = useState<string | null>(null);
   const [user, setUser] = useState<SessionUser | null>(null);
+  const [navVisible, setNavVisible] = useState(false);
   const canEdit = isStaff(user);
 
   useEffect(() => {
@@ -75,14 +76,15 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen bg-white text-[#141414] overflow-x-clip">
+    <div className="min-h-screen bg-page-about text-[#f4efe8] overflow-x-clip">
       <Navbar
         memberUsername={user?.name ?? null}
         onOpenPortal={openAccount}
+        visible={navVisible}
       />
 
       <main>
-        <HeroAboutScroll />
+        <HeroAboutScroll onNavbarVisibleChange={setNavVisible} />
         <MissionSection />
         <EventsSection events={events} />
         <TeamArchiveSection />

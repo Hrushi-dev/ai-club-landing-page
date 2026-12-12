@@ -8,13 +8,10 @@ import {
 import { CLUB_LEADERSHIP, TEAM_BOOKS } from '../data/team';
 import { DOMAINS } from '../data/club';
 import { CursorTrail } from './CursorTrail';
-import { HeroRobot } from './HeroRobot';
+import { NeuralNetworkCanvas } from './NeuralNetworkCanvas';
 import { TeamConstellation } from './TeamConstellation';
 
-// The hand video plays once and holds on the frame where it cradles the club logo.
-const HAND_HOLD_SECONDS = 4.5;
-
-const ACCENT = '#3B82F6';
+const ACCENT = '#ffb347';
 
 const CORE_TEAMS = TEAM_BOOKS.filter((b) => b.name !== "President's Archive");
 const MEMBER_COUNT = new Set([
@@ -63,9 +60,6 @@ function CountStat({ value, label, start }: { value: number | string; label: str
   );
 }
 
-const HERO_VIDEO_URL =
-  'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260508_215831_c6a8989c-d716-4d8d-8745-e972a2eec711.mp4';
-
 const MORPH_GLYPHS = '.:;-~=+*!?#%@';
 
 interface LogoBox {
@@ -101,31 +95,31 @@ function getLogoLayout(width: number, height: number): LogoLayout {
   const isMobile = width < 768;
 
   if (isMobile) {
-    const ramW = Math.min(width * 0.56, 220);
+    const ramW = Math.min(width * 0.5, 190);
     const ramH = ramW * (RAMAIAH_LOGO.srcH / RAMAIAH_LOGO.srcW);
-    const clubW = Math.min(width * 0.62, height * 0.3, 260);
+    const clubW = Math.min(width * 0.5, height * 0.22, 210);
     const clubH = clubW * (AI_CLUB_LOGO.srcH / AI_CLUB_LOGO.srcW);
 
     return {
       ramaiah: {
         x: width - ramW - 16,
-        y: 132,
+        y: 120,
         w: ramW,
         h: ramH,
       },
       club: {
         x: (width - clubW) / 2,
-        y: Math.max(height * 0.37 - clubH / 2, 212),
+        y: Math.max(height * 0.27 - clubH / 2, 160),
         w: clubW,
         h: clubH,
       },
     };
   }
 
-  // Desktop: the hand and club logo on the left, the headline column on the right, Ramaiah mark in the top-right corner.
+  // Desktop: club ASCII/logo on the left over the dimmed neural network, headline column on the right, Ramaiah mark top-right.
   const ramW = Math.min(width * 0.17, 220);
   const ramH = ramW * (RAMAIAH_LOGO.srcH / RAMAIAH_LOGO.srcW);
-  const clubW = Math.min(width * 0.24, height * 0.44, 340);
+  const clubW = Math.min(width * 0.28, height * 0.5, 380);
   const clubH = clubW * (AI_CLUB_LOGO.srcH / AI_CLUB_LOGO.srcW);
 
   return {
@@ -136,8 +130,8 @@ function getLogoLayout(width: number, height: number): LogoLayout {
       h: ramH,
     },
     club: {
-      x: width * 0.4 - clubW / 2,
-      y: (height - clubH) / 2 + 20,
+      x: width * 0.27 - clubW / 2,
+      y: (height - clubH) / 2 + 24,
       w: clubW,
       h: clubH,
     },
@@ -225,79 +219,70 @@ function buildGridParticles(
   return particles;
 }
 
-export function HeroAboutScroll() {
+interface HeroAboutScrollProps {
+  onNavbarVisibleChange?: (visible: boolean) => void;
+}
+
+const NN_END_P = 0.78;
+const HERO_TRIGGER_P = 0.75;
+
+export function HeroAboutScroll({ onNavbarVisibleChange }: HeroAboutScrollProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const ramaiahImgRef = useRef<HTMLImageElement>(null);
   const clubImgRef = useRef<HTMLImageElement>(null);
-  const videoRef = useRef<HTMLVideoElement>(null);
   const targetProgressRef = useRef(0);
+  const nnProgressRef = useRef(0);
+  const nnVisibleRef = useRef(true);
+  const heroActiveRef = useRef(false);
   const startTimeRef = useRef<number>(0);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [isResolved, setIsResolved] = useState(false);
   const [isIntroDone, setIsIntroDone] = useState(false);
-  const [isRobotIn, setIsRobotIn] = useState(false);
   const [layout, setLayout] = useState<LogoLayout>(() =>
     typeof window !== 'undefined'
       ? getLogoLayout(window.innerWidth, window.innerHeight)
       : getLogoLayout(1280, 800),
   );
 
-  const playHandOnce = useCallback(() => {
-    const video = videoRef.current;
-    if (!video) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      video.currentTime = HAND_HOLD_SECONDS;
-      setIsRobotIn(true);
-      return;
-    }
-    setIsRobotIn(false);
-    video.currentTime = 0;
-    void video.play().catch(() => {});
-  }, []);
-
   const replayTransition = useCallback(() => {
     startTimeRef.current = performance.now();
     setIsResolved(false);
-    playHandOnce();
-  }, [playHandOnce]);
-
-  // Stop the hand on its "holding" pose instead of looping
-  useEffect(() => {
-    const video = videoRef.current;
-    if (!video) return;
-    let rafId = 0;
-    const watch = () => {
-      if (video.currentTime >= HAND_HOLD_SECONDS) {
-        video.pause();
-        video.currentTime = HAND_HOLD_SECONDS;
-        setIsRobotIn(true);
-        rafId = 0;
-        return;
-      }
-      rafId = window.requestAnimationFrame(watch);
-    };
-    const onPlay = () => {
-      if (!rafId) rafId = window.requestAnimationFrame(watch);
-    };
-    video.addEventListener('play', onPlay);
-    if (video.readyState >= 1) playHandOnce();
-    else video.addEventListener('loadedmetadata', playHandOnce, { once: true });
-    return () => {
-      video.removeEventListener('play', onPlay);
-      video.removeEventListener('loadedmetadata', playHandOnce);
-      if (rafId) window.cancelAnimationFrame(rafId);
-    };
-  }, [playHandOnce]);
-
-  // Reveal the headline and card once the logos have mostly formed
-  useEffect(() => {
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const id = window.setTimeout(() => setIsIntroDone(true), reduced ? 0 : 1500);
-    return () => window.clearTimeout(id);
   }, []);
 
-  // Track scroll progress within the 400vh sticky container
+  const skipIntro = useCallback(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const totalScrollable = Math.max(1, el.offsetHeight - window.innerHeight);
+    const targetTop = el.offsetTop + totalScrollable * (NN_END_P + 0.01);
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: targetTop, behavior: reduced ? 'auto' : 'smooth' });
+  }, []);
+
+  const nnP = clamp01(scrollProgress / NN_END_P);
+  const heroActive = scrollProgress >= HERO_TRIGGER_P;
+
+  // Reveal the headline and card once the logos start crystallizing after the NN finishes
+  useEffect(() => {
+    if (!heroActive) {
+      setIsIntroDone(false);
+      return;
+    }
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) {
+      setIsIntroDone(true);
+      return;
+    }
+    const id = window.setTimeout(() => setIsIntroDone(true), 700);
+    return () => window.clearTimeout(id);
+  }, [heroActive]);
+
+  // Notify parent when the NN fly-through finishes so Navbar reveals cleanly
+  useEffect(() => {
+    onNavbarVisibleChange?.(heroActive);
+  }, [heroActive, onNavbarVisibleChange]);
+
+  // Track scroll progress within the 1000vh sticky container
   useEffect(() => {
     const updateScroll = () => {
       const el = containerRef.current;
@@ -306,6 +291,12 @@ export function HeroAboutScroll() {
       const totalScrollable = Math.max(1, el.offsetHeight - window.innerHeight);
       const raw = Math.min(1, Math.max(0, -rect.top / totalScrollable));
       targetProgressRef.current = raw;
+      nnProgressRef.current = clamp01(raw / NN_END_P);
+      const nextHeroActive = raw >= HERO_TRIGGER_P;
+      if (nextHeroActive && !heroActiveRef.current) {
+        startTimeRef.current = performance.now();
+      }
+      heroActiveRef.current = nextHeroActive;
       setScrollProgress(raw);
     };
 
@@ -425,10 +416,20 @@ export function HeroAboutScroll() {
       ctx.clearRect(0, 0, width, height);
 
       const p = targetProgressRef.current;
-      const scatterT = clamp01((p - 0.28) / 0.14);
-      const globalFade = Math.max(0, 1 - scatterT);
+      const active = reducedMotion || heroActiveRef.current;
+      const heroIn = reducedMotion ? 1 : smootherstep(HERO_TRIGGER_P, NN_END_P, p);
+      const scatterT = clamp01((p - 0.86) / 0.07);
+      const globalFade = active ? Math.max(0, heroIn * (1 - scatterT)) : 0;
 
-      const elapsed = reducedMotion ? 10 : Math.max(0, (now - startTimeRef.current) / 1000);
+      if (!active || globalFade <= 0.005) {
+        applySharpLogoStyle(ramaiahImgRef.current, 0, 0, 0);
+        applySharpLogoStyle(clubImgRef.current, 0, 0, 0);
+        rafId = window.requestAnimationFrame(tick);
+        return;
+      }
+
+      const startedAt = startTimeRef.current || now;
+      const elapsed = reducedMotion ? 10 : Math.max(0, (now - startedAt) / 1000);
       // Phase 2: 1.05s -> 2.45s organic center-out crystallization from ASCII to sharp PNG
       const resolveT = reducedMotion ? 1 : smootherstep(1.05, 2.45, elapsed);
       const ramResolveT = reducedMotion ? 1 : smootherstep(0.95, 2.25, elapsed);
@@ -449,7 +450,7 @@ export function HeroAboutScroll() {
         resolveT,
         globalFade,
         scatterT,
-        'saturate(1.25) brightness(1.1) drop-shadow(0 0 24px rgba(120,110,255,0.25))',
+        'saturate(1.15) brightness(1.05) drop-shadow(0 0 24px rgba(255,179,71,0.28))',
       );
 
       if (globalFade > 0.01 && particles.length > 0) {
@@ -525,7 +526,7 @@ export function HeroAboutScroll() {
             }
           }
 
-          ctx.fillStyle = onWaveEdge ? '#60a5fa' : '#d4d4d8';
+          ctx.fillStyle = onWaveEdge ? '#ffb347' : '#f4efe8';
           ctx.globalAlpha = pt.alpha * effectiveAlpha;
           ctx.fillText(ch, pt.x, pt.y);
         }
@@ -538,6 +539,7 @@ export function HeroAboutScroll() {
     const observer = new IntersectionObserver(
       (entries) => {
         const nextVisible = entries[0]?.isIntersecting ?? true;
+        nnVisibleRef.current = nextVisible;
         if (nextVisible && !isVisible) {
           isVisible = true;
           if (!rafId) rafId = window.requestAnimationFrame(tick);
@@ -569,13 +571,29 @@ export function HeroAboutScroll() {
     };
   }, []);
 
-  // State B (0.66..0.86): the hand dissolves into the dark "impact" statement
-  const aboutT = smootherstep(0.34, 0.48, scrollProgress);
-  const veilOpacity = smootherstep(0.3, 0.44, scrollProgress);
-  const heroHintOpacity = Math.max(0, 1 - scrollProgress / 0.14);
-  const stateAOpacity = 1 - smootherstep(0.28, 0.4, scrollProgress);
-  const videoScale = 1 + Math.min(1, scrollProgress / 0.5) * 0.08;
-  const videoOpacity = Math.max(0, 1 - smootherstep(0.3, 0.44, scrollProgress));
+  // NN fly-through (0..0.78) -> Hero State A plateau (0.78..0.86) -> State B About (0.89..1.0)
+  const nnOpacity =
+    (1 - smootherstep(HERO_TRIGGER_P, NN_END_P + 0.02, scrollProgress) * 0.68) *
+    (1 - smootherstep(0.86, 0.93, scrollProgress));
+  const nnCaption =
+    nnP < 0.14
+      ? 'It starts with one'
+      : nnP < 0.38
+        ? 'It reaches out'
+        : nnP < 0.62
+          ? 'Connections form'
+          : nnP < 0.86
+            ? 'A network thinks'
+            : '';
+  const nnHintOpacity = 1 - smootherstep(0, 0.035, nnP);
+
+  const heroFadeIn = smootherstep(HERO_TRIGGER_P, NN_END_P, scrollProgress);
+  const stateAOpacity = heroFadeIn * (1 - smootherstep(0.86, 0.91, scrollProgress));
+  const heroHintOpacity =
+    smootherstep(HERO_TRIGGER_P + 0.02, NN_END_P + 0.01, scrollProgress) *
+    (1 - smootherstep(0.83, 0.88, scrollProgress));
+  const aboutT = smootherstep(0.89, 0.96, scrollProgress);
+  const veilOpacity = smootherstep(0.87, 0.94, scrollProgress);
   const introClass = isIntroDone
     ? 'opacity-100 translate-y-0'
     : 'opacity-0 translate-y-4';
@@ -584,74 +602,67 @@ export function HeroAboutScroll() {
     <section
       id="top"
       ref={containerRef}
-      aria-label="RUAS AI Club Hero and About"
-      className="relative h-[240vh] w-full bg-[#0A0A0B] text-white"
+      aria-label="RUAS AI Club Neural Network Intro, Hero and About"
+      className="relative h-[1000vh] w-full bg-[#010208] text-[#f4efe8]"
     >
       {/* Anchor positioned so clicking #about lands cleanly in State B */}
-      <div id="about" className="absolute top-[50%] left-0 w-px h-px pointer-events-none" />
+      <div id="about" className="absolute top-[94%] left-0 w-px h-px pointer-events-none" />
 
-      <div className="sticky top-0 h-screen w-full overflow-hidden bg-[#0A0A0B]">
-        {/* Robotic hand: the hero's centrepiece, shown as a pale sculpture on black */}
-        <div
-          className="absolute inset-0 md:left-[14%] md:right-[34%] pointer-events-none z-[6] mix-blend-screen [mask-image:radial-gradient(ellipse_52%_58%_at_50%_52%,black_55%,transparent_100%)]"
-          style={{ opacity: videoOpacity }}
-        >
-          <video
-            ref={videoRef}
-            muted
-            playsInline
-            preload="auto"
-            src={HERO_VIDEO_URL}
-            style={{ transform: `scale(${videoScale.toFixed(4)})` }}
-            className="absolute inset-0 w-full h-full object-cover invert hue-rotate-180 contrast-[1.15] brightness-[0.92] will-change-transform"
-          />
-          {/* Edges fade out through the mask on this wrapper (it is screen-blended, so overlays would not darken) */}
-        </div>
-
+      <div className="sticky top-0 h-screen w-full overflow-hidden bg-[#010208]">
+        {/* Top NN scroll progress hairline */}
         <div
           aria-hidden="true"
-          style={{ opacity: videoOpacity }}
-          className="md:hidden absolute inset-x-0 bottom-0 h-[62%] z-[7] pointer-events-none bg-gradient-to-b from-transparent via-[#0A0A0B]/85 to-[#0A0A0B]"
+          style={{
+            transform: `scaleX(${nnP.toFixed(4)})`,
+            opacity: scrollProgress < NN_END_P + 0.02 ? 1 : 0,
+          }}
+          className="fixed left-0 right-0 top-0 h-[2px] origin-left z-50 pointer-events-none bg-[linear-gradient(90deg,#4d86ff,#ffa24a)] transition-opacity duration-300"
         />
 
-        {/* 3D robot (head follows the cursor) */}
-        <div
-          data-robot-slot
-          style={{ opacity: videoOpacity }}
-          className="absolute inset-y-0 left-0 w-[48%] z-[5] hidden md:block pointer-events-none [mask-image:linear-gradient(to_right,black_62%,transparent_96%)]"
-        >
-          <div
-            className={`w-full h-full transition-all duration-[1100ms] ease-[cubic-bezier(0.2,0.8,0.2,1)] ${
-              isRobotIn ? 'opacity-100 translate-y-[9%]' : 'opacity-0 translate-y-[24%]'
-            }`}
+        {/* Skip intro button visible only during the NN fly-through */}
+        {nnP < 0.9 && (
+          <button
+            type="button"
+            onClick={skipIntro}
+            className="fixed left-[5vw] top-[max(16px,env(safe-area-inset-top,16px))] z-50 rounded-full border border-white/15 bg-[#080c18]/70 backdrop-blur-md px-3.5 py-2 text-[12px] text-[#eaeef8] hover:border-white/40 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8fb0ff]"
           >
-            <div className="relative w-full h-full origin-bottom scale-[0.9] -translate-x-[16%]">
-              <HeroRobot className="block w-full h-full" />
-              {/* Ramaiah University badge on the robot's chest */}
-              <img
-                src="/ramaiah-logo-on-dark.png"
-                alt=""
-                draggable={false}
-                className="absolute left-1/2 top-[42%] w-[15%] -translate-x-1/2 -translate-y-1/2 select-none opacity-90 [filter:drop-shadow(0_1px_1px_rgba(0,0,0,0.8))]"
-              />
-            </div>
-          </div>
+            Skip intro
+          </button>
+        )}
+
+        {/* Cinematic Three.js Neural Network fly-through */}
+        <NeuralNetworkCanvas
+          progressRef={nnProgressRef}
+          isVisibleRef={nnVisibleRef}
+          opacity={nnOpacity}
+        />
+
+        {/* NN narrative captions */}
+        <div
+          aria-live="polite"
+          style={{ opacity: nnCaption ? 1 : 0 }}
+          className="absolute left-[6vw] bottom-[10vh] max-w-[88vw] z-[15] pointer-events-none transition-opacity duration-700"
+        >
+          <p className="font-['Instrument_Serif',Georgia,serif] text-[clamp(34px,6vw,76px)] leading-none tracking-[-0.015em] text-[#eaeef8] [text-shadow:0_0_30px_#010208]">
+            {nnCaption}
+          </p>
         </div>
 
-        {/* Fine grid floor, gives depth without glow effects */}
+        {/* NN early scroll cue */}
         <div
-          aria-hidden="true"
-          style={{ opacity: videoOpacity * 0.5 }}
-          className="absolute inset-0 pointer-events-none bg-[linear-gradient(rgba(255,255,255,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.05)_1px,transparent_1px)] bg-[size:64px_64px] [mask-image:linear-gradient(to_top,black,transparent_55%)]"
-        />
+          style={{ opacity: nnHintOpacity }}
+          className="absolute left-0 right-0 bottom-[max(2.2vh,16px)] z-[15] text-center text-[12px] text-[#8d97ad] pointer-events-none transition-opacity duration-300"
+        >
+          Scroll to explore
+        </div>
 
         <div
           aria-hidden="true"
           style={{ opacity: veilOpacity }}
-          className="absolute inset-0 bg-[#0A0A0B] pointer-events-none"
+          className="absolute inset-0 bg-page-about pointer-events-none z-[12]"
         />
 
-        {/* Dark halo behind the club logo: the glass mark is designed for a dark ground */}
+        {/* Dark halo behind the club logo */}
         <div
           aria-hidden="true"
           style={{
@@ -659,13 +670,13 @@ export function HeroAboutScroll() {
             top: `${layout.club.y - layout.club.h * 0.3}px`,
             width: `${layout.club.w * 1.44}px`,
             height: `${layout.club.h * 1.6}px`,
-            opacity: videoOpacity * (isIntroDone ? 1 : 0),
+            opacity: stateAOpacity * (isIntroDone ? 1 : 0),
           }}
-          className="absolute z-[8] pointer-events-none rounded-full bg-[radial-gradient(closest-side,rgba(10,10,11,0.96)_55%,rgba(10,10,11,0.75)_72%,transparent)] transition-opacity duration-700"
+          className="absolute z-[13] pointer-events-none rounded-full bg-[radial-gradient(closest-side,rgba(1,2,8,0.92)_55%,rgba(1,2,8,0.65)_74%,transparent)] transition-opacity duration-700"
         />
 
         {/* Sharp Logo Layer (exact pixel lock to ASCII grid boxes) */}
-        <div aria-hidden="true" className="absolute inset-0 pointer-events-none z-[9]">
+        <div aria-hidden="true" className="absolute inset-0 pointer-events-none z-[14]">
           <img
             ref={ramaiahImgRef}
             src="/ramaiah-naac.webp"
@@ -696,12 +707,12 @@ export function HeroAboutScroll() {
           />
         </div>
 
-        <CursorTrail className="z-[11]" />
+        <CursorTrail className="z-[16]" />
 
         <canvas
           ref={canvasRef}
           aria-label="Interactive ASCII art transitioning into Ramaiah University of Applied Sciences and AI Club logos"
-          className="absolute inset-0 w-full h-full pointer-events-none z-10"
+          className="absolute inset-0 w-full h-full pointer-events-none z-[17]"
         />
 
         {/* State A: recruiting strip, headline and announcement card */}
@@ -722,25 +733,25 @@ export function HeroAboutScroll() {
               Recruiting
             </span>
             <span aria-hidden="true" className="hidden sm:inline h-3.5 w-px bg-white/25" />
-            <span className="text-white/75">Any faculty, any year. No AI experience needed.</span>
+            <span className="text-[#f4efe8]/80">Any faculty, any year. No AI experience needed.</span>
             <a
               href="#join"
-              className="font-semibold text-white underline decoration-2 underline-offset-4 hover:decoration-blue-500"
+              className="font-semibold text-[#f4efe8] underline decoration-2 underline-offset-4 hover:text-[#ffb347]"
               style={{ textDecorationColor: ACCENT }}
             >
               Apply now
             </a>
           </p>
 
-          <div className="absolute inset-x-0 bottom-24 sm:bottom-auto sm:top-[50%] md:top-[54%] sm:-translate-y-1/2 px-5 sm:px-0 md:left-[56%] md:right-[5%] sm:left-[8%] sm:right-[8%]">
+          <div className="absolute inset-x-0 bottom-20 sm:bottom-auto sm:top-[50%] md:top-[54%] sm:-translate-y-1/2 px-5 sm:px-0 md:left-[54%] md:right-[5%] sm:left-[8%] sm:right-[8%]">
             <div className={`transition-all duration-700 delay-150 ${introClass}`}>
               <h1 className="font-display font-extrabold tracking-[-0.035em] leading-[0.98] text-[28px] sm:text-[42px] md:text-[36px] lg:text-[44px] xl:text-[54px]">
-                <span className="block whitespace-nowrap text-white/90">Learn. Build. Belong</span>
+                <span className="block whitespace-nowrap text-[#f4efe8]">Learn. Build. Belong</span>
                 <span className="block">
                   <span style={{ color: ACCENT }}>AI</span> Club
                 </span>
               </h1>
-              <p className="mt-3 sm:mt-4 text-[14px] sm:text-[17px] italic font-medium text-white/85">
+              <p className="mt-3 sm:mt-4 text-[14px] sm:text-[17px] italic font-medium text-[#f4efe8]/85">
                 Student-run AI community at Ramaiah University of Applied Sciences
               </p>
             </div>
@@ -754,30 +765,30 @@ export function HeroAboutScroll() {
                 className="absolute inset-0 translate-x-2 translate-y-2 rounded-[3px]"
                 style={{ backgroundColor: ACCENT }}
               />
-              <div className="relative rounded-[3px] border border-white/12 bg-[#111214] px-5 py-4 sm:px-6 sm:py-5">
+              <div className="relative rounded-[3px] border border-[#f4efe8]/15 bg-[#0c0704] px-5 py-4 sm:px-6 sm:py-5">
                 <p
                   className="font-mono text-[10px] font-semibold uppercase tracking-[0.26em]"
                   style={{ color: ACCENT }}
                 >
                   Now open · core team applications
                 </p>
-                <p className="mt-1.5 font-display text-[19px] sm:text-[22px] font-bold tracking-tight">
+                <p className="mt-1.5 font-display text-[19px] sm:text-[22px] font-bold tracking-tight text-[#f4efe8]">
                   Join the RUAS AI Club
                 </p>
-                <p className="mt-1 text-[13px] sm:text-[14px] text-white/65">
+                <p className="mt-1 text-[13px] sm:text-[14px] text-[#f4efe8]/70">
                   Technical, Events, Marketing, Design and Media teams.
                 </p>
                 <div className="mt-4 flex flex-wrap items-center gap-4">
                   <a
                     href="#join"
-                    className="inline-flex items-center rounded-[3px] px-4 py-2.5 text-[13px] font-semibold text-white transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                    className="inline-flex items-center rounded-[3px] px-4 py-2.5 text-[13px] font-semibold text-[#0c0704] transition-transform hover:-translate-y-0.5 hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f4efe8]"
                     style={{ backgroundColor: ACCENT }}
                   >
                     Apply to join
                   </a>
                   <a
                     href="#events"
-                    className="text-[13px] font-semibold text-white underline underline-offset-4 decoration-white/40 hover:decoration-white"
+                    className="text-[13px] font-semibold text-[#f4efe8] underline underline-offset-4 decoration-[#f4efe8]/40 hover:text-[#ffb347] hover:decoration-[#ffb347]"
                   >
                     See upcoming events
                   </a>
@@ -796,21 +807,21 @@ export function HeroAboutScroll() {
           className="absolute bottom-6 left-0 right-0 z-20 flex flex-col items-center gap-2"
         >
           <div className="flex items-center gap-2">
-            <span className="font-mono text-[10.5px] uppercase tracking-[0.22em] text-white/55 pointer-events-none">
+            <span className="font-mono text-[10.5px] uppercase tracking-[0.22em] text-[#f4efe8]/60 pointer-events-none">
               Scroll to explore
             </span>
             {isResolved && (
               <button
                 type="button"
                 onClick={replayTransition}
-                className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-white/55 hover:text-white px-2 py-1 rounded transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-[#f4efe8]/65 hover:text-[#ffb347] px-2 py-1 rounded transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffb347]"
               >
                 <RotateCcw className="w-3 h-3" aria-hidden="true" />
                 Replay
               </button>
             )}
           </div>
-          <ArrowDown className="w-4 h-4 text-white/50 animate-bounce pointer-events-none" aria-hidden="true" />
+          <ArrowDown className="w-4 h-4 text-[#f4efe8]/55 animate-bounce pointer-events-none" aria-hidden="true" />
         </div>
 
         {/* State B: impact statement + team network */}
@@ -860,13 +871,13 @@ export function HeroAboutScroll() {
               </dl>
 
               <div
-                className="mt-9 flex flex-col sm:flex-row sm:items-end gap-6 border-t border-white/10 pt-7"
+                className="mt-9 flex flex-col sm:flex-row sm:items-end gap-6 border-t border-[#f4efe8]/12 pt-7"
                 style={{
                   opacity: clamp01((aboutT - 0.45) / 0.4),
                   transform: `translateY(${((1 - clamp01((aboutT - 0.45) / 0.4)) * 16).toFixed(1)}px)`,
                 }}
               >
-                <p className="text-[15px] sm:text-base text-white/65 leading-relaxed max-w-xl">
+                <p className="text-[15px] sm:text-base text-[#f4efe8]/70 leading-relaxed max-w-xl">
                   The RUAS AI Club brings together engineers, researchers and designers to study
                   modern machine learning, ship open-source systems, and host hands-on build
                   sprints every semester.
@@ -874,14 +885,14 @@ export function HeroAboutScroll() {
                 <div className="flex flex-wrap items-center gap-3 shrink-0">
                   <a
                     href="#events"
-                    className="inline-flex items-center justify-center rounded-[3px] text-white text-sm font-semibold px-6 py-3 transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                    className="inline-flex items-center justify-center rounded-[3px] text-[#0c0704] text-sm font-semibold px-6 py-3 transition-transform hover:-translate-y-0.5 hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f4efe8]"
                     style={{ backgroundColor: ACCENT }}
                   >
                     Explore events →
                   </a>
                   <a
                     href="#team"
-                    className="inline-flex items-center justify-center rounded-[3px] text-white text-sm font-semibold px-6 py-3 border border-white/20 hover:border-white/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                    className="inline-flex items-center justify-center rounded-[3px] text-[#f4efe8] text-sm font-semibold px-6 py-3 border border-[#f4efe8]/25 hover:border-[#ffb347] hover:text-[#ffb347] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffb347]"
                   >
                     Meet the team
                   </a>
@@ -891,8 +902,8 @@ export function HeroAboutScroll() {
 
             {/* Team network: one dot per member, clustered by team */}
             <div className="hidden lg:block relative aspect-square max-h-[68vh] w-full">
-              <div aria-hidden="true" className="absolute inset-[6%] rounded-full border border-white/[0.06]" />
-              <div aria-hidden="true" className="absolute inset-[24%] rounded-full border border-dashed border-white/[0.06]" />
+              <div aria-hidden="true" className="absolute inset-[6%] rounded-full border border-[#f4efe8]/[0.08]" />
+              <div aria-hidden="true" className="absolute inset-[24%] rounded-full border border-dashed border-[#ffb347]/[0.12]" />
               <TeamConstellation
                 clusters={TEAM_CLUSTERS}
                 leaders={CLUB_LEADERSHIP.length}
@@ -900,7 +911,7 @@ export function HeroAboutScroll() {
                 accent={ACCENT}
                 className="absolute inset-0 w-full h-full"
               />
-              <p className="absolute bottom-0 left-0 right-0 text-center font-mono text-[10px] uppercase tracking-[0.2em] text-white/35">
+              <p className="absolute bottom-0 left-0 right-0 text-center font-mono text-[10px] uppercase tracking-[0.2em] text-[#f4efe8]/45">
                 President &amp; Vice President at the centre
               </p>
             </div>
@@ -909,9 +920,9 @@ export function HeroAboutScroll() {
           {/* Domains strip */}
           <div
             aria-hidden="true"
-            className="absolute bottom-0 inset-x-0 border-t border-white/10 py-4 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]"
+            className="absolute bottom-0 inset-x-0 border-t border-[#f4efe8]/12 py-4 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]"
           >
-            <div className="flex w-max gap-10 animate-[marquee_38s_linear_infinite] motion-reduce:animate-none font-mono text-[11px] uppercase tracking-[0.2em] text-white/45">
+            <div className="flex w-max gap-10 animate-[marquee_38s_linear_infinite] motion-reduce:animate-none font-mono text-[11px] uppercase tracking-[0.2em] text-[#f4efe8]/55">
               {[...DOMAINS, ...DOMAINS].map((d, i) => (
                 <span key={i} className="flex items-center gap-10 whitespace-nowrap">
                   {d}

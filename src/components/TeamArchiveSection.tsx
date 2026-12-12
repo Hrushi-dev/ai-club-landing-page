@@ -410,22 +410,9 @@ export function TeamArchiveSection() {
       id="team"
       ref={sectionRef}
       aria-labelledby="team-heading"
-      style={{ backgroundColor: '#ECE8E0', colorScheme: 'light' }}
-      className="relative w-full min-h-screen bg-[#ECE8E0] border-t border-black/10 py-16 sm:py-20 overflow-hidden flex flex-col justify-between select-none"
+      style={{ colorScheme: 'dark' }}
+      className="relative w-full min-h-screen bg-page-team text-[#f4efe8] border-t border-[#f4efe8]/12 py-16 sm:py-20 overflow-hidden flex flex-col justify-between select-none"
     >
-      {/* Full-Viewport Paper Grain Layer */}
-      <div
-        aria-hidden="true"
-        style={{
-          backgroundImage:
-            "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.45 0 0 0 0 0.42 0 0 0 0 0.38 0 0 0 0.22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E\")",
-          backgroundSize: '220px 220px',
-          mixBlendMode: 'multiply',
-          opacity: 0.6,
-        }}
-        className="absolute inset-0 pointer-events-none z-[1]"
-      />
-
       {/* Full-Bleed Vertical Halftone Columns Behind the Shelf */}
       <div
         aria-hidden="true"
@@ -435,7 +422,7 @@ export function TeamArchiveSection() {
           lineHeight: 1.0,
           letterSpacing: '0.02em',
           backgroundImage:
-            'radial-gradient(circle at 50% 50%, rgba(37,99,235,0.22) 0 36%, transparent 40%), linear-gradient(rgba(100,110,140,0.14), rgba(100,110,140,0.14))',
+            'radial-gradient(circle at 50% 50%, rgba(255,179,71,0.22) 0 36%, transparent 40%), linear-gradient(rgba(244,239,232,0.08), rgba(244,239,232,0.08))',
           backgroundSize: '3px 3px, 100% 100%',
           WebkitBackgroundClip: 'text',
           backgroundClip: 'text',
@@ -453,7 +440,7 @@ export function TeamArchiveSection() {
           lineHeight: 1.0,
           letterSpacing: '0.02em',
           backgroundImage:
-            'radial-gradient(circle at 50% 50%, rgba(37,99,235,0.22) 0 36%, transparent 40%), linear-gradient(rgba(100,110,140,0.14), rgba(100,110,140,0.14))',
+            'radial-gradient(circle at 50% 50%, rgba(255,179,71,0.22) 0 36%, transparent 40%), linear-gradient(rgba(244,239,232,0.08), rgba(244,239,232,0.08))',
           backgroundSize: '3px 3px, 100% 100%',
           WebkitBackgroundClip: 'text',
           backgroundClip: 'text',
@@ -466,14 +453,14 @@ export function TeamArchiveSection() {
 
       {/* Top Editorial Header */}
       <div className="relative z-10 max-w-7xl w-full mx-auto px-5 sm:px-10">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-black/10">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-[#f4efe8]/12">
           <div>
-            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-blue-600 mb-2">
+            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-[#ffb347] mb-2">
               03 / Core Team Archive
             </p>
             <h2
               id="team-heading"
-              className="text-3xl sm:text-5xl font-bold tracking-tight text-[#141414]"
+              className="text-3xl sm:text-5xl font-bold tracking-tight text-[#f4efe8]"
             >
               Six Volumes, Core Team
             </h2>
@@ -481,15 +468,15 @@ export function TeamArchiveSection() {
               {CLUB_LEADERSHIP.map((leader) => (
                 <span
                   key={leader.role}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-white/75 border border-black/10 px-3.5 py-1 font-mono text-[11px] text-[#141414]"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#0c0704]/85 border border-[#f4efe8]/15 px-3.5 py-1 font-mono text-[11px] text-[#f4efe8]"
                 >
-                  <span className="text-[#141414]/55 uppercase">{leader.role}:</span>
+                  <span className="text-[#f4efe8]/60 uppercase">{leader.role}:</span>
                   <span className="font-semibold">{leader.name}</span>
                 </span>
               ))}
             </div>
           </div>
-          <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#141414]/55">
+          <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#f4efe8]/60">
             Click, drag, or use arrows • Open center book
           </p>
         </div>
@@ -540,10 +527,10 @@ export function TeamArchiveSection() {
               {TEAM_BOOKS.map((book, v) => {
                 const isActive = v === activeDept;
                 const borderClass = isActive
-                  ? 'border-blue-500/80'
+                  ? 'border-[#ffb347]'
                   : book.isDark
-                    ? 'border-white/15'
-                    : 'border-black/15';
+                    ? 'border-[#f4efe8]/20'
+                    : 'border-[#0c0704]/25';
 
                 return (
                   <button
@@ -576,7 +563,7 @@ export function TeamArchiveSection() {
                     style={{
                       transformStyle: 'preserve-3d',
                     }}
-                    className="absolute w-0 h-0 border-0 p-0 bg-transparent cursor-pointer pointer-events-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                    className="absolute w-0 h-0 border-0 p-0 bg-transparent cursor-pointer pointer-events-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffb347]"
                   >
                     {/* 1. Book Spine */}
                     <div
@@ -595,13 +582,12 @@ export function TeamArchiveSection() {
                     >
                       <div className="w-full flex flex-col items-center gap-1.5">
                         <span
-                          className={`w-4/5 h-[2px] ${
-                            isActive
-                              ? 'bg-blue-500'
-                              : book.isDark
-                                ? 'bg-white/25'
-                                : 'bg-black/20'
-                          }`}
+                          className={`w-4/5 h-[2px] ${isActive
+                            ? 'bg-[#ffb347]'
+                            : book.isDark
+                              ? 'bg-[#f4efe8]/25'
+                              : 'bg-[#0c0704]/20'
+                            }`}
                         />
                         <span
                           style={{ color: book.mutedHex }}
@@ -621,20 +607,18 @@ export function TeamArchiveSection() {
                       <div className="w-full flex flex-col items-center gap-1.5">
                         <span
                           style={{ color: book.mutedHex }}
-                          className={`font-mono text-[7.5px] px-1 py-0.5 rounded-[2px] tracking-wider border ${
-                            book.isDark ? 'border-white/20' : 'border-black/20'
-                          }`}
+                          className={`font-mono text-[7.5px] px-1 py-0.5 rounded-[2px] tracking-wider border ${book.isDark ? 'border-white/20' : 'border-black/20'
+                            }`}
                         >
                           RUAS
                         </span>
                         <span
-                          className={`w-4/5 h-[2px] ${
-                            isActive
-                              ? 'bg-blue-500'
-                              : book.isDark
-                                ? 'bg-white/25'
-                                : 'bg-black/20'
-                          }`}
+                          className={`w-4/5 h-[2px] ${isActive
+                            ? 'bg-[#ffb347]'
+                            : book.isDark
+                              ? 'bg-[#f4efe8]/25'
+                              : 'bg-[#0c0704]/20'
+                            }`}
                         />
                       </div>
 
@@ -673,26 +657,24 @@ export function TeamArchiveSection() {
                       {/* Spine Hinge Crease (French groove) */}
                       <div
                         aria-hidden="true"
-                        className={`absolute inset-y-0 left-0 w-3 bg-gradient-to-r pointer-events-none ${
-                          book.isDark
-                            ? 'from-black/55 via-white/10 to-transparent border-r border-white/10'
-                            : 'from-black/15 via-white/40 to-transparent border-r border-black/10'
-                        }`}
+                        className={`absolute inset-y-0 left-0 w-3 bg-gradient-to-r pointer-events-none ${book.isDark
+                          ? 'from-black/55 via-white/10 to-transparent border-r border-white/10'
+                          : 'from-black/15 via-white/40 to-transparent border-r border-black/10'
+                          }`}
                       />
 
                       {/* Subtle Corner Open Anchor */}
                       <div className="relative flex items-center justify-between gap-2 whitespace-nowrap font-mono text-[8.5px] tracking-[0.12em] uppercase pl-1.5">
                         <span
-                          className={`px-1.5 py-0.5 rounded backdrop-blur-xs ${
-                            book.isDark
-                              ? 'bg-black/45 text-white/75'
-                              : 'bg-white/75 text-[#141414]/75'
-                          }`}
+                          className={`px-1.5 py-0.5 rounded backdrop-blur-xs ${book.isDark
+                            ? 'bg-[#0c0704]/70 text-[#f4efe8]/85'
+                            : 'bg-[#f4efe8]/85 text-[#0c0704]/85'
+                            }`}
                         >
                           {book.code}
                         </span>
                         {isActive && (
-                          <span className="px-2 py-0.5 rounded bg-blue-600 text-white font-bold shadow-xs">
+                          <span className="px-2 py-0.5 rounded bg-[#ffb347] text-[#0c0704] font-bold shadow-xs">
                             OPEN →
                           </span>
                         )}
@@ -784,7 +766,7 @@ export function TeamArchiveSection() {
               onClick={() => stepBy(-1)}
               disabled={activeDept === 0}
               aria-label="Previous department book"
-              className="w-11 h-11 flex items-center justify-center text-[#141414] hover:text-blue-600 disabled:opacity-25 disabled:cursor-not-allowed cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded-full"
+              className="w-11 h-11 flex items-center justify-center text-[#f4efe8] hover:text-[#ffb347] disabled:opacity-25 disabled:cursor-not-allowed cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffb347] rounded-full"
             >
               <svg width="24" height="12" viewBox="0 0 24 12" fill="none">
                 <path
@@ -798,7 +780,7 @@ export function TeamArchiveSection() {
             <div className="flex-1 overflow-hidden px-4">
               <h3
                 key={activeBook.id}
-                className="text-2xl sm:text-4xl font-bold tracking-tight text-[#141414] leading-tight"
+                className="text-2xl sm:text-4xl font-bold tracking-tight text-[#f4efe8] leading-tight"
               >
                 {activeBook.name}
               </h3>
@@ -809,7 +791,7 @@ export function TeamArchiveSection() {
               onClick={() => stepBy(1)}
               disabled={activeDept === NUM_DEPTS - 1}
               aria-label="Next department book"
-              className="w-11 h-11 flex items-center justify-center text-[#141414] hover:text-blue-600 disabled:opacity-25 disabled:cursor-not-allowed cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded-full"
+              className="w-11 h-11 flex items-center justify-center text-[#f4efe8] hover:text-[#ffb347] disabled:opacity-25 disabled:cursor-not-allowed cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffb347] rounded-full"
             >
               <svg width="24" height="12" viewBox="0 0 24 12" fill="none">
                 <path
@@ -821,17 +803,17 @@ export function TeamArchiveSection() {
             </button>
           </div>
 
-          <p className="font-mono text-[10px] font-semibold tracking-[0.2em] uppercase text-blue-600 mt-2">
+          <p className="font-mono text-[10px] font-semibold tracking-[0.2em] uppercase text-[#ffb347] mt-2">
             {activeBook.code} • {activeBook.members.length} MEMBERS
           </p>
-          <div className="w-5 h-px bg-blue-600 my-2.5" />
-          <p className="font-mono text-[11px] font-medium tracking-[0.06em] uppercase text-[#141414]/60 max-w-md">
+          <div className="w-5 h-px bg-[#ffb347] my-2.5" />
+          <p className="font-mono text-[11px] font-medium tracking-[0.06em] uppercase text-[#f4efe8]/65 max-w-md">
             {activeBook.tagline}
           </p>
           <button
             type="button"
             onClick={() => openDetailSheet(activeBook, activeDept)}
-            className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#141414] hover:bg-blue-600 text-white font-mono text-[11px] font-semibold uppercase tracking-[0.14em] px-5 py-2.5 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+            className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#ffb347] hover:brightness-105 text-[#0c0704] font-mono text-[11px] font-semibold uppercase tracking-[0.14em] px-5 py-2.5 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f4efe8]"
           >
             Open {activeBook.name} Book →
           </button>
@@ -840,13 +822,12 @@ export function TeamArchiveSection() {
         {/* Bounded Department Ruler */}
         <div className="relative max-w-3xl mx-auto h-10 px-2">
           <div className="relative w-full h-full">
-            <div className="absolute left-0 right-0 top-3 h-px bg-black/15" />
+            <div className="absolute left-0 right-0 top-3 h-px bg-[#f4efe8]/20" />
 
-            {/* Gliding Blue Dot */}
             <div
               ref={dotRef}
               aria-hidden="true"
-              className="absolute top-3 -translate-x-1/2 -translate-y-1/2 w-[9px] h-[9px] rounded-full bg-blue-600 pointer-events-none"
+              className="absolute top-3 -translate-x-1/2 -translate-y-1/2 w-[9px] h-[9px] rounded-full bg-[#ffb347] pointer-events-none"
             />
 
             <div className="relative flex justify-between items-start">
@@ -860,18 +841,16 @@ export function TeamArchiveSection() {
                     className="group flex flex-col items-center cursor-pointer pt-1.5 focus-visible:outline-none"
                   >
                     <span
-                      className={`w-px transition-all ${
-                        isSelected
-                          ? 'h-3.5 bg-blue-600'
-                          : 'h-2.5 bg-black/25 group-hover:bg-blue-600/60'
-                      }`}
+                      className={`w-px transition-all ${isSelected
+                        ? 'h-3.5 bg-[#ffb347]'
+                        : 'h-2.5 bg-[#f4efe8]/30 group-hover:bg-[#ffb347]/70'
+                        }`}
                     />
                     <span
-                      className={`mt-1.5 font-mono text-[9.5px] tracking-wider uppercase transition-colors ${
-                        isSelected
-                          ? 'text-blue-600 font-semibold'
-                          : 'text-[#141414]/55 group-hover:text-[#141414]'
-                      }`}
+                      className={`mt-1.5 font-mono text-[9.5px] tracking-wider uppercase transition-colors ${isSelected
+                        ? 'text-[#ffb347] font-semibold'
+                        : 'text-[#f4efe8]/60 group-hover:text-[#ffb347]'
+                        }`}
                     >
                       {book.name}
                     </span>
@@ -883,7 +862,7 @@ export function TeamArchiveSection() {
         </div>
       </div>
 
-      {/* Full-Screen Detail Book Sheet (clip-path grow + 6-page member viewer) */}
+      {/* Full-Screen Detail Book Sheet */}
       {openBook && (
         <div
           role="dialog"
@@ -893,22 +872,22 @@ export function TeamArchiveSection() {
             clipPath: clipExpanded ? 'inset(0% 0% 0% 0% round 0px)' : clipInset,
             transition: 'clip-path 850ms cubic-bezier(.76,0,.18,1)',
           }}
-          className="fixed inset-0 z-[100] bg-white text-[#141414] overflow-y-auto flex flex-col justify-between"
+          className="fixed inset-0 z-[100] bg-page-team text-[#f4efe8] overflow-y-auto flex flex-col justify-between"
         >
           {/* Top Bar */}
-          <div className="w-full px-6 sm:px-9 py-6 flex items-center justify-between border-b border-black/10">
+          <div className="w-full px-6 sm:px-9 py-6 flex items-center justify-between border-b border-[#f4efe8]/12">
             <button
               type="button"
               onClick={closeDetailSheet}
-              className="inline-flex items-center gap-2 h-8 px-3 rounded-lg bg-[#EDEDED] border border-black/10 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#141414] hover:bg-[#141414] hover:text-[#f0f0ee] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 h-8 px-3 rounded-lg bg-[#ffb347] font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#0c0704] hover:brightness-105 transition-all cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
               Close
             </button>
 
-            <div className="flex items-center gap-3 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-blue-600">
+            <div className="flex items-center gap-3 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#ffb347]">
               <span>RUAS AI CLUB</span>
-              <span className="w-6 h-px bg-blue-500" />
+              <span className="w-6 h-px bg-[#ffb347]" />
               <span>{openBook.code}</span>
             </div>
           </div>
@@ -920,31 +899,31 @@ export function TeamArchiveSection() {
               <div className="max-w-6xl w-full mx-auto px-6 sm:px-14 py-10 flex-1 grid grid-cols-1 md:grid-cols-[1fr_360px] gap-10 items-center">
                 {/* Left Column */}
                 <div className="max-w-[520px] space-y-4">
-                  <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-blue-600">
+                  <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-[#ffb347]">
                     {openBook.name} • {member.role}
                   </p>
                   <h3
                     id="detail-book-title"
-                    className="text-4xl sm:text-5xl font-bold tracking-tight text-[#141414] leading-[1.05]"
+                    className="text-4xl sm:text-5xl font-bold tracking-tight text-[#f4efe8] leading-[1.05]"
                   >
                     {member.name}
                   </h3>
-                  <p className="font-mono text-xs text-gray-500 uppercase tracking-[0.12em]">
+                  <p className="font-mono text-xs text-[#f4efe8]/60 uppercase tracking-[0.12em]">
                     Page {pageIndex + 1} of {openBook.members.length} / {openBook.code}
                   </p>
-                  <p className="text-[16px] leading-[1.6] text-gray-700 max-w-[44ch]">
+                  <p className="text-[16px] leading-[1.6] text-[#f4efe8]/80 max-w-[44ch]">
                     {member.bio}
                   </p>
 
                   <div className="pt-2">
-                    <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-gray-500 mb-2">
+                    <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#f4efe8]/55 mb-2">
                       Key Projects
                     </p>
                     <ul className="flex flex-wrap gap-2">
                       {member.projects.map((proj) => (
                         <li
                           key={proj}
-                          className="font-mono text-xs px-3 py-1.5 rounded-md border border-black/10 bg-[#EAEAE6] text-[#141414]"
+                          className="font-mono text-xs px-3 py-1.5 rounded-md border border-[#f4efe8]/15 bg-[#0c0704]/85 text-[#f4efe8]"
                         >
                           {proj}
                         </li>
@@ -957,7 +936,7 @@ export function TeamArchiveSection() {
                       href={member.linkedin}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-2 h-10 px-4 rounded-lg border border-blue-500 text-blue-600 hover:bg-blue-600 hover:text-white font-mono text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors"
+                      className="inline-flex items-center gap-2 h-10 px-4 rounded-lg bg-[#ffb347] text-[#0c0704] hover:brightness-105 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] transition-all"
                     >
                       <Linkedin className="w-4 h-4" />
                       LinkedIn
@@ -966,7 +945,7 @@ export function TeamArchiveSection() {
                       href={member.github}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-2 h-10 px-4 rounded-lg border border-black/20 text-[#141414] hover:bg-[#141414] hover:text-[#f0f0ee] font-mono text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors"
+                      className="inline-flex items-center gap-2 h-10 px-4 rounded-lg border border-[#f4efe8]/25 text-[#f4efe8] hover:border-[#ffb347] hover:text-[#ffb347] font-mono text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors"
                     >
                       <Github className="w-4 h-4" />
                       GitHub
@@ -986,20 +965,19 @@ export function TeamArchiveSection() {
                         : 'circle(0% at 50% 50%)',
                       transition: 'clip-path 1100ms cubic-bezier(.2,.8,.2,1)',
                     }}
-                    className={`w-full max-w-[330px] aspect-[4/5] rounded-[4px] p-5 flex flex-col justify-between shadow-xl border ${
-                      openBook.isDark ? 'border-white/15' : 'border-black/15'
-                    }`}
+                    className={`w-full max-w-[330px] aspect-[4/5] rounded-[4px] p-5 flex flex-col justify-between shadow-xl border ${openBook.isDark ? 'border-[#f4efe8]/20' : 'border-[#0c0704]/20'
+                      }`}
                   >
                     <div
                       style={{ color: openBook.mutedHex }}
                       className="flex items-center justify-between font-mono text-[10px] tracking-[0.16em] uppercase"
                     >
                       <span>{openBook.name}</span>
-                      <span className="text-blue-500">{member.id.toUpperCase()}</span>
+                      <span className="text-[#ffb347]">{member.id.toUpperCase()}</span>
                     </div>
 
                     {member.photoUrl ? (
-                      <div className="flex-1 my-4 rounded-[2px] overflow-hidden border border-black/10">
+                      <div className="flex-1 my-4 rounded-[2px] overflow-hidden border border-[#f4efe8]/15">
                         <img
                           src={member.photoUrl}
                           alt={member.name}
@@ -1008,13 +986,12 @@ export function TeamArchiveSection() {
                       </div>
                     ) : (
                       <div
-                        className={`flex-1 my-4 rounded-[2px] flex flex-col items-center justify-center gap-3 border ${
-                          openBook.isDark
-                            ? 'bg-white/[0.04] border-white/10'
-                            : 'bg-[#f0f0ee] border-black/10'
-                        }`}
+                        className={`flex-1 my-4 rounded-[2px] flex flex-col items-center justify-center gap-3 border ${openBook.isDark
+                          ? 'bg-[#f4efe8]/[0.04] border-[#f4efe8]/12'
+                          : 'bg-[#f4efe8] border-[#0c0704]/15'
+                          }`}
                       >
-                        <div className="w-20 h-20 rounded-full border-2 border-blue-500 text-blue-600 flex items-center justify-center font-bold text-2xl bg-[#f0f0ee]">
+                        <div className="w-20 h-20 rounded-full border-2 border-[#ffb347] text-[#ffb347] flex items-center justify-center font-bold text-2xl bg-[#0c0704]">
                           {member.initials}
                         </div>
                         <div
@@ -1038,17 +1015,17 @@ export function TeamArchiveSection() {
           })()}
 
           {/* Bottom 6-Page Controls */}
-          <div className="w-full px-6 sm:px-9 py-5 border-t border-black/10 flex items-center justify-between">
+          <div className="w-full px-6 sm:px-9 py-5 border-t border-[#f4efe8]/12 flex items-center justify-between">
             <button
               type="button"
               onClick={() => setPageIndex((p) => Math.max(0, p - 1))}
               disabled={pageIndex === 0}
-              className="h-10 px-4 rounded-lg border border-black/20 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] hover:bg-[#141414] hover:text-[#f0f0ee] disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer transition-colors"
+              className="h-10 px-4 rounded-lg border border-[#f4efe8]/25 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#f4efe8] hover:border-[#ffb347] hover:text-[#ffb347] disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer transition-colors"
             >
               ← Prev
             </button>
 
-            <span className="font-mono text-xs font-semibold tracking-[0.18em] text-blue-600">
+            <span className="font-mono text-xs font-semibold tracking-[0.18em] text-[#ffb347]">
               {pageIndex + 1} / {openBook.members.length}
             </span>
 
@@ -1060,7 +1037,7 @@ export function TeamArchiveSection() {
                 )
               }
               disabled={pageIndex === openBook.members.length - 1}
-              className="h-10 px-4 rounded-lg bg-blue-600 text-white font-mono text-[11px] font-semibold uppercase tracking-[0.14em] hover:bg-blue-700 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer transition-colors"
+              className="h-10 px-4 rounded-lg bg-[#ffb347] text-[#0c0704] font-mono text-[11px] font-semibold uppercase tracking-[0.14em] hover:brightness-105 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer transition-all"
             >
               Next →
             </button>

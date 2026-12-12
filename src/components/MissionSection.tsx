@@ -1,13 +1,13 @@
 import { ACTIVITIES, DOMAINS } from '../data/club';
 
-const ACCENT = '#3B82F6';
+const ACCENT = '#ffb347';
 
 export function MissionSection() {
   return (
     <section
       id="mission"
       aria-labelledby="mission-heading"
-      className="bg-[#0A0A0B] text-white px-5 sm:px-10 pt-16 sm:pt-24 pb-20 sm:pb-28"
+      className="bg-page-about text-[#f4efe8] border-t border-[#f4efe8]/10 px-5 sm:px-10 pt-16 sm:pt-24 pb-20 sm:pb-28"
     >
       <div className="max-w-7xl mx-auto">
         {/* Mission and vision */}
@@ -23,15 +23,15 @@ export function MissionSection() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-10 sm:gap-12">
             <div>
-              <h3 className="text-[14px] font-semibold text-white">Mission</h3>
-              <p className="mt-3 text-[15.5px] leading-relaxed text-white/65">
+              <h3 className="text-[14px] font-semibold text-[#f4efe8]">Mission</h3>
+              <p className="mt-3 text-[15.5px] leading-relaxed text-[#f4efe8]/70">
                 Give every student at RUAS a place to learn AI by building it. No copied
                 tutorials and no shortcuts, just curiosity, real projects and people who help
                 each other improve.
               </p>
               <p className="mt-6 text-[15.5px] font-semibold leading-[1.9]">
                 <span
-                  className="box-decoration-clone px-1.5 py-0.5 text-white"
+                  className="box-decoration-clone px-1.5 py-0.5 text-[#0c0704]"
                   style={{ backgroundColor: ACCENT }}
                 >
                   Ask when you're stuck. Share what you learn. Show what you build.
@@ -39,8 +39,8 @@ export function MissionSection() {
               </p>
             </div>
             <div>
-              <h3 className="text-[14px] font-semibold text-white">Vision</h3>
-              <p className="mt-3 text-[15.5px] leading-relaxed text-white/65">
+              <h3 className="text-[14px] font-semibold text-[#f4efe8]">Vision</h3>
+              <p className="mt-3 text-[15.5px] leading-relaxed text-[#f4efe8]/70">
                 A club where a first-year who has never trained a model and a final-year
                 researcher sit at the same table, and both leave having learned something.
                 Not just better engineers, but better thinkers.
@@ -50,12 +50,12 @@ export function MissionSection() {
         </div>
 
         {/* Domains */}
-        <div className="mt-20 sm:mt-28 border-t border-white/10 pt-12 sm:pt-16 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.4fr)] gap-8 lg:gap-16">
+        <div className="mt-20 sm:mt-28 border-t border-[#f4efe8]/10 pt-12 sm:pt-16 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.4fr)] gap-8 lg:gap-16">
           <h2 className="font-display text-[26px] sm:text-[30px] font-bold tracking-tight">
             Domains we love
           </h2>
           <div>
-            <p className="text-[18px] sm:text-[21px] leading-snug text-white/85 max-w-2xl">
+            <p className="text-[18px] sm:text-[21px] leading-snug text-[#f4efe8]/85 max-w-2xl">
               One club, many directions. Pick a track to start with, then move between them as
               your interests grow.
             </p>
@@ -63,7 +63,7 @@ export function MissionSection() {
               {DOMAINS.map((d) => (
                 <li
                   key={d}
-                  className="group flex items-center justify-between border-t border-white/12 py-3.5 text-[15px] text-white/90"
+                  className="group flex items-center justify-between border-t border-[#f4efe8]/12 py-3.5 text-[15px] text-[#f4efe8]/90 hover:text-[#ffb347] transition-colors"
                 >
                   {d}
                   <span
@@ -82,13 +82,13 @@ export function MissionSection() {
           <h2 className="font-display text-[26px] sm:text-[30px] font-bold tracking-tight">
             Activities
           </h2>
-          <ol className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-white/10 border border-white/10">
+          <ol className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-[#f4efe8]/12 border border-[#f4efe8]/12">
             {ACTIVITIES.map((a, i) => (
               <li
                 key={a.title}
-                className="group bg-[#0A0A0B] p-6 sm:p-7 flex flex-col min-h-[230px] transition-colors hover:bg-[#121316]"
+                className="group bg-[#0c0704]/90 p-6 sm:p-7 flex flex-col min-h-[230px] transition-colors hover:bg-[#0c0704]"
               >
-                <span className="font-mono text-[11px] tracking-[0.2em] text-white/40">
+                <span className="font-mono text-[11px] tracking-[0.2em] text-[#f4efe8]/45">
                   {String(i + 1).padStart(2, '0')}
                 </span>
                 <h3 className="mt-auto pt-10 font-display text-[22px] font-bold tracking-tight">
@@ -97,7 +97,7 @@ export function MissionSection() {
                 <p className="mt-1 text-[13px] font-medium" style={{ color: ACCENT }}>
                   {a.label}
                 </p>
-                <p className="mt-3 text-[14px] leading-relaxed text-white/60">{a.body}</p>
+                <p className="mt-3 text-[14px] leading-relaxed text-[#f4efe8]/65">{a.body}</p>
               </li>
             ))}
           </ol>

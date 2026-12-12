@@ -251,7 +251,7 @@ function CheckIn({ event }: { event: ClubEvent }) {
       <div>
         <p className="ui-title text-5xl">{present}<span className="text-white/35"> / {confirmed.length}</span></p>
         <p className="ui-eyebrow mt-1">checked in</p>
-        <div className="mt-3 h-1 bg-white/10"><div className="h-1 bg-[#3B82F6] transition-all duration-500" style={{ width: `${confirmed.length ? (present / confirmed.length) * 100 : 0}%` }} /></div>
+        <div className="mt-3 h-1 bg-[#f4efe8]/12"><div className="h-1 bg-[#ffb347] transition-all duration-500" style={{ width: `${confirmed.length ? (present / confirmed.length) * 100 : 0}%` }} /></div>
         <button type="button" className="ui-btn mt-5 w-full" onClick={() => setScanning(!scanning)}>{scanning ? 'Stop camera' : 'Scan QR tickets'}</button>
         {scanning && <video ref={video} playsInline muted className="mt-4 aspect-square w-full rounded-[3px] border border-white/15 object-cover" />}
         {last && <p role="status" className="ui-card mt-5 font-semibold">{last}</p>}
@@ -280,7 +280,7 @@ function Certificates({ event, user }: { event: ClubEvent; user: SessionUser }) 
   const { run, note } = useAction(reload);
   const [type, setType] = useState('participation');
   const [regs, setRegs] = useState('');
-  const [t, setT] = useState<CertTemplate>({ background: '', ink: '#14161c', name_y: 46, reg_y: 56, signatory: '' });
+  const [t, setT] = useState<CertTemplate>({ background: '', ink: '#0c0704', name_y: 46, reg_y: 56, signatory: '' });
   useEffect(() => { if (data?.template) setT(data.template); }, [data?.template]);
   const certs = data?.certificates ?? [];
   const pending = certs.filter((c) => c.status === 'pending').length;
@@ -295,8 +295,8 @@ function Certificates({ event, user }: { event: ClubEvent; user: SessionUser }) 
           <p className="ui-eyebrow">1 · Template</p>
           <label className="ui-label">Approved design (A4 landscape, PNG/JPG)<input className="ui-field" type="file" accept="image/png,image/jpeg" onChange={async (e) => { const f = e.target.files?.[0]; if (f) setT({ ...t, background: await readImageFileAsDataUrl(f, 1600) }); }} /></label>
           {t.background ? <><img src={t.background} alt="Template" className="rounded-[3px]" /><button type="button" className="text-xs text-white/55 underline cursor-pointer" onClick={() => setT({ ...t, background: '' })}>Use the built-in design instead</button></> : <p className="text-xs text-white/50">No image: the built-in club design is used.</p>}
-          <label className="ui-label">Name position from top: {t.name_y}%<input className="w-full accent-[#3B82F6]" type="range" min={15} max={85} value={t.name_y} onChange={(e) => setT({ ...t, name_y: Number(e.target.value) })} /></label>
-          <label className="ui-label">Registration no. position: {t.reg_y}%<input className="w-full accent-[#3B82F6]" type="range" min={15} max={90} value={t.reg_y} onChange={(e) => setT({ ...t, reg_y: Number(e.target.value) })} /></label>
+          <label className="ui-label">Name position from top: {t.name_y}%<input className="w-full accent-[#ffb347]" type="range" min={15} max={85} value={t.name_y} onChange={(e) => setT({ ...t, name_y: Number(e.target.value) })} /></label>
+          <label className="ui-label">Registration no. position: {t.reg_y}%<input className="w-full accent-[#ffb347]" type="range" min={15} max={90} value={t.reg_y} onChange={(e) => setT({ ...t, reg_y: Number(e.target.value) })} /></label>
           <label className="ui-label">Text colour<input className="ui-field h-11" type="color" value={t.ink} onChange={(e) => setT({ ...t, ink: e.target.value })} /></label>
           <label className="ui-label">Signatory line (built-in design)<input className="ui-field" value={t.signatory} onChange={(e) => setT({ ...t, signatory: e.target.value })} /></label>
           <div className="flex gap-2"><button type="button" className="ui-ghost" onClick={preview}>Preview PDF</button><button type="button" className="ui-btn" onClick={() => run(() => api(`/events/${event.id}/certificate-template`, 'POST', t), 'Template saved.')}>Save</button></div>
@@ -406,7 +406,7 @@ ${s.attendance.map((a) => `<tr><td>${escapeHtml(a.register_no)}</td><td>${escape
         {Object.keys(s.byDepartment).length > 0 && (
           <div className="space-y-1.5">
             <p className="ui-eyebrow">Attendance by department</p>
-            {Object.entries(s.byDepartment).map(([d, n]) => <div key={d} className="grid grid-cols-[110px_1fr_30px] items-center gap-2 text-xs"><span className="truncate">{d}</span><span className="h-1.5 bg-[#3B82F6]" style={{ width: `${(n / s.present) * 100}%` }} /><span>{n}</span></div>)}
+            {Object.entries(s.byDepartment).map(([d, n]) => <div key={d} className="grid grid-cols-[110px_1fr_30px] items-center gap-2 text-xs"><span className="truncate">{d}</span><span className="h-1.5 bg-[#ffb347]" style={{ width: `${(n / s.present) * 100}%` }} /><span>{n}</span></div>)}
           </div>
         )}
         {sections.map((x, i) => (
@@ -500,7 +500,7 @@ function Claims({ event, user }: { event: ClubEvent; user: SessionUser }) {
   const { run, note } = useAction(reload);
   const faculty = user.role === 'faculty';
   const [signature, setSignature] = useState('');
-  useEffect(() => { if (faculty) void api<{ signature: string }>('/me/signature').then((r) => setSignature(r.signature)).catch(() => {}); }, [faculty]);
+  useEffect(() => { if (faculty) void api<{ signature: string }>('/me/signature').then((r) => setSignature(r.signature)).catch(() => { }); }, [faculty]);
   const saveSignature = (value: string) => run(async () => { await api('/me/signature', 'POST', { signature: value }); setSignature(value); }, value ? 'Signature saved.' : 'Signature removed.');
   const waiting = data?.claims.filter((c) => c.status === 'requested') ?? [];
   const decide = (c: Claim, approve: boolean, reason = '') => api(`/claims/${c.id}/decision`, 'POST', { approve, reason });
@@ -509,7 +509,7 @@ function Claims({ event, user }: { event: ClubEvent; user: SessionUser }) {
       {faculty && (
         <div className="ui-panel mb-5 flex flex-wrap items-center gap-4 p-4">
           <label className="ui-label flex-1">My signature (printed on letters I approve)<input className="ui-field" type="file" accept="image/png,image/jpeg" onChange={async (e) => { const f = e.target.files?.[0]; if (f) void saveSignature(await readImageFileAsDataUrl(f, 500)); }} /></label>
-          {signature ? <><img src={signature} alt="My signature" className="h-14 rounded-[3px] bg-white p-1" /><button type="button" className="ui-ghost" onClick={() => void saveSignature('')}>Remove</button></> : <p className="text-xs text-white/50">Without an image, the letter shows your name only.</p>}
+          {signature ? <><img src={signature} alt="My signature" className="h-14 rounded-[3px] bg-[#f4efe8] p-1" /><button type="button" className="ui-ghost" onClick={() => void saveSignature('')}>Remove</button></> : <p className="text-xs text-[#f4efe8]/55">Without an image, the letter shows your name only.</p>}
         </div>
       )}
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
@@ -592,7 +592,7 @@ export function EventsAdmin({ user }: { user: SessionUser }) {
         {data && !rows.length && <li className="ui-panel p-6 text-white/55 md:col-span-2">No events yet. The website shows sample events until you add real ones.</li>}
         {rows.map((r) => (
           <li key={r.event.id} className="ui-panel ui-rise flex flex-col p-5">
-            <div className="flex flex-wrap items-center gap-2"><span className="ui-chip">{r.event.category}</span><span className={`ui-chip ${r.approval === 'approved' ? '!border-emerald-400/50 !text-emerald-300' : r.approval === 'rejected' ? '!border-red-400/50 !text-red-300' : '!border-amber-400/50 !text-amber-300'}`}>{r.approval === 'pending' ? 'awaiting faculty' : r.approval}</span></div>
+            <div className="flex flex-wrap items-center gap-2"><span className="ui-chip">{r.event.category}</span><span className={`ui-chip ${r.approval === 'approved' ? '!border-[#ffb347]/60 !text-[#ffb347]' : ''}`}>{r.approval === 'pending' ? 'awaiting faculty' : r.approval}</span></div>
             <h3 className="mt-3 font-display text-xl font-bold">{r.event.title}</h3>
             <p className="mt-1 text-sm text-white/55">{r.event.date} · {r.event.time} · {r.event.venue}</p>
             <p className="mt-2 text-sm">{r.taken} / {r.event.seatsTotal} seats{r.waiting ? ` · ${r.waiting} waiting` : ''}</p>

@@ -12,9 +12,10 @@ const NAV_LINKS = [
 interface NavbarProps {
   memberUsername: string | null;
   onOpenPortal: () => void;
+  visible?: boolean;
 }
 
-export function Navbar({ memberUsername, onOpenPortal }: NavbarProps) {
+export function Navbar({ memberUsername, onOpenPortal, visible = true }: NavbarProps) {
   const [activeId, setActiveId] = useState<string>('');
   const [scrolled, setScrolled] = useState(false);
 
@@ -55,22 +56,25 @@ export function Navbar({ memberUsername, onOpenPortal }: NavbarProps) {
   };
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 flex justify-center pt-3.5 sm:pt-5 px-3 sm:px-6 pointer-events-none">
-      <div
-        className={`pointer-events-auto flex items-center justify-between gap-2 sm:gap-6 rounded-full px-2.5 sm:px-3.5 py-1.5 transition-all duration-300 ${
-          scrolled
-            ? 'bg-[#FAF9F5]/85 backdrop-blur-md border border-black/[0.08] shadow-[0_6px_28px_rgba(20,20,20,0.06)]'
-            : 'bg-white/55 backdrop-blur-md border border-black/[0.06] shadow-[0_2px_16px_rgba(20,20,20,0.03)]'
+    <header
+      className={`fixed top-0 left-0 right-0 z-50 flex justify-center pt-3.5 sm:pt-5 px-3 sm:px-6 pointer-events-none transition-all duration-500 ${visible ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-4'
         }`}
+      aria-hidden={!visible}
+    >
+      <div
+        className={`${visible ? 'pointer-events-auto' : 'pointer-events-none'} flex items-center justify-between gap-2 sm:gap-6 rounded-full px-2.5 sm:px-3.5 py-1.5 transition-all duration-300 ${scrolled
+          ? 'bg-[#FAF9F5]/85 backdrop-blur-md border border-black/[0.08] shadow-[0_6px_28px_rgba(20,20,20,0.06)]'
+          : 'bg-white/55 backdrop-blur-md border border-black/[0.06] shadow-[0_2px_16px_rgba(20,20,20,0.03)]'
+          }`}
       >
         {/* Brand Emblem */}
         <a
           href="#top"
           onClick={handleScrollTop}
           aria-label="RUAS AI Club — Back to top"
-          className="w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center hover:bg-black/[0.05] active:scale-95 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+          className="w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center hover:bg-[#f4efe8]/[0.08] active:scale-95 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffb347]"
         >
-          <img src="/ai-club-mark-on-light.png" alt="" className="h-9 w-auto" />
+          <img src="/ai-club-mark.png" alt="" className="h-9 w-auto" />
         </a>
 
         {/* Primary Links */}
@@ -84,20 +88,17 @@ export function Navbar({ memberUsername, onOpenPortal }: NavbarProps) {
               <a
                 key={item.href}
                 href={item.href}
-                className={`relative py-1 text-[11px] sm:text-[13.5px] font-medium tracking-tight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded ${
-                  item.id === 'about' ? 'hidden sm:inline-block' : ''
-                } ${
-                  isActive
-                    ? 'text-[#141414]'
-                    : 'text-[#141414]/65 hover:text-[#141414]'
-                }`}
+                className={`relative py-1 text-[11px] sm:text-[13.5px] font-medium tracking-tight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffb347] rounded ${item.id === 'about' ? 'hidden sm:inline-block' : ''
+                  } ${isActive
+                    ? 'text-[#ffb347]'
+                    : 'text-[#f4efe8]/70 hover:text-[#ffb347]'
+                  }`}
               >
                 {item.label}
                 <span
                   aria-hidden="true"
-                  className={`absolute left-0 right-0 -bottom-0.5 h-[1.5px] bg-blue-600 rounded-full transition-transform duration-200 origin-center ${
-                    isActive ? 'scale-x-100' : 'scale-x-0'
-                  }`}
+                  className={`absolute left-0 right-0 -bottom-0.5 h-[1.5px] bg-[#ffb347] rounded-full transition-transform duration-200 origin-center ${isActive ? 'scale-x-100' : 'scale-x-0'
+                    }`}
                 />
               </a>
             );
@@ -108,7 +109,7 @@ export function Navbar({ memberUsername, onOpenPortal }: NavbarProps) {
         <button
           type="button"
           onClick={onOpenPortal}
-          className="rounded-full px-3 sm:px-4 py-1.5 bg-[#141414] hover:bg-blue-600 text-white text-[11px] sm:text-[12px] font-medium tracking-tight transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 whitespace-nowrap"
+          className="rounded-full px-3 sm:px-4 py-1.5 bg-[#ffb347] hover:brightness-105 text-[#0c0704] text-[11px] sm:text-[12px] font-semibold tracking-tight transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f4efe8] whitespace-nowrap"
         >
           {memberUsername ? `@${memberUsername}` : 'Sign in'}
         </button>

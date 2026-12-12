@@ -132,14 +132,14 @@ export function TeamConstellation({ clusters, leaders, active, accent, className
         const hx = members.reduce((s, d) => s + d.x, 0) / members.length;
         const hy = members.reduce((s, d) => s + d.y, 0) / members.length;
         const grow = Math.min(1, Math.max(0, reveal * 1.6 - ci * 0.1));
-        ctx.strokeStyle = `rgba(255,255,255,${0.1 * grow})`;
+        ctx.strokeStyle = `rgba(244,239,232,${0.12 * grow})`;
         for (const m of members) {
           ctx.beginPath();
           ctx.moveTo(hx, hy);
           ctx.lineTo(hx + (m.x - hx) * grow, hy + (m.y - hy) * grow);
           ctx.stroke();
         }
-        ctx.strokeStyle = `rgba(255,255,255,${0.16 * grow})`;
+        ctx.strokeStyle = `rgba(255,179,71,${0.22 * grow})`;
         ctx.setLineDash([3, 6]);
         ctx.beginPath();
         ctx.moveTo(leadX, leadY);
@@ -177,7 +177,7 @@ export function TeamConstellation({ clusters, leaders, active, accent, className
         if (appear <= 0) return;
         const isLead = d.cluster === -1;
         ctx.globalAlpha = appear;
-        ctx.fillStyle = isLead ? accent : '#E5E7EB';
+        ctx.fillStyle = isLead ? accent : '#f4efe8';
         ctx.beginPath();
         ctx.arc(d.x, d.y, d.r * (0.6 + appear * 0.4), 0, Math.PI * 2);
         ctx.fill();
@@ -200,9 +200,9 @@ export function TeamConstellation({ clusters, leaders, active, accent, className
         const len = Math.hypot(out.x, out.y) || 1;
         const lx = hub.x + (out.x / len) * 58;
         const ly = hub.y + (out.y / len) * 58 + 3;
-        ctx.fillStyle = `rgba(255,255,255,${0.5 * reveal})`;
+        ctx.fillStyle = `rgba(244,239,232,${0.62 * reveal})`;
         ctx.fillText(c.name.toUpperCase(), lx, ly);
-        ctx.fillStyle = `rgba(255,255,255,${0.3 * reveal})`;
+        ctx.fillStyle = `rgba(255,179,71,${0.48 * reveal})`;
         ctx.fillText(`${c.count} MEMBERS`, lx, ly + 13);
       });
 

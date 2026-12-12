@@ -13,24 +13,24 @@ export interface TeamMember {
 export interface TeamBook {
   id: string;
   name:
-    | 'Technical'
-    | 'Marketing'
-    | 'Media'
-    | 'Event Management'
-    | 'Design'
-    | "President's Archive";
+  | 'Technical'
+  | 'Marketing'
+  | 'Media'
+  | 'Event Management'
+  | 'Design'
+  | "President's Archive";
   coverLabel:
-    | 'TECHNICAL TEAM'
-    | 'MARKETING TEAM'
-    | 'MEDIA TEAM'
-    | 'EVENT MANAGEMENT'
-    | 'DESIGN TEAM'
-    | "PRESIDENT'S ARCHIVE";
+  | 'TECHNICAL TEAM'
+  | 'MARKETING TEAM'
+  | 'MEDIA TEAM'
+  | 'EVENT MANAGEMENT'
+  | 'DESIGN TEAM'
+  | "PRESIDENT'S ARCHIVE";
   coverImage: string;
   code: string;
   tagline: string;
-  surfaceHex: '#EAEAE6' | '#1C1C1E' | '#2D3138' | '#1E1B3A';
-  inkHex: '#141414' | '#F0F0EE';
+  surfaceHex: '#0c0704' | '#1c1109' | '#f4efe8';
+  inkHex: '#f4efe8' | '#0c0704';
   mutedHex: string;
   isDark: boolean;
   members: TeamMember[];
@@ -49,9 +49,9 @@ export const TEAM_BOOKS: TeamBook[] = [
     coverImage: '/covers/technical-hd.webp',
     code: 'VOL. 01',
     tagline: 'Systems, ML research & open-source tooling',
-    surfaceHex: '#1C1C1E',
-    inkHex: '#F0F0EE',
-    mutedHex: '#9CA3AF',
+    surfaceHex: '#0c0704',
+    inkHex: '#f4efe8',
+    mutedHex: '#ffb347',
     isDark: true,
     members: [
       {
@@ -123,9 +123,9 @@ export const TEAM_BOOKS: TeamBook[] = [
     coverImage: '/covers/marketing-hd.webp',
     code: 'VOL. 02',
     tagline: 'Campus outreach, partnerships & growth',
-    surfaceHex: '#EAEAE6',
-    inkHex: '#141414',
-    mutedHex: '#6B7280',
+    surfaceHex: '#f4efe8',
+    inkHex: '#0c0704',
+    mutedHex: '#78512a',
     isDark: false,
     members: [
       {
@@ -197,9 +197,9 @@ export const TEAM_BOOKS: TeamBook[] = [
     coverImage: '/covers/media-hd.webp',
     code: 'VOL. 03',
     tagline: 'Social media, LinkedIn & visual storytelling',
-    surfaceHex: '#2D3138',
-    inkHex: '#F0F0EE',
-    mutedHex: '#9CA3AF',
+    surfaceHex: '#1c1109',
+    inkHex: '#f4efe8',
+    mutedHex: '#ffb347',
     isDark: true,
     members: [
       {
@@ -251,9 +251,9 @@ export const TEAM_BOOKS: TeamBook[] = [
     coverImage: '/covers/events-hd.webp',
     code: 'VOL. 04',
     tagline: 'Logistics, workshops & hackathon operations',
-    surfaceHex: '#EAEAE6',
-    inkHex: '#141414',
-    mutedHex: '#6B7280',
+    surfaceHex: '#f4efe8',
+    inkHex: '#0c0704',
+    mutedHex: '#78512a',
     isDark: false,
     members: [
       {
@@ -325,9 +325,9 @@ export const TEAM_BOOKS: TeamBook[] = [
     coverImage: '/covers/design-hd.webp',
     code: 'VOL. 05',
     tagline: 'Visual identity, UI systems & print craft',
-    surfaceHex: '#1C1C1E',
-    inkHex: '#F0F0EE',
-    mutedHex: '#9CA3AF',
+    surfaceHex: '#0c0704',
+    inkHex: '#f4efe8',
+    mutedHex: '#ffb347',
     isDark: true,
     members: [
       {
@@ -389,9 +389,9 @@ export const TEAM_BOOKS: TeamBook[] = [
     coverImage: '/covers/presidents-archive-hd.webp',
     code: 'VOL. 06',
     tagline: 'Lead • Inspire • Build',
-    surfaceHex: '#1E1B3A',
-    inkHex: '#F0F0EE',
-    mutedHex: '#9CA3AF',
+    surfaceHex: '#1c1109',
+    inkHex: '#f4efe8',
+    mutedHex: '#ffb347',
     isDark: true,
     members: [
       {
