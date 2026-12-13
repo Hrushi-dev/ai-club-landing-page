@@ -24,8 +24,8 @@ export const ROLES: Role[] = ['admin', 'president', 'vice_president', 'faculty',
 export const MAIL_ROLES: Role[] = ['president', 'vice_president', 'faculty'];
 /** Who may run events and see student records. */
 export const STAFF_ROLES: Role[] = ['admin', 'president', 'vice_president', 'faculty'];
-/** Who may run events (participants, check-in, certificates, reports). */
-export const EVENT_ROLES: Role[] = [...STAFF_ROLES, 'organiser'];
+/** Who may run events (participants, check-in, certificates, reports). Open to all club team members. */
+export const EVENT_ROLES: Role[] = [...STAFF_ROLES, 'organiser', 'member'];
 /** Who may create and disable accounts. */
 export const ACCOUNT_ROLES: Role[] = ['admin', 'president', 'faculty'];
 /** Who approves events, certificates and reports. */

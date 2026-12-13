@@ -22,54 +22,54 @@ export interface ClubEvent {
   organizers?: string[];
   links?: Array<{ label: string; url: string }>;
   videoUrl?: string;
+  createdAt?: number;
+}
+
+const IST_OFFSET_MS = 330 * 60_000;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** Parses date + optional end clock (IST) to determine if an event has already ended. */
+export function isEventExpired(ev: Pick<ClubEvent, 'date' | 'time'>, now = Date.now()): boolean {
+  const day = Date.parse(`${ev.date} 00:00:00 GMT`);
+  if (Number.isNaN(day)) return false;
+  const matches = [...(ev.time ?? '').matchAll(/(\d{1,2}):(\d{2})\s*([AP]M)?/gi)];
+  const last = matches[matches.length - 1];
+  let mins = 23 * 60 + 59;
+  if (last) {
+    let h = Number(last[1]);
+    if (last[3]) h = (h % 12) + (last[3].toUpperCase() === 'PM' ? 12 : 0);
+    mins = h * 60 + Number(last[2]);
+  }
+  const endTs = day + mins * 60_000 - IST_OFFSET_MS;
+  return now > endTs;
+}
+
+export function isPastEvent(ev: ClubEvent, now = Date.now()): boolean {
+  return ev.status === 'past' || isEventExpired(ev, now);
+}
+
+export function isEventNew(ev: ClubEvent, now = Date.now()): boolean {
+  return typeof ev.createdAt === 'number' && now >= ev.createdAt && now - ev.createdAt < DAY_MS;
 }
 
 export const CLUB_EVENTS: ClubEvent[] = [
   {
-    id: 'EVT-2026-01',
-    title: 'Applied Transformers & Local LLM Lab',
-    category: 'Workshop',
-    status: 'upcoming',
-    date: '14 Mar 2026',
-    time: '10:00 AM – 01:30 PM',
-    venue: 'RUAS Engineering Block, Seminar Hall 2',
-    seatsTotal: 60,
-    seatsRemaining: 14,
-    registrationMode: 'individual',
-    summary:
-      'Hands-on session covering quantization, structured tool calling, and deploying open-weights models on student hardware.',
-    accentLabel: 'WS-01',
-  },
-  {
-    id: 'EVT-2026-02',
-    title: 'RUAS BuildSprint: Autonomous Campus Agents',
+    id: 'EVT-2026-DOOMSDAY',
+    title: 'DoomsDay protocol',
     category: 'Hackathon',
     status: 'upcoming',
-    date: '28 Mar 2026',
-    time: '09:00 AM – 06:00 PM',
-    venue: 'Innovation & Incubation Centre, Peenya Campus',
-    seatsTotal: 80,
-    seatsRemaining: 0,
-    registrationMode: 'team',
-    summary:
-      'Full-day team build sprint focused on multi-step agent workflows, campus utilities, and reproducible evaluation.',
-    accentLabel: 'HK-02',
-  },
-  {
-    id: 'EVT-2026-03',
-    title: 'Computer Vision on Edge Devices',
-    category: 'Workshop',
-    status: 'upcoming',
-    date: '11 Apr 2026',
-    time: '02:00 PM – 05:00 PM',
-    venue: 'https://meet.ruas-aiclub.org/edge-cv',
-    isOnline: true,
+    date: '17 Dec 2026',
+    time: '09:00 AM – 05:00 PM',
+    venue: 'A206',
     seatsTotal: 100,
-    seatsRemaining: 37,
+    seatsRemaining: 100,
     registrationMode: 'both',
+    teamMin: 2,
+    teamMax: 4,
+    videoUrl: '/events/doomsday-protocol.mp4',
     summary:
-      'Real-time object detection pipelines, ONNX export, and latency benchmarking for embedded robotics.',
-    accentLabel: 'CV-03',
+      'High-stakes AI crisis simulation and build sprint. Enter solo or as a squad, adapt to live system failures and shifting objectives, and ship a resilient solution before the countdown ends.',
+    accentLabel: 'DP-01',
   },
   {
     id: 'EVT-2025-04',

@@ -234,16 +234,16 @@ export function AdminEventStudioModal({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="relative w-full max-w-6xl bg-[#0c0704] text-[#f4efe8] border border-[#f4efe8]/15 rounded-3xl shadow-2xl max-h-[92vh] overflow-hidden flex flex-col">
+      <div className="relative w-full max-w-6xl bg-[#050816] text-[#eef4ff] border border-[#eef4ff]/15 rounded-3xl shadow-2xl max-h-[92vh] overflow-hidden flex flex-col">
         {/* Top Header */}
-        <div className="px-6 sm:px-8 py-5 border-b border-[#f4efe8]/12 flex items-center justify-between gap-4 bg-[#000]/65">
+        <div className="px-6 sm:px-8 py-5 border-b border-[#eef4ff]/12 flex items-center justify-between gap-4 bg-[#000]/65">
           <div>
-            <p className="font-mono text-[10.5px] uppercase tracking-[0.2em] text-[#ffb347] font-semibold">
+            <p className="font-mono text-[10.5px] uppercase tracking-[0.2em] text-[#b8ff2c] font-semibold">
               Admin Exhibition Studio
             </p>
             <h2
               id="admin-studio-title"
-              className="text-xl sm:text-2xl font-bold tracking-tight text-[#f4efe8]"
+              className="text-xl sm:text-2xl font-bold tracking-tight text-[#eef4ff]"
             >
               Add Events &amp; Photos — Auto-Publishes to 3D Pavilion
             </h2>
@@ -257,7 +257,7 @@ export function AdminEventStudioModal({
                 resetForm();
               }}
               title="Reset to default events"
-              className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-[#0c0704] border border-[#f4efe8]/20 hover:border-[#ffb347] hover:text-[#ffb347] text-[#f4efe8] px-3.5 py-1.5 font-mono text-[10.5px] uppercase tracking-wider transition-colors cursor-pointer"
+              className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-[#050816] border border-[#eef4ff]/20 hover:border-[#b8ff2c] hover:text-[#b8ff2c] text-[#eef4ff] px-3.5 py-1.5 font-mono text-[10.5px] uppercase tracking-wider transition-colors cursor-pointer"
             >
               <RotateCcw className="w-3 h-3" />
               Reset Defaults
@@ -266,7 +266,7 @@ export function AdminEventStudioModal({
               type="button"
               onClick={onClose}
               aria-label="Close Admin Studio"
-              className="w-9 h-9 rounded-full bg-[#ffb347] hover:brightness-105 text-[#0c0704] flex items-center justify-center transition-all cursor-pointer"
+              className="w-9 h-9 rounded-full bg-[#b8ff2c] hover:brightness-105 text-[#050816] flex items-center justify-center transition-all cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -276,15 +276,15 @@ export function AdminEventStudioModal({
         {/* Body: Left Event List + Right Form */}
         <div className="flex-1 overflow-y-auto grid grid-cols-1 lg:grid-cols-[340px_1fr]">
           {/* Left Sidebar: Existing Events */}
-          <aside className="bg-[#000]/45 border-b lg:border-b-0 lg:border-r border-[#f4efe8]/12 p-5 space-y-4">
+          <aside className="bg-[#000]/45 border-b lg:border-b-0 lg:border-r border-[#eef4ff]/12 p-5 space-y-4">
             <div className="flex items-center justify-between">
-              <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#f4efe8]/70 font-semibold">
+              <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#eef4ff]/70 font-semibold">
                 All Events ({events.length})
               </span>
               <button
                 type="button"
                 onClick={resetForm}
-                className="inline-flex items-center gap-1 rounded-full bg-[#ffb347] hover:brightness-105 text-[#0c0704] px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider transition-all cursor-pointer"
+                className="inline-flex items-center gap-1 rounded-full bg-[#b8ff2c] hover:brightness-105 text-[#050816] px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider transition-all cursor-pointer"
               >
                 <Plus className="w-3 h-3" />
                 New Event
@@ -298,10 +298,10 @@ export function AdminEventStudioModal({
                 return (
                   <div
                     key={ev.id}
-                    className={`rounded-2xl border p-3.5 transition-all bg-[#0c0704]/90 ${
+                    className={`rounded-2xl border p-3.5 transition-all bg-[#050816]/90 ${
                       selected
-                        ? 'border-[#ffb347]'
-                        : 'border-[#f4efe8]/12 hover:border-[#ffb347]/50'
+                        ? 'border-[#b8ff2c]'
+                        : 'border-[#eef4ff]/12 hover:border-[#b8ff2c]/50'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
@@ -310,30 +310,30 @@ export function AdminEventStudioModal({
                           <span
                             className={`font-mono text-[9.5px] uppercase tracking-wider px-2 py-0.5 rounded-full font-semibold ${
                               isExhibit
-                                ? 'bg-[#ffb347]/15 text-[#ffb347] border border-[#ffb347]/40'
-                                : 'bg-[#f4efe8]/10 text-[#f4efe8]/85 border border-[#f4efe8]/20'
+                                ? 'bg-[#b8ff2c]/15 text-[#b8ff2c] border border-[#b8ff2c]/40'
+                                : 'bg-[#eef4ff]/10 text-[#eef4ff]/85 border border-[#eef4ff]/20'
                             }`}
                           >
                             {isExhibit ? 'In 3D Pavilion' : 'Upcoming'}
                           </span>
-                          <span className="font-mono text-[9.5px] text-[#f4efe8]/50">
+                          <span className="font-mono text-[9.5px] text-[#eef4ff]/50">
                             {ev.accentLabel}
                           </span>
                         </div>
-                        <p className="text-sm font-semibold text-[#f4efe8] leading-snug truncate">
+                        <p className="text-sm font-semibold text-[#eef4ff] leading-snug truncate">
                           {ev.title}
                         </p>
-                        <p className="font-mono text-[10px] text-[#f4efe8]/60 mt-0.5">
+                        <p className="font-mono text-[10px] text-[#eef4ff]/60 mt-0.5">
                           {ev.date} · {ev.gallery?.length ?? 0} photos
                         </p>
                       </div>
                     </div>
 
-                    <div className="mt-3 pt-2.5 border-t border-[#f4efe8]/10 flex items-center justify-between gap-2">
+                    <div className="mt-3 pt-2.5 border-t border-[#eef4ff]/10 flex items-center justify-between gap-2">
                       <button
                         type="button"
                         onClick={() => togglePublishStatus(ev)}
-                        className="font-mono text-[10px] uppercase tracking-wider text-[#ffb347] hover:underline cursor-pointer"
+                        className="font-mono text-[10px] uppercase tracking-wider text-[#b8ff2c] hover:underline cursor-pointer"
                       >
                         {isExhibit ? 'Move to Upcoming' : 'Move to 3D Exhibit'}
                       </button>
@@ -343,7 +343,7 @@ export function AdminEventStudioModal({
                           type="button"
                           onClick={() => loadForEdit(ev)}
                           aria-label={`Edit ${ev.title}`}
-                          className="w-7 h-7 rounded-full hover:bg-[#ffb347]/20 flex items-center justify-center text-[#f4efe8]/75 hover:text-[#ffb347] cursor-pointer"
+                          className="w-7 h-7 rounded-full hover:bg-[#b8ff2c]/20 flex items-center justify-center text-[#eef4ff]/75 hover:text-[#b8ff2c] cursor-pointer"
                         >
                           <Pencil className="w-3.5 h-3.5" />
                         </button>
@@ -354,7 +354,7 @@ export function AdminEventStudioModal({
                             if (editingId === ev.id) resetForm();
                           }}
                           aria-label={`Delete ${ev.title}`}
-                          className="w-7 h-7 rounded-full hover:bg-[#ffb347]/20 flex items-center justify-center text-[#f4efe8]/60 hover:text-[#ffb347] cursor-pointer"
+                          className="w-7 h-7 rounded-full hover:bg-[#b8ff2c]/20 flex items-center justify-center text-[#eef4ff]/60 hover:text-[#b8ff2c] cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -369,9 +369,9 @@ export function AdminEventStudioModal({
           {/* Right Main Form */}
           <form onSubmit={handleSubmit} className="p-6 sm:p-8 space-y-6">
             {savedEvent && (
-              <div className="rounded-2xl bg-[#ffb347]/12 border border-[#ffb347]/40 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="flex items-center gap-2.5 text-[#f4efe8]">
-                  <CheckCircle2 className="w-5 h-5 text-[#ffb347] shrink-0" />
+              <div className="rounded-2xl bg-[#b8ff2c]/12 border border-[#b8ff2c]/40 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5 text-[#eef4ff]">
+                  <CheckCircle2 className="w-5 h-5 text-[#b8ff2c] shrink-0" />
                   <div className="text-xs sm:text-sm">
                     <strong>{savedEvent.title}</strong> is live{' '}
                     {savedEvent.status === 'past'
@@ -383,7 +383,7 @@ export function AdminEventStudioModal({
                   <button
                     type="button"
                     onClick={() => onJumpToExhibit(savedEvent.id)}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-[#ffb347] hover:brightness-105 text-[#0c0704] px-4 py-1.5 font-mono text-[10.5px] font-semibold uppercase tracking-wider transition-all cursor-pointer shrink-0"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[#b8ff2c] hover:brightness-105 text-[#050816] px-4 py-1.5 font-mono text-[10.5px] font-semibold uppercase tracking-wider transition-all cursor-pointer shrink-0"
                   >
                     View in 3D Pavilion
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -393,8 +393,8 @@ export function AdminEventStudioModal({
             )}
 
             {/* Status Switcher */}
-            <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#f4efe8]/12">
-              <div className="inline-flex p-1 rounded-full bg-[#000]/65 border border-[#f4efe8]/15">
+            <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#eef4ff]/12">
+              <div className="inline-flex p-1 rounded-full bg-[#000]/65 border border-[#eef4ff]/15">
                 {([
                   { id: 'past', label: 'Publish to 3D Exhibition (Past)' },
                   { id: 'upcoming', label: 'Upcoming (Registration)' },
@@ -405,15 +405,15 @@ export function AdminEventStudioModal({
                     onClick={() => setStatus(opt.id)}
                     className={`px-4 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer ${
                       status === opt.id
-                        ? 'bg-[#ffb347] text-[#0c0704] font-semibold'
-                        : 'text-[#f4efe8]/70 hover:text-[#ffb347]'
+                        ? 'bg-[#b8ff2c] text-[#050816] font-semibold'
+                        : 'text-[#eef4ff]/70 hover:text-[#b8ff2c]'
                     }`}
                   >
                     {opt.label}
                   </button>
                 ))}
               </div>
-              <span className="font-mono text-[10px] uppercase tracking-wider text-[#f4efe8]/50">
+              <span className="font-mono text-[10px] uppercase tracking-wider text-[#eef4ff]/50">
                 Persists locally in browser IndexedDB
               </span>
             </div>
@@ -422,7 +422,7 @@ export function AdminEventStudioModal({
               <div className="sm:col-span-2">
                 <label
                   htmlFor="admin-ev-title"
-                  className="block font-mono text-[10.5px] uppercase tracking-wider text-[#f4efe8]/70 mb-1"
+                  className="block font-mono text-[10.5px] uppercase tracking-wider text-[#eef4ff]/70 mb-1"
                 >
                   Event Title
                 </label>
@@ -433,14 +433,14 @@ export function AdminEventStudioModal({
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="e.g. Multi-Agent Systems BuildSprint"
-                  className="w-full rounded-xl bg-[#000]/65 border border-[#f4efe8]/18 px-3.5 py-2.5 text-sm text-[#f4efe8] focus:outline-none focus:ring-2 focus:ring-[#ffb347]"
+                  className="w-full rounded-xl bg-[#000]/65 border border-[#eef4ff]/18 px-3.5 py-2.5 text-sm text-[#eef4ff] focus:outline-none focus:ring-2 focus:ring-[#b8ff2c]"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="admin-ev-cat"
-                  className="block font-mono text-[10.5px] uppercase tracking-wider text-[#f4efe8]/70 mb-1"
+                  className="block font-mono text-[10.5px] uppercase tracking-wider text-[#eef4ff]/70 mb-1"
                 >
                   Category
                 </label>
@@ -450,7 +450,7 @@ export function AdminEventStudioModal({
                   onChange={(e) =>
                     setCategory(e.target.value as ClubEvent['category'])
                   }
-                  className="w-full rounded-xl bg-[#000]/80 border border-[#f4efe8]/18 px-3 py-2.5 text-sm text-[#f4efe8] focus:outline-none focus:ring-2 focus:ring-[#ffb347]"
+                  className="w-full rounded-xl bg-[#000]/80 border border-[#eef4ff]/18 px-3 py-2.5 text-sm text-[#eef4ff] focus:outline-none focus:ring-2 focus:ring-[#b8ff2c]"
                 >
                   {CATEGORIES.map((c) => (
                     <option key={c} value={c}>
@@ -463,7 +463,7 @@ export function AdminEventStudioModal({
               <div>
                 <label
                   htmlFor="admin-ev-code"
-                  className="block font-mono text-[10.5px] uppercase tracking-wider text-[#f4efe8]/70 mb-1"
+                  className="block font-mono text-[10.5px] uppercase tracking-wider text-[#eef4ff]/70 mb-1"
                 >
                   Exhibition Code (optional)
                 </label>
@@ -473,14 +473,14 @@ export function AdminEventStudioModal({
                   value={accentLabel}
                   onChange={(e) => setAccentLabel(e.target.value)}
                   placeholder="Auto e.g. WS-06"
-                  className="w-full rounded-xl bg-[#000]/65 border border-[#f4efe8]/18 px-3.5 py-2.5 text-sm font-mono text-[#f4efe8] focus:outline-none focus:ring-2 focus:ring-[#ffb347]"
+                  className="w-full rounded-xl bg-[#000]/65 border border-[#eef4ff]/18 px-3.5 py-2.5 text-sm font-mono text-[#eef4ff] focus:outline-none focus:ring-2 focus:ring-[#b8ff2c]"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="admin-ev-date"
-                  className="block font-mono text-[10.5px] uppercase tracking-wider text-[#f4efe8]/70 mb-1"
+                  className="block font-mono text-[10.5px] uppercase tracking-wider text-[#eef4ff]/70 mb-1"
                 >
                   Date
                 </label>
@@ -491,14 +491,14 @@ export function AdminEventStudioModal({
                   value={date}
                   onChange={(e) => setDate(e.target.value)}
                   placeholder="e.g. 22 Nov 2026"
-                  className="w-full rounded-xl bg-[#000]/65 border border-[#f4efe8]/18 px-3.5 py-2.5 text-sm text-[#f4efe8] focus:outline-none focus:ring-2 focus:ring-[#ffb347]"
+                  className="w-full rounded-xl bg-[#000]/65 border border-[#eef4ff]/18 px-3.5 py-2.5 text-sm text-[#eef4ff] focus:outline-none focus:ring-2 focus:ring-[#b8ff2c]"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="admin-ev-time"
-                  className="block font-mono text-[10.5px] uppercase tracking-wider text-[#f4efe8]/70 mb-1"
+                  className="block font-mono text-[10.5px] uppercase tracking-wider text-[#eef4ff]/70 mb-1"
                 >
                   Time
                 </label>
@@ -508,7 +508,7 @@ export function AdminEventStudioModal({
                   value={time}
                   onChange={(e) => setTime(e.target.value)}
                   placeholder="10:00 AM – 04:00 PM"
-                  className="w-full rounded-xl bg-[#000]/65 border border-[#f4efe8]/18 px-3.5 py-2.5 text-sm text-[#f4efe8] focus:outline-none focus:ring-2 focus:ring-[#ffb347]"
+                  className="w-full rounded-xl bg-[#000]/65 border border-[#eef4ff]/18 px-3.5 py-2.5 text-sm text-[#eef4ff] focus:outline-none focus:ring-2 focus:ring-[#b8ff2c]"
                 />
               </div>
 
@@ -516,7 +516,7 @@ export function AdminEventStudioModal({
                 <div>
                   <label
                     htmlFor="admin-ev-venue"
-                    className="block font-mono text-[10.5px] uppercase tracking-wider text-[#f4efe8]/70 mb-1"
+                    className="block font-mono text-[10.5px] uppercase tracking-wider text-[#eef4ff]/70 mb-1"
                   >
                     {isOnline ? 'Online Session URL' : 'Venue'}
                   </label>
@@ -527,15 +527,15 @@ export function AdminEventStudioModal({
                     value={venue}
                     onChange={(e) => setVenue(e.target.value)}
                     placeholder="Main Auditorium, RUAS"
-                    className="w-full rounded-xl bg-[#000]/65 border border-[#f4efe8]/18 px-3.5 py-2.5 text-sm text-[#f4efe8] focus:outline-none focus:ring-2 focus:ring-[#ffb347]"
+                    className="w-full rounded-xl bg-[#000]/65 border border-[#eef4ff]/18 px-3.5 py-2.5 text-sm text-[#eef4ff] focus:outline-none focus:ring-2 focus:ring-[#b8ff2c]"
                   />
                 </div>
-                <label className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-[#000]/65 border border-[#f4efe8]/18 text-xs font-medium text-[#f4efe8] cursor-pointer">
+                <label className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-[#000]/65 border border-[#eef4ff]/18 text-xs font-medium text-[#eef4ff] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={isOnline}
                     onChange={(e) => setIsOnline(e.target.checked)}
-                    className="rounded border-[#f4efe8]/30 accent-[#ffb347]"
+                    className="rounded border-[#eef4ff]/30 accent-[#b8ff2c]"
                   />
                   Online Event
                 </label>
@@ -546,7 +546,7 @@ export function AdminEventStudioModal({
                   <div>
                     <label
                       htmlFor="admin-ev-seats"
-                      className="block font-mono text-[10.5px] uppercase tracking-wider text-[#f4efe8]/70 mb-1"
+                      className="block font-mono text-[10.5px] uppercase tracking-wider text-[#eef4ff]/70 mb-1"
                     >
                       Total Seats
                     </label>
@@ -556,13 +556,13 @@ export function AdminEventStudioModal({
                       min={1}
                       value={seatsTotal}
                       onChange={(e) => setSeatsTotal(Number(e.target.value))}
-                      className="w-full rounded-xl bg-[#000]/65 border border-[#f4efe8]/18 px-3.5 py-2.5 text-sm text-[#f4efe8] focus:outline-none focus:ring-2 focus:ring-[#ffb347]"
+                      className="w-full rounded-xl bg-[#000]/65 border border-[#eef4ff]/18 px-3.5 py-2.5 text-sm text-[#eef4ff] focus:outline-none focus:ring-2 focus:ring-[#b8ff2c]"
                     />
                   </div>
                   <div>
                     <label
                       htmlFor="admin-ev-mode"
-                      className="block font-mono text-[10.5px] uppercase tracking-wider text-[#f4efe8]/70 mb-1"
+                      className="block font-mono text-[10.5px] uppercase tracking-wider text-[#eef4ff]/70 mb-1"
                     >
                       Registration Mode
                     </label>
@@ -574,7 +574,7 @@ export function AdminEventStudioModal({
                           e.target.value as ClubEvent['registrationMode'],
                         )
                       }
-                      className="w-full rounded-xl bg-[#000]/80 border border-[#f4efe8]/18 px-3 py-2.5 text-sm text-[#f4efe8] focus:outline-none focus:ring-2 focus:ring-[#ffb347]"
+                      className="w-full rounded-xl bg-[#000]/80 border border-[#eef4ff]/18 px-3 py-2.5 text-sm text-[#eef4ff] focus:outline-none focus:ring-2 focus:ring-[#b8ff2c]"
                     >
                       <option value="individual">Individual</option>
                       <option value="team">Team</option>
@@ -587,7 +587,7 @@ export function AdminEventStudioModal({
               <div className="sm:col-span-2">
                 <label
                   htmlFor="admin-ev-summary"
-                  className="block font-mono text-[10.5px] uppercase tracking-wider text-[#f4efe8]/70 mb-1"
+                  className="block font-mono text-[10.5px] uppercase tracking-wider text-[#eef4ff]/70 mb-1"
                 >
                   Short Description
                 </label>
@@ -598,31 +598,31 @@ export function AdminEventStudioModal({
                   value={summary}
                   onChange={(e) => setSummary(e.target.value)}
                   placeholder="Describe what happened, what students built, or what the session covered..."
-                  className="w-full rounded-xl bg-[#000]/65 border border-[#f4efe8]/18 px-3.5 py-2.5 text-sm text-[#f4efe8] focus:outline-none focus:ring-2 focus:ring-[#ffb347] resize-none"
+                  className="w-full rounded-xl bg-[#000]/65 border border-[#eef4ff]/18 px-3.5 py-2.5 text-sm text-[#eef4ff] focus:outline-none focus:ring-2 focus:ring-[#b8ff2c] resize-none"
                 />
               </div>
             </div>
 
             {/* Cover Photo & Multi-Photo Exhibition Gallery Upload */}
-            <div className="rounded-2xl bg-[#000]/45 border border-[#f4efe8]/15 p-5 space-y-5">
+            <div className="rounded-2xl bg-[#000]/45 border border-[#eef4ff]/15 p-5 space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h3 className="text-sm font-bold text-[#f4efe8]">
+                  <h3 className="text-sm font-bold text-[#eef4ff]">
                     Exhibition Cover &amp; Event Photography
                   </h3>
-                  <p className="text-xs text-[#f4efe8]/65">
+                  <p className="text-xs text-[#eef4ff]/65">
                     The cover image renders directly on the 3D monolith poster in the Pavilion.
                   </p>
                 </div>
                 {uploading && (
-                  <span className="font-mono text-[10.5px] text-[#ffb347]">
+                  <span className="font-mono text-[10.5px] text-[#b8ff2c]">
                     Processing images…
                   </span>
                 )}
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-[180px_1fr] gap-4 items-center">
-                <div className="relative aspect-[3/4] rounded-xl overflow-hidden bg-[#0c0704] border border-[#f4efe8]/15 flex items-center justify-center">
+                <div className="relative aspect-[3/4] rounded-xl overflow-hidden bg-[#050816] border border-[#eef4ff]/15 flex items-center justify-center">
                   {coverImage ? (
                     <>
                       <img
@@ -634,20 +634,20 @@ export function AdminEventStudioModal({
                         type="button"
                         onClick={() => setCoverImage('')}
                         aria-label="Remove cover image"
-                        className="absolute top-2 right-2 w-7 h-7 rounded-full bg-[#ffb347] text-[#0c0704] flex items-center justify-center cursor-pointer"
+                        className="absolute top-2 right-2 w-7 h-7 rounded-full bg-[#b8ff2c] text-[#050816] flex items-center justify-center cursor-pointer"
                       >
                         <X className="w-3.5 h-3.5" />
                       </button>
                     </>
                   ) : (
-                    <span className="font-mono text-[10px] uppercase tracking-wider text-[#f4efe8]/45 text-center px-3">
+                    <span className="font-mono text-[10px] uppercase tracking-wider text-[#eef4ff]/45 text-center px-3">
                       Auto-generated Swiss Poster
                     </span>
                   )}
                 </div>
 
                 <div className="space-y-3">
-                  <label className="inline-flex items-center gap-2 rounded-full bg-[#ffb347] hover:brightness-105 text-[#0c0704] px-4 py-2 text-xs font-semibold transition-all cursor-pointer">
+                  <label className="inline-flex items-center gap-2 rounded-full bg-[#b8ff2c] hover:brightness-105 text-[#050816] px-4 py-2 text-xs font-semibold transition-all cursor-pointer">
                     <Upload className="w-3.5 h-3.5" />
                     Upload Cover Photo
                     <input
@@ -661,7 +661,7 @@ export function AdminEventStudioModal({
                   <div>
                     <label
                       htmlFor="admin-ev-cover-url"
-                      className="block font-mono text-[10px] uppercase tracking-wider text-[#f4efe8]/60 mb-1"
+                      className="block font-mono text-[10px] uppercase tracking-wider text-[#eef4ff]/60 mb-1"
                     >
                       Or paste Cover Image URL
                     </label>
@@ -671,18 +671,18 @@ export function AdminEventStudioModal({
                       value={coverImage.startsWith('data:') ? '' : coverImage}
                       onChange={(e) => setCoverImage(e.target.value)}
                       placeholder="https://..."
-                      className="w-full rounded-xl bg-[#000]/65 border border-[#f4efe8]/18 px-3 py-2 text-xs text-[#f4efe8]"
+                      className="w-full rounded-xl bg-[#000]/65 border border-[#eef4ff]/18 px-3 py-2 text-xs text-[#eef4ff]"
                     />
                   </div>
                 </div>
               </div>
 
-              <div className="pt-4 border-t border-[#f4efe8]/12 space-y-3">
+              <div className="pt-4 border-t border-[#eef4ff]/12 space-y-3">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-[10.5px] uppercase tracking-wider text-[#f4efe8]/75 font-semibold">
+                  <span className="font-mono text-[10.5px] uppercase tracking-wider text-[#eef4ff]/75 font-semibold">
                     Event Photo Gallery ({gallery.length})
                   </span>
-                  <label className="inline-flex items-center gap-1.5 rounded-full bg-[#ffb347] hover:brightness-105 text-[#0c0704] px-3.5 py-1.5 text-xs font-semibold transition-all cursor-pointer">
+                  <label className="inline-flex items-center gap-1.5 rounded-full bg-[#b8ff2c] hover:brightness-105 text-[#050816] px-3.5 py-1.5 text-xs font-semibold transition-all cursor-pointer">
                     <ImagePlus className="w-3.5 h-3.5" />
                     Add Gallery Photos
                     <input
@@ -700,7 +700,7 @@ export function AdminEventStudioModal({
                     {gallery.map((src, idx) => (
                       <div
                         key={`${idx}-${src.slice(0, 24)}`}
-                        className="relative aspect-[4/3] rounded-lg overflow-hidden border border-[#f4efe8]/15 bg-[#0c0704]"
+                        className="relative aspect-[4/3] rounded-lg overflow-hidden border border-[#eef4ff]/15 bg-[#050816]"
                       >
                         <img
                           src={src}
@@ -713,7 +713,7 @@ export function AdminEventStudioModal({
                             setGallery((prev) => prev.filter((_, i) => i !== idx))
                           }
                           aria-label="Remove gallery photo"
-                          className="absolute top-1 right-1 w-6 h-6 rounded-full bg-[#ffb347] text-[#0c0704] flex items-center justify-center cursor-pointer"
+                          className="absolute top-1 right-1 w-6 h-6 rounded-full bg-[#b8ff2c] text-[#050816] flex items-center justify-center cursor-pointer"
                         >
                           <X className="w-3 h-3" />
                         </button>
@@ -729,7 +729,7 @@ export function AdminEventStudioModal({
               <div>
                 <label
                   htmlFor="admin-ev-highlights"
-                  className="block font-mono text-[10.5px] uppercase tracking-wider text-[#f4efe8]/70 mb-1"
+                  className="block font-mono text-[10.5px] uppercase tracking-wider text-[#eef4ff]/70 mb-1"
                 >
                   Highlights (one per line, optional)
                 </label>
@@ -739,13 +739,13 @@ export function AdminEventStudioModal({
                   value={highlightsText}
                   onChange={(e) => setHighlightsText(e.target.value)}
                   placeholder="Keynote on tool-calling agents&#10;Live latency benchmark"
-                  className="w-full rounded-xl bg-[#000]/65 border border-[#f4efe8]/18 px-3 py-2 text-xs text-[#f4efe8] resize-none"
+                  className="w-full rounded-xl bg-[#000]/65 border border-[#eef4ff]/18 px-3 py-2 text-xs text-[#eef4ff] resize-none"
                 />
               </div>
               <div>
                 <label
                   htmlFor="admin-ev-outcomes"
-                  className="block font-mono text-[10.5px] uppercase tracking-wider text-[#f4efe8]/70 mb-1"
+                  className="block font-mono text-[10.5px] uppercase tracking-wider text-[#eef4ff]/70 mb-1"
                 >
                   Outcomes (one per line, optional)
                 </label>
@@ -755,13 +755,13 @@ export function AdminEventStudioModal({
                   value={outcomesText}
                   onChange={(e) => setOutcomesText(e.target.value)}
                   placeholder="14 open-source student prototypes&#10;Published benchmark dataset"
-                  className="w-full rounded-xl bg-[#000]/65 border border-[#f4efe8]/18 px-3 py-2 text-xs text-[#f4efe8] resize-none"
+                  className="w-full rounded-xl bg-[#000]/65 border border-[#eef4ff]/18 px-3 py-2 text-xs text-[#eef4ff] resize-none"
                 />
               </div>
               <div className="sm:col-span-2">
                 <label
                   htmlFor="admin-ev-orgs"
-                  className="block font-mono text-[10.5px] uppercase tracking-wider text-[#f4efe8]/70 mb-1"
+                  className="block font-mono text-[10.5px] uppercase tracking-wider text-[#eef4ff]/70 mb-1"
                 >
                   Organizers / Team Members (comma-separated, optional)
                 </label>
@@ -771,7 +771,7 @@ export function AdminEventStudioModal({
                   value={organizersText}
                   onChange={(e) => setOrganizersText(e.target.value)}
                   placeholder="Dhruva, Hrushikesh, Madhumitha"
-                  className="w-full rounded-xl bg-[#000]/65 border border-[#f4efe8]/18 px-3.5 py-2 text-xs text-[#f4efe8]"
+                  className="w-full rounded-xl bg-[#000]/65 border border-[#eef4ff]/18 px-3.5 py-2 text-xs text-[#eef4ff]"
                 />
               </div>
             </div>
@@ -781,7 +781,7 @@ export function AdminEventStudioModal({
                 <button
                   type="button"
                   onClick={resetForm}
-                  className="rounded-full bg-[#0c0704] border border-[#f4efe8]/20 hover:border-[#ffb347] hover:text-[#ffb347] px-5 py-2.5 text-xs font-medium text-[#f4efe8] cursor-pointer"
+                  className="rounded-full bg-[#050816] border border-[#eef4ff]/20 hover:border-[#b8ff2c] hover:text-[#b8ff2c] px-5 py-2.5 text-xs font-medium text-[#eef4ff] cursor-pointer"
                 >
                   Cancel Edit
                 </button>
@@ -789,7 +789,7 @@ export function AdminEventStudioModal({
               <button
                 type="submit"
                 disabled={uploading}
-                className="rounded-full bg-[#ffb347] hover:brightness-105 disabled:opacity-50 text-[#0c0704] px-7 py-2.5 text-sm font-semibold transition-all cursor-pointer"
+                className="rounded-full bg-[#b8ff2c] hover:brightness-105 disabled:opacity-50 text-[#050816] px-7 py-2.5 text-sm font-semibold transition-all cursor-pointer"
               >
                 {editingId
                   ? 'Save Changes & Sync Exhibition'

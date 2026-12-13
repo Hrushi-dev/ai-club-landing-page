@@ -1,26 +1,27 @@
 @import "tailwindcss";
 
 :root {
-  --bg-obsidian: #000000;
-  --bg-umber: #0c0704;
-  --ink-ivory: #f4efe8;
-  --accent-amber: #ffb347;
+  --bg-midnight: #000000;
+  --bg-cobalt-deep: #050816;
+  --cobalt-electric: #2563eb;
+  --ink-cool: #eef4ff;
+  --accent-lime: #b8ff2c;
   --glow-about:
-    radial-gradient(ellipse 85% 50% at 50% 118%, rgba(255, 120, 30, .42), transparent 70%),
-    radial-gradient(ellipse 55% 45% at 88% 8%, rgba(255, 179, 71, .10), transparent 70%),
-    linear-gradient(180deg, #000 0%, #0c0704 100%);
+    radial-gradient(ellipse 85% 50% at 50% 118%, rgba(37, 99, 235, .44), transparent 70%),
+    radial-gradient(ellipse 55% 45% at 88% 8%, rgba(59, 130, 246, .16), transparent 70%),
+    linear-gradient(180deg, #000 0%, #050816 100%);
   --glow-events:
-    radial-gradient(ellipse 85% 50% at 14% 112%, rgba(255, 120, 30, .40), transparent 70%),
-    radial-gradient(ellipse 55% 45% at 88% 8%, rgba(255, 179, 71, .10), transparent 70%),
-    linear-gradient(180deg, #000 0%, #0c0704 100%);
+    radial-gradient(ellipse 85% 50% at 14% 112%, rgba(37, 99, 235, .42), transparent 70%),
+    radial-gradient(ellipse 55% 45% at 88% 8%, rgba(59, 130, 246, .15), transparent 70%),
+    linear-gradient(180deg, #000 0%, #050816 100%);
   --glow-team:
-    radial-gradient(ellipse 85% 50% at 50% 118%, rgba(255, 120, 30, .46), transparent 70%),
-    radial-gradient(ellipse 60% 45% at 88% 8%, rgba(255, 179, 71, .14), transparent 70%),
-    linear-gradient(180deg, #000 0%, #0c0704 100%);
+    radial-gradient(ellipse 85% 50% at 50% 118%, rgba(37, 99, 235, .48), transparent 70%),
+    radial-gradient(ellipse 60% 45% at 88% 8%, rgba(184, 255, 44, .10), transparent 70%),
+    linear-gradient(180deg, #000 0%, #050816 100%);
   --glow-archive:
-    radial-gradient(ellipse 85% 50% at 50% -14%, rgba(255, 120, 30, .42), transparent 70%),
-    radial-gradient(ellipse 55% 45% at 88% 90%, rgba(255, 179, 71, .10), transparent 70%),
-    linear-gradient(180deg, #000 0%, #0c0704 100%);
+    radial-gradient(ellipse 85% 50% at 50% -14%, rgba(37, 99, 235, .44), transparent 70%),
+    radial-gradient(ellipse 55% 45% at 88% 90%, rgba(59, 130, 246, .15), transparent 70%),
+    linear-gradient(180deg, #000 0%, #050816 100%);
 }
 
 @theme {
@@ -34,7 +35,7 @@
     color-scheme: dark;
     background: var(--glow-about);
     background-attachment: fixed;
-    color: var(--ink-ivory);
+    color: var(--ink-cool);
     font-family: var(--font-sans);
     scroll-behavior: smooth;
   }
@@ -42,7 +43,7 @@
   body {
     background: var(--glow-about);
     background-attachment: fixed;
-    color: var(--ink-ivory);
+    color: var(--ink-cool);
     font-family: var(--font-sans);
     overflow-x: clip;
   }
@@ -104,30 +105,30 @@
   min-height: 100vh;
   background: var(--glow-about);
   background-attachment: fixed;
-  color: #f4efe8;
+  color: #eef4ff;
   color-scheme: dark;
 }
 
 @layer components {
   .ui-eyebrow {
-    @apply font-mono text-[10.5px] font-semibold uppercase tracking-[0.24em] text-[#ffb347];
+    @apply font-mono text-[10.5px] font-semibold uppercase tracking-[0.24em] text-[#b8ff2c];
   }
 
   .ui-title {
-    @apply font-display font-bold tracking-[-0.03em] leading-[1.04] text-[#f4efe8];
+    @apply font-display font-bold tracking-[-0.03em] leading-[1.04] text-[#eef4ff];
   }
 
   .ui-panel {
-    @apply rounded-[3px] border border-[#f4efe8]/12 bg-[#0c0704]/85 text-[#f4efe8];
+    @apply rounded-[3px] border border-[#2563eb]/30 bg-[#050816]/85 text-[#eef4ff];
   }
 
   .ui-card {
-    @apply rounded-[3px] border border-[#f4efe8]/14 bg-[#0c0704]/90 p-5 sm:p-7 text-[#f4efe8];
-    box-shadow: 8px 8px 0 #ffb347;
+    @apply rounded-[3px] border border-[#2563eb]/35 bg-[#050816]/90 p-5 sm:p-7 text-[#eef4ff];
+    box-shadow: 8px 8px 0 #b8ff2c;
   }
 
   .ui-btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-[3px] bg-[#ffb347] px-5 py-2.5 text-sm font-semibold text-[#0c0704] transition-transform cursor-pointer hover:brightness-105;
+    @apply inline-flex items-center justify-center gap-2 rounded-[3px] bg-[#b8ff2c] px-5 py-2.5 text-sm font-semibold text-[#050816] transition-transform cursor-pointer hover:brightness-105;
   }
 
   .ui-btn:hover {
@@ -141,7 +142,7 @@
   }
 
   .ui-ghost {
-    @apply inline-flex items-center justify-center gap-1.5 rounded-[3px] border border-[#f4efe8]/25 px-3.5 py-2 text-sm font-semibold text-[#f4efe8] transition-colors cursor-pointer hover:border-[#ffb347] hover:text-[#ffb347];
+    @apply inline-flex items-center justify-center gap-1.5 rounded-[3px] border border-[#eef4ff]/25 px-3.5 py-2 text-sm font-semibold text-[#eef4ff] transition-colors cursor-pointer hover:border-[#b8ff2c] hover:text-[#b8ff2c];
   }
 
   .ui-ghost:disabled {
@@ -150,11 +151,11 @@
   }
 
   .ui-field {
-    @apply w-full rounded-[3px] border border-[#f4efe8]/18 bg-[#000]/65 px-3 py-2.5 text-sm font-normal text-[#f4efe8] placeholder:text-[#f4efe8]/40 focus:border-[#ffb347] focus:outline-none focus:ring-1 focus:ring-[#ffb347];
+    @apply w-full rounded-[3px] border border-[#eef4ff]/18 bg-[#000]/65 px-3 py-2.5 text-sm font-normal text-[#eef4ff] placeholder:text-[#eef4ff]/40 focus:border-[#b8ff2c] focus:outline-none focus:ring-1 focus:ring-[#b8ff2c];
   }
 
   .ui-label {
-    @apply block font-mono text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[#f4efe8]/65;
+    @apply block font-mono text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[#eef4ff]/65;
   }
 
   .ui-label>.ui-field {
@@ -162,23 +163,23 @@
   }
 
   .ui-chip {
-    @apply inline-block rounded-[2px] border border-[#f4efe8]/20 px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.1em] text-[#f4efe8]/75;
+    @apply inline-block rounded-[2px] border border-[#eef4ff]/20 px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.1em] text-[#eef4ff]/75;
   }
 
   .ui-tab {
-    @apply whitespace-nowrap rounded-[3px] px-3.5 py-2 text-left text-sm font-medium text-[#f4efe8]/70 cursor-pointer hover:bg-[#f4efe8]/5 hover:text-[#ffb347];
+    @apply whitespace-nowrap rounded-[3px] px-3.5 py-2 text-left text-sm font-medium text-[#eef4ff]/70 cursor-pointer hover:bg-[#eef4ff]/5 hover:text-[#b8ff2c];
   }
 
   .ui-tab[aria-current="true"] {
-    @apply bg-[#ffb347] text-[#0c0704] font-semibold;
+    @apply bg-[#b8ff2c] text-[#050816] font-semibold;
   }
 
   .ui-error {
-    @apply text-sm text-[#ffb347] font-medium;
+    @apply text-sm text-[#b8ff2c] font-medium;
   }
 
   .ui-ok {
-    @apply text-sm text-[#ffb347];
+    @apply text-sm text-[#b8ff2c];
   }
 
   .ui-table {
@@ -186,11 +187,11 @@
   }
 
   .ui-table th {
-    @apply border-b border-[#f4efe8]/15 px-3 py-2.5 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#f4efe8]/55;
+    @apply border-b border-[#eef4ff]/15 px-3 py-2.5 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#eef4ff]/55;
   }
 
   .ui-table td {
-    @apply border-b border-[#f4efe8]/10 px-3 py-2.5 align-top;
+    @apply border-b border-[#eef4ff]/10 px-3 py-2.5 align-top;
   }
 }
 
@@ -210,6 +211,71 @@
   animation: ui-rise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
+/* Transparent curved liquid glass bar with specular edge refraction */
+.liquid-glass-pill {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(
+    135deg,
+    rgba(37, 99, 235, 0.14) 0%,
+    rgba(255, 255, 255, 0.03) 52%,
+    rgba(184, 255, 44, 0.05) 100%
+  );
+  -webkit-backdrop-filter: blur(22px) saturate(185%) brightness(1.06);
+  backdrop-filter: blur(22px) saturate(185%) brightness(1.06);
+  border: 1px solid rgba(59, 130, 246, 0.34);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.42),
+    inset 0 -1px 0 0 rgba(184, 255, 44, 0.18),
+    inset 1px 0 0 0 rgba(255, 255, 255, 0.15),
+    inset -1px 0 0 0 rgba(255, 255, 255, 0.1),
+    0 12px 32px -8px rgba(0, 0, 0, 0.6);
+}
+
+.liquid-glass-pill::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(255, 255, 255, 0.03) 42%,
+    transparent 68%
+  );
+}
+
+.liquid-glass-pill--scrolled {
+  background: linear-gradient(
+    135deg,
+    rgba(5, 8, 22, 0.44) 0%,
+    rgba(37, 99, 235, 0.16) 52%,
+    rgba(184, 255, 44, 0.06) 100%
+  );
+  border-color: rgba(59, 130, 246, 0.42);
+}
+
+/* Sakuga Crater Dropzone themed to Midnight Black + Electric Cobalt + Acid Lime */
+sakuga-dropzone {
+  --sk-card: #0b122b;
+  --sk-ink: #eef4ff;
+  --sk-dim: #93b4ff;
+  --sk-soft: #2563eb;
+  --sk-pri: #2563eb;
+  --sk-pri-ink: #050816;
+  --sk-acc: #b8ff2c;
+  --sk-track: #1e293b;
+  --sk-sh: 6px 7px 0 #2563eb;
+  --sk-btn-sh: 6px 7px 0 #2563eb;
+  --sk-btn-line: #eef4ff;
+  --sk-alt-sh: 6px 7px 0 #2563eb;
+  --sk-alt-line: #eef4ff;
+  --sk-tick: #eef4ff;
+  --sk-fill: #b8ff2c;
+  --sk-on-pri: #050816;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ui-rise {
     animation: none;
@@ -226,14 +292,14 @@
   }
 
   .print-sheet {
-    background: #f4efe8 !important;
-    color: #0c0704 !important;
+    background: #eef4ff !important;
+    color: #050816 !important;
     box-shadow: none !important;
     border: 0 !important;
   }
 
   .ui-page {
-    background: #f4efe8 !important;
-    color: #0c0704 !important;
+    background: #eef4ff !important;
+    color: #050816 !important;
   }
 }

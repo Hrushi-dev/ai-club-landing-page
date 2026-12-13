@@ -216,7 +216,7 @@ export function Portal() {
 
   if (user === undefined) return <Shell><p className="ui-eyebrow">Loading…</p></Shell>;
   if (!user) return <GoToSignIn />;
-  if (user.role === 'student' || user.role === 'member') {
+  if (user.role === 'student') {
     window.location.replace('/account');
     return null;
   }
@@ -232,7 +232,7 @@ export function Portal() {
 
   return (
     <div className="ui-page relative">
-      <header className="no-print flex flex-wrap items-center gap-3 border-b border-[#f4efe8]/12 bg-[#0c0704]/90 px-4 py-3.5 sm:px-8">
+      <header className="no-print flex flex-wrap items-center gap-3 border-b border-[#eef4ff]/12 bg-[#050816]/90 px-4 py-3.5 sm:px-8">
         <Brand />
         <nav aria-label="Portal sections" className="order-last flex w-full gap-1 overflow-x-auto sm:order-none sm:ml-6 sm:w-auto">
           {tabs.map(([id, label]) => (
@@ -240,7 +240,7 @@ export function Portal() {
           ))}
         </nav>
         <img src="/ramaiah-naac.webp" alt="Ramaiah University of Applied Sciences" className="ml-auto hidden h-9 w-auto lg:block" />
-        <span className="ml-auto lg:ml-3 font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#f4efe8]/65">{user.name} · {ROLE_LABELS[user.role]}</span>
+        <span className="ml-auto lg:ml-3 font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#eef4ff]/65">{user.name} · {ROLE_LABELS[user.role]}</span>
         <button type="button" onClick={() => void logout().finally(() => { setUser(null); setTab(null); })} className="ui-ghost">Sign out</button>
       </header>
       <SideLogos contentWidth={1280} />

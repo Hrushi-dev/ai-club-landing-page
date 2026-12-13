@@ -51,8 +51,8 @@ export async function certificatePdf(c: CertData, verifyUrl: string): Promise<Bl
   const regular = await doc.embedFont(StandardFonts.Helvetica);
   const t = c.template;
   const hex = (h: string) => rgb(parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255);
-  const ink = hex(t?.ink || '#0c0704');
-  const accent = hex('#ffb347');
+  const ink = hex(t?.ink || '#050816');
+  const accent = hex('#b8ff2c');
   // The built-in PDF fonts cover Latin letters only.
   const safe = (s: string) => s.replace(/[^\x20-\x7e -ÿ]/g, '?');
 

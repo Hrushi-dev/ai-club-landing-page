@@ -34,7 +34,7 @@ export function App() {
   // Signing in happens on its own screen. Staff and judges go straight to the admin portal.
   const openAccount = () => {
     if (!user) window.location.href = '/signin';
-    else window.location.href = user.role === 'student' || user.role === 'member' ? '/account' : '/portal';
+    else window.location.href = user.role === 'student' ? '/account' : '/portal';
   };
 
   const reportSaveError = (error: Error) =>
@@ -76,7 +76,7 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen bg-page-about text-[#f4efe8] overflow-x-clip">
+    <div className="min-h-screen bg-page-about text-[#eef4ff] overflow-x-clip">
       <Navbar
         memberUsername={user?.name ?? null}
         onOpenPortal={openAccount}

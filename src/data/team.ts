@@ -29,8 +29,8 @@ export interface TeamBook {
   coverImage: string;
   code: string;
   tagline: string;
-  surfaceHex: '#0c0704' | '#1c1109' | '#f4efe8';
-  inkHex: '#f4efe8' | '#0c0704';
+  surfaceHex: '#050816' | '#0b122b' | '#eef4ff';
+  inkHex: '#eef4ff' | '#050816';
   mutedHex: string;
   isDark: boolean;
   members: TeamMember[];
@@ -49,9 +49,9 @@ export const TEAM_BOOKS: TeamBook[] = [
     coverImage: '/covers/technical-hd.webp',
     code: 'VOL. 01',
     tagline: 'Systems, ML research & open-source tooling',
-    surfaceHex: '#0c0704',
-    inkHex: '#f4efe8',
-    mutedHex: '#ffb347',
+    surfaceHex: '#050816',
+    inkHex: '#eef4ff',
+    mutedHex: '#b8ff2c',
     isDark: true,
     members: [
       {
@@ -123,8 +123,8 @@ export const TEAM_BOOKS: TeamBook[] = [
     coverImage: '/covers/marketing-hd.webp',
     code: 'VOL. 02',
     tagline: 'Campus outreach, partnerships & growth',
-    surfaceHex: '#f4efe8',
-    inkHex: '#0c0704',
+    surfaceHex: '#eef4ff',
+    inkHex: '#050816',
     mutedHex: '#78512a',
     isDark: false,
     members: [
@@ -197,9 +197,9 @@ export const TEAM_BOOKS: TeamBook[] = [
     coverImage: '/covers/media-hd.webp',
     code: 'VOL. 03',
     tagline: 'Social media, LinkedIn & visual storytelling',
-    surfaceHex: '#1c1109',
-    inkHex: '#f4efe8',
-    mutedHex: '#ffb347',
+    surfaceHex: '#0b122b',
+    inkHex: '#eef4ff',
+    mutedHex: '#b8ff2c',
     isDark: true,
     members: [
       {
@@ -251,8 +251,8 @@ export const TEAM_BOOKS: TeamBook[] = [
     coverImage: '/covers/events-hd.webp',
     code: 'VOL. 04',
     tagline: 'Logistics, workshops & hackathon operations',
-    surfaceHex: '#f4efe8',
-    inkHex: '#0c0704',
+    surfaceHex: '#eef4ff',
+    inkHex: '#050816',
     mutedHex: '#78512a',
     isDark: false,
     members: [
@@ -325,9 +325,9 @@ export const TEAM_BOOKS: TeamBook[] = [
     coverImage: '/covers/design-hd.webp',
     code: 'VOL. 05',
     tagline: 'Visual identity, UI systems & print craft',
-    surfaceHex: '#0c0704',
-    inkHex: '#f4efe8',
-    mutedHex: '#ffb347',
+    surfaceHex: '#050816',
+    inkHex: '#eef4ff',
+    mutedHex: '#b8ff2c',
     isDark: true,
     members: [
       {
@@ -389,9 +389,9 @@ export const TEAM_BOOKS: TeamBook[] = [
     coverImage: '/covers/presidents-archive-hd.webp',
     code: 'VOL. 06',
     tagline: 'Lead • Inspire • Build',
-    surfaceHex: '#1c1109',
-    inkHex: '#f4efe8',
-    mutedHex: '#ffb347',
+    surfaceHex: '#0b122b',
+    inkHex: '#eef4ff',
+    mutedHex: '#b8ff2c',
     isDark: true,
     members: [
       {

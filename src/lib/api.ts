@@ -13,8 +13,8 @@ export const ROLE_LABELS: Record<Role, string> = {
   president: 'President',
   vice_president: 'Vice President',
   faculty: 'Faculty',
-  admin: 'Technical Admin',
-  member: 'Member',
+  admin: 'Admin',
+  member: 'Team Member',
   judge: 'Judge',
   student: 'Student',
   organiser: 'Organising Team',
@@ -23,9 +23,10 @@ export const ROLE_LABELS: Record<Role, string> = {
 export const canUseMail = (u: SessionUser | null) =>
   !!u && ['president', 'vice_president', 'faculty'].includes(u.role);
 export const isStaff = (u: SessionUser | null) =>
-  !!u && ['admin', 'president', 'vice_president', 'faculty', 'organiser'].includes(u.role);
-/** Membership applications are for club leadership, faculty and the technical admin. */
-export const canSeeApplications = (u: SessionUser | null) => isStaff(u) && u?.role !== 'organiser';
+  !!u && ['admin', 'president', 'vice_president', 'faculty', 'organiser', 'member'].includes(u.role);
+/** Membership applications are for club leadership, faculty and admin. */
+export const canSeeApplications = (u: SessionUser | null) =>
+  !!u && ['admin', 'president', 'vice_president', 'faculty'].includes(u.role);
 export const canManageAccounts = (u: SessionUser | null) =>
   !!u && ['admin', 'president', 'faculty'].includes(u.role);
 

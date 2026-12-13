@@ -40,8 +40,8 @@ export const INITIAL_PROJECTS: ClubProject[] = [
     summary:
       'Local retrieval-augmented assistant indexing RUAS syllabi, lab manuals, and academic calendars with quantized Qwen inference and citation grounding.',
     githubUrl: 'https://github.com/ruas-ai-club/campus-rag',
-    coverColor: '#140c06',
-    spineColor: '#0c0704',
+    coverColor: '#080d20',
+    spineColor: '#050816',
   },
   {
     id: 'proj-2',
@@ -53,8 +53,8 @@ export const INITIAL_PROJECTS: ClubProject[] = [
     summary:
       'Real-time ONNX edge detector verifying PPE compliance and solder-station safety in university robotics and electronics labs at 30 FPS.',
     githubUrl: 'https://github.com/ruas-ai-club/lab-safety-vision',
-    coverColor: '#1c1109',
-    spineColor: '#0c0704',
+    coverColor: '#0b122b',
+    spineColor: '#050816',
   },
   {
     id: 'proj-3',
@@ -66,8 +66,8 @@ export const INITIAL_PROJECTS: ClubProject[] = [
     summary:
       'Multi-step research agent that parses arXiv preprints, extracts benchmark tables, and scaffolds minimal PyTorch reproduction notebooks.',
     githubUrl: 'https://github.com/ruas-ai-club/papersprint-agent',
-    coverColor: '#140c06',
-    spineColor: '#0c0704',
+    coverColor: '#080d20',
+    spineColor: '#050816',
   },
   {
     id: 'proj-4',
@@ -79,8 +79,8 @@ export const INITIAL_PROJECTS: ClubProject[] = [
     summary:
       'ROS 2 + Jetson Orin Nano autonomous rover stack combining LiDAR SLAM with lightweight monocular obstacle avoidance.',
     githubUrl: 'https://github.com/ruas-ai-club/rover-nav-node',
-    coverColor: '#1c1109',
-    spineColor: '#0c0704',
+    coverColor: '#0b122b',
+    spineColor: '#050816',
   },
   {
     id: 'proj-5',
@@ -92,8 +92,8 @@ export const INITIAL_PROJECTS: ClubProject[] = [
     summary:
       'Fine-tuned Whisper-small checkpoint for low-resource Kannada-English code-switched lecture transcription and keyword indexing.',
     githubUrl: 'https://github.com/ruas-ai-club/kannada-asr',
-    coverColor: '#140c06',
-    spineColor: '#0c0704',
+    coverColor: '#080d20',
+    spineColor: '#050816',
   },
   {
     id: 'proj-6',
@@ -105,8 +105,8 @@ export const INITIAL_PROJECTS: ClubProject[] = [
     summary:
       'Sub-centimeter AprilTag pose estimator and Kalman smoother enabling precision indoor drone landing on moving platforms.',
     githubUrl: 'https://github.com/ruas-ai-club/drone-marker-track',
-    coverColor: '#1c1109',
-    spineColor: '#0c0704',
+    coverColor: '#0b122b',
+    spineColor: '#050816',
   },
   {
     id: 'proj-7',
@@ -118,8 +118,8 @@ export const INITIAL_PROJECTS: ClubProject[] = [
     summary:
       'Deterministic tool-use evaluation runner for testing student-built LLM agents against sandboxed API mocks and latency budgets.',
     githubUrl: 'https://github.com/ruas-ai-club/eval-harness-cli',
-    coverColor: '#140c06',
-    spineColor: '#0c0704',
+    coverColor: '#080d20',
+    spineColor: '#050816',
   },
   {
     id: 'proj-8',
@@ -131,8 +131,8 @@ export const INITIAL_PROJECTS: ClubProject[] = [
     summary:
       'ESP32 sensor array with TinyML anomaly detection predicting pH drift and nutrient depletion in rooftop campus grow beds.',
     githubUrl: 'https://github.com/ruas-ai-club/smart-hydroponics',
-    coverColor: '#1c1109',
-    spineColor: '#0c0704',
+    coverColor: '#0b122b',
+    spineColor: '#050816',
   },
   {
     id: 'proj-9',
@@ -144,8 +144,8 @@ export const INITIAL_PROJECTS: ClubProject[] = [
     summary:
       'Interactive prerequisite knowledge graph built by extracting concept dependencies across 140+ RUAS engineering course PDFs.',
     githubUrl: 'https://github.com/ruas-ai-club/syllabi-graph',
-    coverColor: '#140c06',
-    spineColor: '#0c0704',
+    coverColor: '#080d20',
+    spineColor: '#050816',
   },
   {
     id: 'proj-10',
@@ -157,8 +157,8 @@ export const INITIAL_PROJECTS: ClubProject[] = [
     summary:
       'MediaPipe hand-landmark sequence transformer translating Indian Sign Language gestures into real-time captions in the browser.',
     githubUrl: 'https://github.com/ruas-ai-club/signflow-vision',
-    coverColor: '#1c1109',
-    spineColor: '#0c0704',
+    coverColor: '#0b122b',
+    spineColor: '#050816',
   },
   {
     id: 'proj-11',
@@ -170,8 +170,8 @@ export const INITIAL_PROJECTS: ClubProject[] = [
     summary:
       'Autonomous hackathon triage assistant that matches team skill profiles, tracks milestone blockers, and drafts demo-day briefs.',
     githubUrl: 'https://github.com/ruas-ai-club/sprintops-planner',
-    coverColor: '#140c06',
-    spineColor: '#0c0704',
+    coverColor: '#080d20',
+    spineColor: '#050816',
   },
   {
     id: 'proj-12',
@@ -183,7 +183,7 @@ export const INITIAL_PROJECTS: ClubProject[] = [
     summary:
       'Solar-powered STM32 acoustic classifier monitoring campus biodiversity and bird-call patterns using quantized spectrogram CNNs.',
     githubUrl: 'https://github.com/ruas-ai-club/edge-acoustic-node',
-    coverColor: '#1c1109',
-    spineColor: '#0c0704',
+    coverColor: '#0b122b',
+    spineColor: '#050816',
   },
 ];

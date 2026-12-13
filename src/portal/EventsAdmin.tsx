@@ -6,6 +6,7 @@ import { certificatePdf, type CertTemplate } from '../lib/certificate';
 import { readImageFileAsDataUrl, saveEvent } from '../lib/eventStore';
 import type { ClubEvent } from '../data/events';
 import { downloadBlob, downloadCsv } from '../ui/kit';
+import { SakugaCoverDropzone } from '../components/SakugaCoverDropzone';
 
 interface Row {
   event: ClubEvent;
@@ -83,6 +84,14 @@ const to24h = (s: string) => {
   if (m[3]) h = (h % 12) + (m[3].toUpperCase() === 'PM' ? 12 : 0);
   return `${String(h).padStart(2, '0')}:${m[2]}`;
 };
+const toEnd24h = (s: string) => {
+  const matches = [...s.matchAll(/(\d{1,2}):(\d{2})\s*([AP]M)?/gi)];
+  if (matches.length < 2) return '';
+  const m = matches[matches.length - 1];
+  let h = Number(m[1]);
+  if (m[3]) h = (h % 12) + (m[3].toUpperCase() === 'PM' ? 12 : 0);
+  return `${String(h).padStart(2, '0')}:${m[2]}`;
+};
 
 function EventForm({ event, onDone }: { event: ClubEvent | null; onDone: (message: string) => void }) {
   const [f, setF] = useState({
@@ -90,25 +99,62 @@ function EventForm({ event, onDone }: { event: ClubEvent | null; onDone: (messag
     category: event?.category ?? 'Workshop',
     date: event ? toIsoDate(event.date) : '',
     time: event ? to24h(event.time) : '10:00',
+    endTime: event ? toEnd24h(event.time) : '',
     venue: event?.venue ?? '',
     seats: event?.seatsTotal ?? 60,
     teamMin: event?.teamMin ?? 2,
-    teamMax: event?.teamMax ?? 5,
-    mode: event?.registrationMode ?? 'individual',
+    teamMax: event?.teamMax ?? 4,
+    mode: event?.registrationMode ?? 'both',
     status: event?.status ?? 'upcoming',
     summary: event?.summary ?? '',
     cover: event?.coverImage ?? '',
+    videoUrl: event?.videoUrl ?? '',
   });
   const [error, setError] = useState('');
+  const [busyCover, setBusyCover] = useState(false);
+  const [droppedFileName, setDroppedFileName] = useState('');
+
+  const handleCoverFile = async (file: File) => {
+    setError('');
+    setBusyCover(true);
+    try {
+      const isVideo = file.type === 'video/mp4' || /\.mp4$/i.test(file.name);
+      if (isVideo) {
+        if (file.size > 680_000) {
+          setError('MP4 clip must be under 650 KB for direct upload (use a 2–3s 9:16 clip or paste a link below).');
+          return;
+        }
+        const dataUrl = await new Promise<string>((resolve, reject) => {
+          const r = new FileReader();
+          r.onerror = () => reject(new Error('Could not read video file'));
+          r.onload = () => resolve(String(r.result ?? ''));
+          r.readAsDataURL(file);
+        });
+        setF((prev) => ({ ...prev, videoUrl: dataUrl, cover: '' }));
+      } else {
+        const dataUrl = await readImageFileAsDataUrl(file, 1200);
+        setF((prev) => ({ ...prev, cover: dataUrl, videoUrl: '' }));
+      }
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setBusyCover(false);
+    }
+  };
+
   const submit = async (e: FormEvent) => {
     e.preventDefault();
+    setError('');
+    const formattedTime = f.endTime ? `${to12h(f.time)} – ${to12h(f.endTime)}` : to12h(f.time);
+    const trimmedVenue = f.venue.trim();
     const next: ClubEvent = {
-      ...(event ?? ({ id: `EVT-${Date.now().toString(36).toUpperCase()}`, accentLabel: f.category.slice(0, 2).toUpperCase() } as ClubEvent)),
+      ...(event ?? ({ id: `EVT-${Date.now().toString(36).toUpperCase()}`, accentLabel: `${f.category.slice(0, 2).toUpperCase()}-01`, createdAt: Date.now() } as ClubEvent)),
       title: f.title.trim(),
       category: f.category as ClubEvent['category'],
       date: toDisplayDate(f.date),
-      time: to12h(f.time),
-      venue: f.venue.trim(),
+      time: formattedTime,
+      venue: trimmedVenue,
+      isOnline: /^https?:\/\//i.test(trimmedVenue),
       seatsTotal: Number(f.seats),
       seatsRemaining: event?.seatsRemaining ?? Number(f.seats),
       registrationMode: f.mode as ClubEvent['registrationMode'],
@@ -117,10 +163,11 @@ function EventForm({ event, onDone }: { event: ClubEvent | null; onDone: (messag
       status: f.status as ClubEvent['status'],
       summary: f.summary.trim(),
       coverImage: f.cover || undefined,
+      videoUrl: f.videoUrl.trim() || undefined,
     };
     try {
-      const { approval } = await saveEvent(next);
-      onDone(approval === 'approved' ? 'Saved and live.' : 'Saved. Waiting for faculty approval.');
+      await saveEvent(next);
+      onDone('Event published directly to the Events page.');
     } catch (err) {
       setError((err as Error).message);
     }
@@ -128,23 +175,77 @@ function EventForm({ event, onDone }: { event: ClubEvent | null; onDone: (messag
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value });
   return (
     <form onSubmit={submit} className="ui-card grid gap-4 sm:grid-cols-2">
-      <label className="ui-label sm:col-span-2">Title<input className="ui-field" required value={f.title} onChange={set('title')} /></label>
-      <label className="ui-label">Type<select className="ui-field" value={f.category} onChange={set('category')}>{['Workshop', 'Talk', 'Hackathon', 'Competition'].map((c) => <option key={c}>{c}</option>)}</select></label>
-      <label className="ui-label">Registration<select className="ui-field" value={f.mode} onChange={set('mode')}><option value="individual">Individual</option><option value="team">Team</option><option value="both">Individual or team</option></select></label>
+      <div className="sm:col-span-2">
+        <p className="ui-eyebrow">{event ? 'Edit event' : 'Post new event'}</p>
+        <p className="mt-1 text-xs text-white/60">Published immediately to the Events page (marked NEW for 24h; auto-moves to 3D Pavilion after expiry).</p>
+      </div>
+      <label className="ui-label sm:col-span-2">Event title<input className="ui-field" required placeholder="e.g. DoomsDay protocol" value={f.title} onChange={set('title')} /></label>
+      <label className="ui-label">Category<select className="ui-field" value={f.category} onChange={set('category')}>{['Workshop', 'Talk', 'Hackathon', 'Competition'].map((c) => <option key={c}>{c}</option>)}</select></label>
+      <label className="ui-label">Registration mode<select className="ui-field" value={f.mode} onChange={set('mode')}><option value="individual">Individual</option><option value="team">Team</option><option value="both">Individual or team</option></select></label>
       {f.mode !== 'individual' && <>
         <label className="ui-label">Smallest team<input className="ui-field" type="number" min={2} max={10} value={f.teamMin} onChange={(e) => setF({ ...f, teamMin: Number(e.target.value) })} /></label>
         <label className="ui-label">Largest team<input className="ui-field" type="number" min={2} max={10} value={f.teamMax} onChange={(e) => setF({ ...f, teamMax: Number(e.target.value) })} /></label>
       </>}
       <label className="ui-label">Date<input className="ui-field" type="date" required value={f.date} onChange={set('date')} /></label>
-      <label className="ui-label">Start time (IST)<input className="ui-field" type="time" required value={f.time} onChange={set('time')} /></label>
-      <label className="ui-label">Venue or online link<input className="ui-field" required value={f.venue} onChange={set('venue')} /></label>
+      <div className="grid grid-cols-2 gap-3">
+        <label className="ui-label">Start time (IST)<input className="ui-field" type="time" required value={f.time} onChange={set('time')} /></label>
+        <label className="ui-label">End time (optional)<input className="ui-field" type="time" value={f.endTime} onChange={set('endTime')} /></label>
+      </div>
+      <label className="ui-label">Venue or online link<input className="ui-field" required placeholder="e.g. A206 or https://..." value={f.venue} onChange={set('venue')} /></label>
       <label className="ui-label">Seat limit<input className="ui-field" type="number" min={1} max={5000} required value={f.seats} onChange={set('seats')} /></label>
-      <label className="ui-label">Listing<select className="ui-field" value={f.status} onChange={set('status')}><option value="upcoming">Upcoming</option><option value="past">Past</option></select></label>
-      <label className="ui-label">Poster<input className="ui-field" type="file" accept="image/png,image/jpeg" onChange={async (e) => { const file = e.target.files?.[0]; if (file) setF({ ...f, cover: await readImageFileAsDataUrl(file, 1200) }); }} /></label>
-      <label className="ui-label sm:col-span-2">Description<textarea className="ui-field min-h-24" required value={f.summary} onChange={set('summary')} /></label>
-      {f.cover && <img src={f.cover} alt="Poster preview" className="max-h-40 rounded-[3px]" />}
+      <label className="ui-label">Listing<select className="ui-field" value={f.status} onChange={set('status')}><option value="upcoming">Upcoming</option><option value="past">Past (3D Pavilion)</option></select></label>
+      <div className="sm:col-span-2 flex flex-col sm:flex-row sm:items-center gap-6 rounded-[3px] border border-[#2563eb]/35 bg-[#0b122b]/50 p-4">
+        <div className="shrink-0 flex justify-center">
+          <SakugaCoverDropzone
+            onFile={(file) => void handleCoverFile(file)}
+            onDroppedName={(name) => setDroppedFileName(name)}
+            onClear={() => {
+              setDroppedFileName('');
+              setF((prev) => ({ ...prev, cover: '', videoUrl: '' }));
+            }}
+          />
+        </div>
+        <div className="flex-1 space-y-3 min-w-0">
+          <div>
+            <p className="ui-label">Cover media (9:16 portrait pic or MP4 clip)</p>
+            <p className="mt-1 text-xs text-white/60">
+              Drag &amp; drop or click the Sakuga dropzone to attach PNG, JPG, WEBP, or an MP4 loop (&lt; 650 KB). Displays on the 9:16 event card and the 3D Pavilion.
+            </p>
+            {droppedFileName && (
+              <p className="mt-1.5 font-mono text-[11px] text-[#b8ff2c] truncate">
+                Selected: {droppedFileName}
+              </p>
+            )}
+          </div>
+          <label className="ui-label block">
+            Or paste video link (optional MP4 URL)
+            <input
+              className="ui-field"
+              type="text"
+              placeholder="/events/your-clip.mp4 or https://..."
+              value={f.videoUrl.startsWith('data:') ? '' : f.videoUrl}
+              onChange={(e) => setF((prev) => ({ ...prev, videoUrl: e.target.value }))}
+            />
+          </label>
+        </div>
+      </div>
+      <label className="ui-label sm:col-span-2">Description<textarea className="ui-field min-h-24" required placeholder="What participants will build, learn, or compete on..." value={f.summary} onChange={set('summary')} /></label>
+      {busyCover && <p className="text-xs text-white/60 sm:col-span-2">Processing cover media…</p>}
+      {(f.cover || f.videoUrl) && (
+        <div className="sm:col-span-2 flex items-center gap-4 rounded-[3px] border border-white/15 bg-black/40 p-3">
+          {f.videoUrl ? (
+            <video src={f.videoUrl} autoPlay loop muted playsInline className="w-[72px] h-[128px] object-cover rounded-[4px] border border-white/15 bg-black" />
+          ) : (
+            <img src={f.cover} alt="9:16 card cover preview" className="w-[72px] h-[128px] object-cover rounded-[4px] border border-white/15" />
+          )}
+          <div className="space-y-2">
+            <p className="text-xs text-white/75">{f.videoUrl ? 'Cover video ready for the 9:16 event card.' : 'Cover picture ready for the 9:16 event card.'}</p>
+            <button type="button" className="ui-ghost !py-1 !px-2.5 text-xs" onClick={() => setF({ ...f, cover: '', videoUrl: '' })}>Remove cover</button>
+          </div>
+        </div>
+      )}
       {error && <p role="alert" className="ui-error sm:col-span-2">{error}</p>}
-      <button className="ui-btn sm:col-span-2">Save event</button>
+      <button className="ui-btn sm:col-span-2" disabled={busyCover}>{event ? 'Save & update live event' : 'Publish to Events page'}</button>
     </form>
   );
 }
@@ -251,7 +352,7 @@ function CheckIn({ event }: { event: ClubEvent }) {
       <div>
         <p className="ui-title text-5xl">{present}<span className="text-white/35"> / {confirmed.length}</span></p>
         <p className="ui-eyebrow mt-1">checked in</p>
-        <div className="mt-3 h-1 bg-[#f4efe8]/12"><div className="h-1 bg-[#ffb347] transition-all duration-500" style={{ width: `${confirmed.length ? (present / confirmed.length) * 100 : 0}%` }} /></div>
+        <div className="mt-3 h-1 bg-[#eef4ff]/12"><div className="h-1 bg-[#b8ff2c] transition-all duration-500" style={{ width: `${confirmed.length ? (present / confirmed.length) * 100 : 0}%` }} /></div>
         <button type="button" className="ui-btn mt-5 w-full" onClick={() => setScanning(!scanning)}>{scanning ? 'Stop camera' : 'Scan QR tickets'}</button>
         {scanning && <video ref={video} playsInline muted className="mt-4 aspect-square w-full rounded-[3px] border border-white/15 object-cover" />}
         {last && <p role="status" className="ui-card mt-5 font-semibold">{last}</p>}
@@ -280,7 +381,7 @@ function Certificates({ event, user }: { event: ClubEvent; user: SessionUser }) 
   const { run, note } = useAction(reload);
   const [type, setType] = useState('participation');
   const [regs, setRegs] = useState('');
-  const [t, setT] = useState<CertTemplate>({ background: '', ink: '#0c0704', name_y: 46, reg_y: 56, signatory: '' });
+  const [t, setT] = useState<CertTemplate>({ background: '', ink: '#050816', name_y: 46, reg_y: 56, signatory: '' });
   useEffect(() => { if (data?.template) setT(data.template); }, [data?.template]);
   const certs = data?.certificates ?? [];
   const pending = certs.filter((c) => c.status === 'pending').length;
@@ -295,8 +396,8 @@ function Certificates({ event, user }: { event: ClubEvent; user: SessionUser }) 
           <p className="ui-eyebrow">1 · Template</p>
           <label className="ui-label">Approved design (A4 landscape, PNG/JPG)<input className="ui-field" type="file" accept="image/png,image/jpeg" onChange={async (e) => { const f = e.target.files?.[0]; if (f) setT({ ...t, background: await readImageFileAsDataUrl(f, 1600) }); }} /></label>
           {t.background ? <><img src={t.background} alt="Template" className="rounded-[3px]" /><button type="button" className="text-xs text-white/55 underline cursor-pointer" onClick={() => setT({ ...t, background: '' })}>Use the built-in design instead</button></> : <p className="text-xs text-white/50">No image: the built-in club design is used.</p>}
-          <label className="ui-label">Name position from top: {t.name_y}%<input className="w-full accent-[#ffb347]" type="range" min={15} max={85} value={t.name_y} onChange={(e) => setT({ ...t, name_y: Number(e.target.value) })} /></label>
-          <label className="ui-label">Registration no. position: {t.reg_y}%<input className="w-full accent-[#ffb347]" type="range" min={15} max={90} value={t.reg_y} onChange={(e) => setT({ ...t, reg_y: Number(e.target.value) })} /></label>
+          <label className="ui-label">Name position from top: {t.name_y}%<input className="w-full accent-[#b8ff2c]" type="range" min={15} max={85} value={t.name_y} onChange={(e) => setT({ ...t, name_y: Number(e.target.value) })} /></label>
+          <label className="ui-label">Registration no. position: {t.reg_y}%<input className="w-full accent-[#b8ff2c]" type="range" min={15} max={90} value={t.reg_y} onChange={(e) => setT({ ...t, reg_y: Number(e.target.value) })} /></label>
           <label className="ui-label">Text colour<input className="ui-field h-11" type="color" value={t.ink} onChange={(e) => setT({ ...t, ink: e.target.value })} /></label>
           <label className="ui-label">Signatory line (built-in design)<input className="ui-field" value={t.signatory} onChange={(e) => setT({ ...t, signatory: e.target.value })} /></label>
           <div className="flex gap-2"><button type="button" className="ui-ghost" onClick={preview}>Preview PDF</button><button type="button" className="ui-btn" onClick={() => run(() => api(`/events/${event.id}/certificate-template`, 'POST', t), 'Template saved.')}>Save</button></div>
@@ -406,7 +507,7 @@ ${s.attendance.map((a) => `<tr><td>${escapeHtml(a.register_no)}</td><td>${escape
         {Object.keys(s.byDepartment).length > 0 && (
           <div className="space-y-1.5">
             <p className="ui-eyebrow">Attendance by department</p>
-            {Object.entries(s.byDepartment).map(([d, n]) => <div key={d} className="grid grid-cols-[110px_1fr_30px] items-center gap-2 text-xs"><span className="truncate">{d}</span><span className="h-1.5 bg-[#ffb347]" style={{ width: `${(n / s.present) * 100}%` }} /><span>{n}</span></div>)}
+            {Object.entries(s.byDepartment).map(([d, n]) => <div key={d} className="grid grid-cols-[110px_1fr_30px] items-center gap-2 text-xs"><span className="truncate">{d}</span><span className="h-1.5 bg-[#b8ff2c]" style={{ width: `${(n / s.present) * 100}%` }} /><span>{n}</span></div>)}
           </div>
         )}
         {sections.map((x, i) => (
@@ -509,7 +610,7 @@ function Claims({ event, user }: { event: ClubEvent; user: SessionUser }) {
       {faculty && (
         <div className="ui-panel mb-5 flex flex-wrap items-center gap-4 p-4">
           <label className="ui-label flex-1">My signature (printed on letters I approve)<input className="ui-field" type="file" accept="image/png,image/jpeg" onChange={async (e) => { const f = e.target.files?.[0]; if (f) void saveSignature(await readImageFileAsDataUrl(f, 500)); }} /></label>
-          {signature ? <><img src={signature} alt="My signature" className="h-14 rounded-[3px] bg-[#f4efe8] p-1" /><button type="button" className="ui-ghost" onClick={() => void saveSignature('')}>Remove</button></> : <p className="text-xs text-[#f4efe8]/55">Without an image, the letter shows your name only.</p>}
+          {signature ? <><img src={signature} alt="My signature" className="h-14 rounded-[3px] bg-[#eef4ff] p-1" /><button type="button" className="ui-ghost" onClick={() => void saveSignature('')}>Remove</button></> : <p className="text-xs text-[#eef4ff]/55">Without an image, the letter shows your name only.</p>}
         </div>
       )}
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
@@ -592,7 +693,7 @@ export function EventsAdmin({ user }: { user: SessionUser }) {
         {data && !rows.length && <li className="ui-panel p-6 text-white/55 md:col-span-2">No events yet. The website shows sample events until you add real ones.</li>}
         {rows.map((r) => (
           <li key={r.event.id} className="ui-panel ui-rise flex flex-col p-5">
-            <div className="flex flex-wrap items-center gap-2"><span className="ui-chip">{r.event.category}</span><span className={`ui-chip ${r.approval === 'approved' ? '!border-[#ffb347]/60 !text-[#ffb347]' : ''}`}>{r.approval === 'pending' ? 'awaiting faculty' : r.approval}</span></div>
+            <div className="flex flex-wrap items-center gap-2"><span className="ui-chip">{r.event.category}</span><span className={`ui-chip ${r.approval === 'approved' ? '!border-[#b8ff2c]/60 !text-[#b8ff2c]' : ''}`}>{r.approval === 'pending' ? 'awaiting faculty' : r.approval}</span></div>
             <h3 className="mt-3 font-display text-xl font-bold">{r.event.title}</h3>
             <p className="mt-1 text-sm text-white/55">{r.event.date} · {r.event.time} · {r.event.venue}</p>
             <p className="mt-2 text-sm">{r.taken} / {r.event.seatsTotal} seats{r.waiting ? ` · ${r.waiting} waiting` : ''}</p>

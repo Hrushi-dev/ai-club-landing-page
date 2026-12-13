@@ -11,9 +11,9 @@ This document summarizes the visual design system, interactive UI sections, publ
   - **Editorial Intro Captions:** `Instrument Serif`
   - **Body Copy:** `Instrument Sans`
   - **Labels / Technical Metadata:** `JetBrains Mono`
-- **Obsidian & Amber Aesthetic (`src/App.tsx`, `src/index.css`):**
-  - Deep obsidian-to-umber gradient backgrounds (`#000000` -> `#0c0704`) with per-section amber radial glow positions (`.bg-page-about`, `.bg-page-events`, `.bg-page-team`, `.bg-page-archive`), fixed SVG `feTurbulence` noise overlay (`opacity: 0.08`), ivory ink (`#f4efe8`), and single amber accent (`#ffb347`).
-  - Portal and utility pages share the same obsidian/amber `.ui-page` tokens and offset-shadow `.ui-card` styling.
+- **Midnight Black + Electric Cobalt + Acid Lime Aesthetic (`src/App.tsx`, `src/index.css`):**
+  - 70% Midnight Black to Electric Cobalt base (`#000000` -> `#050816`, `#2563eb` per-section radial glows across `.bg-page-about`, `.bg-page-events`, `.bg-page-team`, `.bg-page-archive`), SVG `feTurbulence` noise overlay (`opacity: 0.08`), cool ivory ink (`#eef4ff`), and 30% Acid Lime accent (`#b8ff2c`).
+  - Portal and utility pages share the same midnight/cobalt/acid-lime `.ui-page` tokens and offset-shadow `.ui-card` styling.
 - **Floating Glass Navigation (`src/components/Navbar.tsx`):**
   - Fixed pill navbar with scroll-aware glassmorphism (`backdrop-blur-md`).
   - `IntersectionObserver` scroll-spy underline indicator across `#about`, `#events`, `#team`, `#projects`, `#archive`, and `#join`.

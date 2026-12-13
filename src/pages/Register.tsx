@@ -123,8 +123,8 @@ function Register({ id, invite, info, refresh }: { id: string; invite?: string; 
 
   const seats = (
     <div className="mb-6">
-      <p className="font-mono text-[11px] uppercase tracking-widest text-[#f4efe8]/65">{seatsLeft > 0 ? `${seatsLeft} of ${seatsTotal} seats left` : 'Full · joining the waiting list'}</p>
-      <div className="mt-2 h-1 bg-[#f4efe8]/12"><div className="h-1 bg-[#ffb347] transition-all duration-700" style={{ width: `${Math.min(100, (1 - seatsLeft / seatsTotal) * 100)}%` }} /></div>
+      <p className="font-mono text-[11px] uppercase tracking-widest text-[#eef4ff]/65">{seatsLeft > 0 ? `${seatsLeft} of ${seatsTotal} seats left` : 'Full · joining the waiting list'}</p>
+      <div className="mt-2 h-1 bg-[#eef4ff]/12"><div className="h-1 bg-[#b8ff2c] transition-all duration-700" style={{ width: `${Math.min(100, (1 - seatsLeft / seatsTotal) * 100)}%` }} /></div>
     </div>
   );
   const who = (

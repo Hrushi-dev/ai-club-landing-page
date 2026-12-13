@@ -11,7 +11,7 @@ import { CursorTrail } from './CursorTrail';
 import { NeuralNetworkCanvas } from './NeuralNetworkCanvas';
 import { TeamConstellation } from './TeamConstellation';
 
-const ACCENT = '#ffb347';
+const ACCENT = '#b8ff2c';
 
 const CORE_TEAMS = TEAM_BOOKS.filter((b) => b.name !== "President's Archive");
 const MEMBER_COUNT = new Set([
@@ -450,7 +450,7 @@ export function HeroAboutScroll({ onNavbarVisibleChange }: HeroAboutScrollProps)
         resolveT,
         globalFade,
         scatterT,
-        'saturate(1.15) brightness(1.05) drop-shadow(0 0 24px rgba(255,179,71,0.28))',
+        'saturate(1.15) brightness(1.05) drop-shadow(0 0 24px rgba(184,255,44,0.28))',
       );
 
       if (globalFade > 0.01 && particles.length > 0) {
@@ -526,7 +526,7 @@ export function HeroAboutScroll({ onNavbarVisibleChange }: HeroAboutScrollProps)
             }
           }
 
-          ctx.fillStyle = onWaveEdge ? '#ffb347' : '#f4efe8';
+          ctx.fillStyle = onWaveEdge ? '#b8ff2c' : '#eef4ff';
           ctx.globalAlpha = pt.alpha * effectiveAlpha;
           ctx.fillText(ch, pt.x, pt.y);
         }
@@ -575,16 +575,36 @@ export function HeroAboutScroll({ onNavbarVisibleChange }: HeroAboutScrollProps)
   const nnOpacity =
     (1 - smootherstep(HERO_TRIGGER_P, NN_END_P + 0.02, scrollProgress) * 0.68) *
     (1 - smootherstep(0.86, 0.93, scrollProgress));
-  const nnCaption =
+  const nnStage =
     nnP < 0.14
-      ? 'It starts with one'
+      ? {
+          tag: '01 / RUAS AI CLUB',
+          lead: 'One',
+          accent: 'curious mind.',
+          sub: 'Any faculty, any year — no prior AI needed.',
+        }
       : nnP < 0.38
-        ? 'It reaches out'
+        ? {
+            tag: `02 / ${CORE_TEAMS.length} CORE WINGS`,
+            lead: 'Five',
+            accent: 'specialised teams.',
+            sub: 'Technical · Design · Media · Marketing · Events',
+          }
         : nnP < 0.62
-          ? 'Connections form'
+          ? {
+              tag: '03 / REAL CRAFT',
+              lead: 'Papers, sprints',
+              accent: '& open-source.',
+              sub: 'From first principles to running student projects.',
+            }
           : nnP < 0.86
-            ? 'A network thinks'
-            : '';
+            ? {
+                tag: '04 / FACULTY & PEERS',
+                lead: 'Guided by',
+                accent: 'faculty & mentors.',
+                sub: 'Students leading, teachers backing every build.',
+              }
+            : null;
   const nnHintOpacity = 1 - smootherstep(0, 0.035, nnP);
 
   const heroFadeIn = smootherstep(HERO_TRIGGER_P, NN_END_P, scrollProgress);
@@ -603,12 +623,12 @@ export function HeroAboutScroll({ onNavbarVisibleChange }: HeroAboutScrollProps)
       id="top"
       ref={containerRef}
       aria-label="RUAS AI Club Neural Network Intro, Hero and About"
-      className="relative h-[1000vh] w-full bg-[#010208] text-[#f4efe8]"
+      className="relative h-[1000vh] w-full bg-[#050816] text-[#eef4ff]"
     >
       {/* Anchor positioned so clicking #about lands cleanly in State B */}
       <div id="about" className="absolute top-[94%] left-0 w-px h-px pointer-events-none" />
 
-      <div className="sticky top-0 h-screen w-full overflow-hidden bg-[#010208]">
+      <div className="sticky top-0 h-screen w-full overflow-hidden bg-[#050816]">
         {/* Top NN scroll progress hairline */}
         <div
           aria-hidden="true"
@@ -616,7 +636,7 @@ export function HeroAboutScroll({ onNavbarVisibleChange }: HeroAboutScrollProps)
             transform: `scaleX(${nnP.toFixed(4)})`,
             opacity: scrollProgress < NN_END_P + 0.02 ? 1 : 0,
           }}
-          className="fixed left-0 right-0 top-0 h-[2px] origin-left z-50 pointer-events-none bg-[linear-gradient(90deg,#4d86ff,#ffa24a)] transition-opacity duration-300"
+          className="fixed left-0 right-0 top-0 h-[2px] origin-left z-50 pointer-events-none bg-[linear-gradient(90deg,#2563eb,#b8ff2c)] transition-opacity duration-300"
         />
 
         {/* Skip intro button visible only during the NN fly-through */}
@@ -624,7 +644,7 @@ export function HeroAboutScroll({ onNavbarVisibleChange }: HeroAboutScrollProps)
           <button
             type="button"
             onClick={skipIntro}
-            className="fixed left-[5vw] top-[max(16px,env(safe-area-inset-top,16px))] z-50 rounded-full border border-white/15 bg-[#080c18]/70 backdrop-blur-md px-3.5 py-2 text-[12px] text-[#eaeef8] hover:border-white/40 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8fb0ff]"
+            className="liquid-glass-pill fixed left-[5vw] top-[max(16px,env(safe-area-inset-top,16px))] z-50 rounded-full px-4 py-2 text-[12px] font-medium text-[#eef4ff] hover:text-[#b8ff2c] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b8ff2c]"
           >
             Skip intro
           </button>
@@ -640,18 +660,29 @@ export function HeroAboutScroll({ onNavbarVisibleChange }: HeroAboutScrollProps)
         {/* NN narrative captions */}
         <div
           aria-live="polite"
-          style={{ opacity: nnCaption ? 1 : 0 }}
-          className="absolute left-[6vw] bottom-[10vh] max-w-[88vw] z-[15] pointer-events-none transition-opacity duration-700"
+          style={{ opacity: nnStage ? 1 : 0 }}
+          className="absolute left-[6vw] bottom-[10vh] max-w-[88vw] z-[15] pointer-events-none transition-opacity duration-500"
         >
-          <p className="font-['Instrument_Serif',Georgia,serif] text-[clamp(34px,6vw,76px)] leading-none tracking-[-0.015em] text-[#eaeef8] [text-shadow:0_0_30px_#010208]">
-            {nnCaption}
-          </p>
+          {nnStage && (
+            <div>
+              <p className="font-mono text-[10.5px] sm:text-xs font-semibold uppercase tracking-[0.26em] text-[#b8ff2c] mb-2.5 [text-shadow:0_2px_16px_#050816]">
+                {nnStage.tag}
+              </p>
+              <p className="font-display font-bold text-[clamp(32px,5.6vw,68px)] leading-[1.02] tracking-[-0.03em] text-[#eef4ff] [text-shadow:0_4px_32px_#050816]">
+                {nnStage.lead}{' '}
+                <span className="text-[#b8ff2c]">{nnStage.accent}</span>
+              </p>
+              <p className="mt-2.5 text-[13px] sm:text-[15px] font-medium text-[#eef4ff]/70 [text-shadow:0_2px_18px_#050816]">
+                {nnStage.sub}
+              </p>
+            </div>
+          )}
         </div>
 
         {/* NN early scroll cue */}
         <div
           style={{ opacity: nnHintOpacity }}
-          className="absolute left-0 right-0 bottom-[max(2.2vh,16px)] z-[15] text-center text-[12px] text-[#8d97ad] pointer-events-none transition-opacity duration-300"
+          className="absolute left-0 right-0 bottom-[max(2.2vh,16px)] z-[15] text-center font-mono text-[10.5px] uppercase tracking-[0.22em] text-[#eef4ff]/65 pointer-events-none transition-opacity duration-300"
         >
           Scroll to explore
         </div>
@@ -733,10 +764,10 @@ export function HeroAboutScroll({ onNavbarVisibleChange }: HeroAboutScrollProps)
               Recruiting
             </span>
             <span aria-hidden="true" className="hidden sm:inline h-3.5 w-px bg-white/25" />
-            <span className="text-[#f4efe8]/80">Any faculty, any year. No AI experience needed.</span>
+            <span className="text-[#eef4ff]/80">Any faculty, any year. No AI experience needed.</span>
             <a
               href="#join"
-              className="font-semibold text-[#f4efe8] underline decoration-2 underline-offset-4 hover:text-[#ffb347]"
+              className="font-semibold text-[#eef4ff] underline decoration-2 underline-offset-4 hover:text-[#b8ff2c]"
               style={{ textDecorationColor: ACCENT }}
             >
               Apply now
@@ -746,12 +777,12 @@ export function HeroAboutScroll({ onNavbarVisibleChange }: HeroAboutScrollProps)
           <div className="absolute inset-x-0 bottom-20 sm:bottom-auto sm:top-[50%] md:top-[54%] sm:-translate-y-1/2 px-5 sm:px-0 md:left-[54%] md:right-[5%] sm:left-[8%] sm:right-[8%]">
             <div className={`transition-all duration-700 delay-150 ${introClass}`}>
               <h1 className="font-display font-extrabold tracking-[-0.035em] leading-[0.98] text-[28px] sm:text-[42px] md:text-[36px] lg:text-[44px] xl:text-[54px]">
-                <span className="block whitespace-nowrap text-[#f4efe8]">Learn. Build. Belong</span>
+                <span className="block whitespace-nowrap text-[#eef4ff]">Learn. Build. Belong</span>
                 <span className="block">
                   <span style={{ color: ACCENT }}>AI</span> Club
                 </span>
               </h1>
-              <p className="mt-3 sm:mt-4 text-[14px] sm:text-[17px] italic font-medium text-[#f4efe8]/85">
+              <p className="mt-3 sm:mt-4 text-[14px] sm:text-[17px] italic font-medium text-[#eef4ff]/85">
                 Student-run AI community at Ramaiah University of Applied Sciences
               </p>
             </div>
@@ -765,30 +796,30 @@ export function HeroAboutScroll({ onNavbarVisibleChange }: HeroAboutScrollProps)
                 className="absolute inset-0 translate-x-2 translate-y-2 rounded-[3px]"
                 style={{ backgroundColor: ACCENT }}
               />
-              <div className="relative rounded-[3px] border border-[#f4efe8]/15 bg-[#0c0704] px-5 py-4 sm:px-6 sm:py-5">
+              <div className="relative rounded-[3px] border border-[#2563eb]/45 bg-[#050816]/95 px-5 py-4 sm:px-6 sm:py-5">
                 <p
                   className="font-mono text-[10px] font-semibold uppercase tracking-[0.26em]"
                   style={{ color: ACCENT }}
                 >
                   Now open · core team applications
                 </p>
-                <p className="mt-1.5 font-display text-[19px] sm:text-[22px] font-bold tracking-tight text-[#f4efe8]">
+                <p className="mt-1.5 font-display text-[19px] sm:text-[22px] font-bold tracking-tight text-[#eef4ff]">
                   Join the RUAS AI Club
                 </p>
-                <p className="mt-1 text-[13px] sm:text-[14px] text-[#f4efe8]/70">
+                <p className="mt-1 text-[13px] sm:text-[14px] text-[#eef4ff]/70">
                   Technical, Events, Marketing, Design and Media teams.
                 </p>
                 <div className="mt-4 flex flex-wrap items-center gap-4">
                   <a
                     href="#join"
-                    className="inline-flex items-center rounded-[3px] px-4 py-2.5 text-[13px] font-semibold text-[#0c0704] transition-transform hover:-translate-y-0.5 hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f4efe8]"
+                    className="inline-flex items-center rounded-[3px] px-4 py-2.5 text-[13px] font-semibold text-[#050816] transition-transform hover:-translate-y-0.5 hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eef4ff]"
                     style={{ backgroundColor: ACCENT }}
                   >
                     Apply to join
                   </a>
                   <a
                     href="#events"
-                    className="text-[13px] font-semibold text-[#f4efe8] underline underline-offset-4 decoration-[#f4efe8]/40 hover:text-[#ffb347] hover:decoration-[#ffb347]"
+                    className="text-[13px] font-semibold text-[#eef4ff] underline underline-offset-4 decoration-[#eef4ff]/40 hover:text-[#b8ff2c] hover:decoration-[#b8ff2c]"
                   >
                     See upcoming events
                   </a>
@@ -807,21 +838,21 @@ export function HeroAboutScroll({ onNavbarVisibleChange }: HeroAboutScrollProps)
           className="absolute bottom-6 left-0 right-0 z-20 flex flex-col items-center gap-2"
         >
           <div className="flex items-center gap-2">
-            <span className="font-mono text-[10.5px] uppercase tracking-[0.22em] text-[#f4efe8]/60 pointer-events-none">
+            <span className="font-mono text-[10.5px] uppercase tracking-[0.22em] text-[#eef4ff]/60 pointer-events-none">
               Scroll to explore
             </span>
             {isResolved && (
               <button
                 type="button"
                 onClick={replayTransition}
-                className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-[#f4efe8]/65 hover:text-[#ffb347] px-2 py-1 rounded transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffb347]"
+                className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-[#eef4ff]/65 hover:text-[#b8ff2c] px-2 py-1 rounded transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b8ff2c]"
               >
                 <RotateCcw className="w-3 h-3" aria-hidden="true" />
                 Replay
               </button>
             )}
           </div>
-          <ArrowDown className="w-4 h-4 text-[#f4efe8]/55 animate-bounce pointer-events-none" aria-hidden="true" />
+          <ArrowDown className="w-4 h-4 text-[#eef4ff]/55 animate-bounce pointer-events-none" aria-hidden="true" />
         </div>
 
         {/* State B: impact statement + team network */}
@@ -871,13 +902,13 @@ export function HeroAboutScroll({ onNavbarVisibleChange }: HeroAboutScrollProps)
               </dl>
 
               <div
-                className="mt-9 flex flex-col sm:flex-row sm:items-end gap-6 border-t border-[#f4efe8]/12 pt-7"
+                className="mt-9 flex flex-col sm:flex-row sm:items-end gap-6 border-t border-[#eef4ff]/12 pt-7"
                 style={{
                   opacity: clamp01((aboutT - 0.45) / 0.4),
                   transform: `translateY(${((1 - clamp01((aboutT - 0.45) / 0.4)) * 16).toFixed(1)}px)`,
                 }}
               >
-                <p className="text-[15px] sm:text-base text-[#f4efe8]/70 leading-relaxed max-w-xl">
+                <p className="text-[15px] sm:text-base text-[#eef4ff]/70 leading-relaxed max-w-xl">
                   The RUAS AI Club brings together engineers, researchers and designers to study
                   modern machine learning, ship open-source systems, and host hands-on build
                   sprints every semester.
@@ -885,14 +916,14 @@ export function HeroAboutScroll({ onNavbarVisibleChange }: HeroAboutScrollProps)
                 <div className="flex flex-wrap items-center gap-3 shrink-0">
                   <a
                     href="#events"
-                    className="inline-flex items-center justify-center rounded-[3px] text-[#0c0704] text-sm font-semibold px-6 py-3 transition-transform hover:-translate-y-0.5 hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f4efe8]"
+                    className="inline-flex items-center justify-center rounded-[3px] text-[#050816] text-sm font-semibold px-6 py-3 transition-transform hover:-translate-y-0.5 hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eef4ff]"
                     style={{ backgroundColor: ACCENT }}
                   >
                     Explore events →
                   </a>
                   <a
                     href="#team"
-                    className="inline-flex items-center justify-center rounded-[3px] text-[#f4efe8] text-sm font-semibold px-6 py-3 border border-[#f4efe8]/25 hover:border-[#ffb347] hover:text-[#ffb347] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffb347]"
+                    className="inline-flex items-center justify-center rounded-[3px] text-[#eef4ff] text-sm font-semibold px-6 py-3 border border-[#eef4ff]/25 hover:border-[#b8ff2c] hover:text-[#b8ff2c] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b8ff2c]"
                   >
                     Meet the team
                   </a>
@@ -902,8 +933,8 @@ export function HeroAboutScroll({ onNavbarVisibleChange }: HeroAboutScrollProps)
 
             {/* Team network: one dot per member, clustered by team */}
             <div className="hidden lg:block relative aspect-square max-h-[68vh] w-full">
-              <div aria-hidden="true" className="absolute inset-[6%] rounded-full border border-[#f4efe8]/[0.08]" />
-              <div aria-hidden="true" className="absolute inset-[24%] rounded-full border border-dashed border-[#ffb347]/[0.12]" />
+              <div aria-hidden="true" className="absolute inset-[6%] rounded-full border border-[#eef4ff]/[0.08]" />
+              <div aria-hidden="true" className="absolute inset-[24%] rounded-full border border-dashed border-[#b8ff2c]/[0.12]" />
               <TeamConstellation
                 clusters={TEAM_CLUSTERS}
                 leaders={CLUB_LEADERSHIP.length}
@@ -911,7 +942,7 @@ export function HeroAboutScroll({ onNavbarVisibleChange }: HeroAboutScrollProps)
                 accent={ACCENT}
                 className="absolute inset-0 w-full h-full"
               />
-              <p className="absolute bottom-0 left-0 right-0 text-center font-mono text-[10px] uppercase tracking-[0.2em] text-[#f4efe8]/45">
+              <p className="absolute bottom-0 left-0 right-0 text-center font-mono text-[10px] uppercase tracking-[0.2em] text-[#eef4ff]/45">
                 President &amp; Vice President at the centre
               </p>
             </div>
@@ -920,9 +951,9 @@ export function HeroAboutScroll({ onNavbarVisibleChange }: HeroAboutScrollProps)
           {/* Domains strip */}
           <div
             aria-hidden="true"
-            className="absolute bottom-0 inset-x-0 border-t border-[#f4efe8]/12 py-4 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]"
+            className="absolute bottom-0 inset-x-0 border-t border-[#eef4ff]/12 py-4 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]"
           >
-            <div className="flex w-max gap-10 animate-[marquee_38s_linear_infinite] motion-reduce:animate-none font-mono text-[11px] uppercase tracking-[0.2em] text-[#f4efe8]/55">
+            <div className="flex w-max gap-10 animate-[marquee_38s_linear_infinite] motion-reduce:animate-none font-mono text-[11px] uppercase tracking-[0.2em] text-[#eef4ff]/55">
               {[...DOMAINS, ...DOMAINS].map((d, i) => (
                 <span key={i} className="flex items-center gap-10 whitespace-nowrap">
                   {d}

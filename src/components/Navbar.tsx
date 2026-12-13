@@ -1,4 +1,4 @@
-import { useEffect, useState, type MouseEvent } from 'react';
+import { useEffect, useRef, useState, type MouseEvent, type PointerEvent } from 'react';
 
 const NAV_LINKS = [
   { id: 'about', label: 'About', href: '#about' },
@@ -18,6 +18,20 @@ interface NavbarProps {
 export function Navbar({ memberUsername, onOpenPortal, visible = true }: NavbarProps) {
   const [activeId, setActiveId] = useState<string>('');
   const [scrolled, setScrolled] = useState(false);
+  const pillRef = useRef<HTMLDivElement>(null);
+
+  const handlePointerMove = (e: PointerEvent<HTMLDivElement>) => {
+    const el = pillRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    el.style.setProperty('--gx', `${(e.clientX - rect.left).toFixed(1)}px`);
+    el.style.setProperty('--gy', `${(e.clientY - rect.top).toFixed(1)}px`);
+    el.style.setProperty('--go', '1');
+  };
+
+  const handlePointerLeave = () => {
+    pillRef.current?.style.setProperty('--go', '0');
+  };
 
   useEffect(() => {
     const onScroll = () => {
@@ -62,25 +76,37 @@ export function Navbar({ memberUsername, onOpenPortal, visible = true }: NavbarP
       aria-hidden={!visible}
     >
       <div
-        className={`${visible ? 'pointer-events-auto' : 'pointer-events-none'} flex items-center justify-between gap-2 sm:gap-6 rounded-full px-2.5 sm:px-3.5 py-1.5 transition-all duration-300 ${scrolled
-          ? 'bg-[#FAF9F5]/85 backdrop-blur-md border border-black/[0.08] shadow-[0_6px_28px_rgba(20,20,20,0.06)]'
-          : 'bg-white/55 backdrop-blur-md border border-black/[0.06] shadow-[0_2px_16px_rgba(20,20,20,0.03)]'
-          }`}
+        ref={pillRef}
+        onPointerMove={handlePointerMove}
+        onPointerLeave={handlePointerLeave}
+        className={`${visible ? 'pointer-events-auto' : 'pointer-events-none'} liquid-glass-pill ${scrolled ? 'liquid-glass-pill--scrolled' : ''
+          } flex items-center justify-between gap-2 sm:gap-6 rounded-full px-2.5 sm:px-3.5 py-1.5 transition-all duration-300`}
       >
+        {/* Pointer-following liquid specular highlight */}
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 rounded-full transition-opacity duration-300"
+          style={{
+            opacity: 'var(--go, 0)',
+            background:
+              'radial-gradient(150px circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 255, 255, 0.18), transparent 70%)',
+          }}
+        />
+
         {/* Brand Emblem */}
         <a
           href="#top"
           onClick={handleScrollTop}
           aria-label="RUAS AI Club — Back to top"
-          className="w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center hover:bg-[#f4efe8]/[0.08] active:scale-95 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffb347]"
+          className="relative z-10 w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center hover:bg-white/10 active:scale-95 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b8ff2c]"
         >
-          <img src="/ai-club-mark.png" alt="" className="h-9 w-auto" />
+          <img src="/ai-club-mark.png" alt="" className="h-9 w-auto drop-shadow-[0_1px_4px_rgba(0,0,0,0.45)]" />
         </a>
 
         {/* Primary Links */}
         <nav
           aria-label="Primary navigation"
-          className="flex items-center gap-2.5 sm:gap-7 px-0.5 sm:px-2"
+          className="relative z-10 flex items-center gap-2.5 sm:gap-7 px-0.5 sm:px-2"
         >
           {NAV_LINKS.map((item) => {
             const isActive = activeId === item.id;
@@ -88,16 +114,16 @@ export function Navbar({ memberUsername, onOpenPortal, visible = true }: NavbarP
               <a
                 key={item.href}
                 href={item.href}
-                className={`relative py-1 text-[11px] sm:text-[13.5px] font-medium tracking-tight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffb347] rounded ${item.id === 'about' ? 'hidden sm:inline-block' : ''
+                className={`relative py-1 text-[11px] sm:text-[13.5px] font-medium tracking-tight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b8ff2c] rounded drop-shadow-[0_1px_2px_rgba(0,0,0,0.55)] ${item.id === 'about' ? 'hidden sm:inline-block' : ''
                   } ${isActive
-                    ? 'text-[#ffb347]'
-                    : 'text-[#f4efe8]/70 hover:text-[#ffb347]'
+                    ? 'text-[#b8ff2c]'
+                    : 'text-[#eef4ff]/85 hover:text-[#b8ff2c]'
                   }`}
               >
                 {item.label}
                 <span
                   aria-hidden="true"
-                  className={`absolute left-0 right-0 -bottom-0.5 h-[1.5px] bg-[#ffb347] rounded-full transition-transform duration-200 origin-center ${isActive ? 'scale-x-100' : 'scale-x-0'
+                  className={`absolute left-0 right-0 -bottom-0.5 h-[1.5px] bg-[#b8ff2c] rounded-full transition-transform duration-200 origin-center ${isActive ? 'scale-x-100' : 'scale-x-0'
                     }`}
                 />
               </a>
@@ -109,7 +135,7 @@ export function Navbar({ memberUsername, onOpenPortal, visible = true }: NavbarP
         <button
           type="button"
           onClick={onOpenPortal}
-          className="rounded-full px-3 sm:px-4 py-1.5 bg-[#ffb347] hover:brightness-105 text-[#0c0704] text-[11px] sm:text-[12px] font-semibold tracking-tight transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f4efe8] whitespace-nowrap"
+          className="relative z-10 rounded-full px-3 sm:px-4 py-1.5 bg-[#b8ff2c]/90 hover:bg-[#b8ff2c] text-[#050816] text-[11px] sm:text-[12px] font-semibold tracking-tight transition-all cursor-pointer shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_2px_10px_rgba(184,255,44,0.28)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eef4ff] whitespace-nowrap"
         >
           {memberUsername ? `@${memberUsername}` : 'Sign in'}
         </button>

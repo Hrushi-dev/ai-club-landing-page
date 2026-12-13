@@ -5,9 +5,9 @@ import { Heading, Shell } from '../ui/kit';
 
 export const YEARS = ['Class 8', 'Class 9', 'Class 10', 'PU 1st Year', 'PU 2nd Year', '1st Year', '2nd Year', '3rd Year', '4th Year', 'Postgraduate'];
 
-/** Staff and judges always land in the admin portal; students go back to what they were doing. */
+/** Club team members, admins and judges land in the admin portal; students go back to what they were doing. */
 function nextPath(user: SessionUser) {
-  if (user.role !== 'student' && user.role !== 'member') return '/portal';
+  if (user.role !== 'student') return '/portal';
   let next = new URLSearchParams(window.location.search).get('next');
   try {
     if (next) localStorage.setItem('ruas_next', next);
@@ -78,7 +78,7 @@ function SignInForm() {
       {sent ? (
         <div className="ui-card mt-7 space-y-4">
           <p>{sent.text}</p>
-          {sent.link && <p className="text-sm text-[#ffb347]">Test mode on this computer, no email is sent. <a className="underline" href={sent.link}>Open the link here</a>.</p>}
+          {sent.link && <p className="text-sm text-[#b8ff2c]">Test mode on this computer, no email is sent. <a className="underline" href={sent.link}>Open the link here</a>.</p>}
           <button type="button" className="ui-ghost" onClick={() => go('signin')}>Back to sign in</button>
         </div>
       ) : (
@@ -115,19 +115,19 @@ export function SignInPage() {
   }, []);
   return (
     <div className="ui-page grid lg:grid-cols-[1.05fr_1fr]">
-      <aside className="relative hidden overflow-hidden border-r border-[#f4efe8]/12 lg:flex lg:flex-col lg:justify-between lg:p-12">
+      <aside className="relative hidden overflow-hidden border-r border-[#eef4ff]/12 lg:flex lg:flex-col lg:justify-between lg:p-12">
         <div className="pointer-events-none absolute inset-0"><CursorTrail /></div>
         <img src="/ramaiah-naac.webp" alt="Ramaiah University of Applied Sciences, accredited A+ by NAAC" className="relative h-14 w-auto self-start" />
         <div className="ui-rise relative flex flex-col items-center">
-          <img src="/ai-club-logo.png" alt="RUAS AI Club" className="w-full max-w-[380px] saturate-110 drop-shadow-[0_0_40px_rgba(255,179,71,0.22)]" />
+          <img src="/ai-club-logo.png" alt="RUAS AI Club" className="w-full max-w-[380px] saturate-110 drop-shadow-[0_0_40px_rgba(184,255,44,0.22)]" />
         </div>
         <div className="relative">
-          <p className="ui-title text-5xl">Learn. Build. Belong<br /><span className="text-[#ffb347]">AI</span> Club</p>
-          <p className="mt-3 text-sm italic text-[#f4efe8]/75">Student-run AI community at Ramaiah University of Applied Sciences</p>
+          <p className="ui-title text-5xl">Learn. Build. Belong<br /><span className="text-[#b8ff2c]">AI</span> Club</p>
+          <p className="mt-3 text-sm italic text-[#eef4ff]/75">Student-run AI community at Ramaiah University of Applied Sciences</p>
         </div>
       </aside>
       <main className="flex min-h-screen flex-col px-5 py-6 sm:px-10">
-        <a href="/" className="self-start font-mono text-[11px] uppercase tracking-[0.18em] text-[#f4efe8]/60 hover:text-[#ffb347]">← Back to website</a>
+        <a href="/" className="self-start font-mono text-[11px] uppercase tracking-[0.18em] text-[#eef4ff]/60 hover:text-[#b8ff2c]">← Back to website</a>
         <div className="flex flex-1 items-center justify-center py-10"><div className="ui-rise w-full max-w-md"><SignInForm /></div></div>
         <img src="/ramaiah-naac.webp" alt="" className="mx-auto h-10 w-auto lg:hidden" />
       </main>

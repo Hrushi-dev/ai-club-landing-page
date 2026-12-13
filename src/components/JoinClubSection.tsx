@@ -104,29 +104,29 @@ export function JoinClubSection() {
     <section
       id="join"
       aria-labelledby="join-heading"
-      className="bg-page-about text-[#f4efe8] border-t border-[#f4efe8]/12 py-20 sm:py-28 px-5 sm:px-8"
+      className="bg-page-about text-[#eef4ff] border-t border-[#eef4ff]/12 py-20 sm:py-28 px-5 sm:px-8"
     >
       <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-[1fr_1.15fr] gap-12 lg:gap-16 items-start">
         <div className="space-y-6 lg:sticky lg:top-28">
-          <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#ffb347] font-semibold">
+          <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#b8ff2c] font-semibold">
             06 / Join RUAS AI Club
           </p>
 
           <h2
             id="join-heading"
-            className="text-4xl sm:text-5xl font-bold tracking-tight text-[#f4efe8] leading-[1.06]"
+            className="text-4xl sm:text-5xl font-bold tracking-tight text-[#eef4ff] leading-[1.06]"
           >
             Want to join our club and build cool, valuable stuff like this?
           </h2>
 
-          <p className="text-base sm:text-lg text-[#f4efe8]/75 leading-relaxed max-w-xl">
+          <p className="text-base sm:text-lg text-[#eef4ff]/75 leading-relaxed max-w-xl">
             We welcome everyone—whether you are training your first model, designing interfaces,
             shooting event reels, or organizing campus build sprints. No gatekeeping, just curious
             students shipping things together.
           </p>
 
-          <div className="pt-2 space-y-3 border-t border-[#f4efe8]/12">
-            <p className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-[#f4efe8]/60">
+          <div className="pt-2 space-y-3 border-t border-[#eef4ff]/12">
+            <p className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-[#eef4ff]/60">
               Open to every department &amp; skill level
             </p>
             <div className="flex flex-wrap gap-2">
@@ -134,9 +134,9 @@ export function JoinClubSection() {
                 (tag) => (
                   <span
                     key={tag}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-[#0c0704]/85 border border-[#f4efe8]/15 px-3.5 py-1.5 font-mono text-[11px] text-[#f4efe8]"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[#050816]/85 border border-[#eef4ff]/15 px-3.5 py-1.5 font-mono text-[11px] text-[#eef4ff]"
                   >
-                    <Sparkles className="w-3 h-3 text-[#ffb347]" aria-hidden="true" />
+                    <Sparkles className="w-3 h-3 text-[#b8ff2c]" aria-hidden="true" />
                     {tag}
                   </span>
                 ),
@@ -145,14 +145,14 @@ export function JoinClubSection() {
           </div>
         </div>
 
-        <div className="bg-[#0c0704]/90 border border-[#f4efe8]/15 rounded-3xl p-6 sm:p-9 shadow-[0_12px_40px_rgba(0,0,0,0.45)]">
+        <div className="bg-[#050816]/90 border border-[#eef4ff]/15 rounded-3xl p-6 sm:p-9 shadow-[0_12px_40px_rgba(0,0,0,0.45)]">
           {!submission ? (
             <form onSubmit={handleSubmit} className="space-y-5">
-              <div className="pb-4 border-b border-[#f4efe8]/12">
-                <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-[#f4efe8]">
+              <div className="pb-4 border-b border-[#eef4ff]/12">
+                <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-[#eef4ff]">
                   Drop Your Details
                 </h3>
-                <p className="text-xs sm:text-sm text-[#f4efe8]/65 mt-1">
+                <p className="text-xs sm:text-sm text-[#eef4ff]/65 mt-1">
                   Tell us who you are and what you would love to explore with the club.
                 </p>
               </div>
@@ -161,7 +161,7 @@ export function JoinClubSection() {
                 <div>
                   <label
                     htmlFor="join-name"
-                    className="block font-mono text-[10.5px] uppercase tracking-wider text-[#f4efe8]/70 mb-1.5"
+                    className="block font-mono text-[10.5px] uppercase tracking-wider text-[#eef4ff]/70 mb-1.5"
                   >
                     Full Name
                   </label>
@@ -172,14 +172,14 @@ export function JoinClubSection() {
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder="e.g. Aarav Kulkarni"
-                    className="w-full rounded-xl bg-[#000]/65 border border-[#f4efe8]/18 px-3.5 py-2.5 text-sm text-[#f4efe8] placeholder:text-[#f4efe8]/35 focus:outline-none focus:ring-2 focus:ring-[#ffb347]"
+                    className="w-full rounded-xl bg-[#000]/65 border border-[#eef4ff]/18 px-3.5 py-2.5 text-sm text-[#eef4ff] placeholder:text-[#eef4ff]/35 focus:outline-none focus:ring-2 focus:ring-[#b8ff2c]"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="join-reg"
-                    className="block font-mono text-[10.5px] uppercase tracking-wider text-[#f4efe8]/70 mb-1.5"
+                    className="block font-mono text-[10.5px] uppercase tracking-wider text-[#eef4ff]/70 mb-1.5"
                   >
                     RUAS Register Number
                   </label>
@@ -190,7 +190,7 @@ export function JoinClubSection() {
                     value={registerNo}
                     onChange={(e) => setRegisterNo(e.target.value)}
                     placeholder="e.g. 23ETCS042"
-                    className="w-full rounded-xl bg-[#000]/65 border border-[#f4efe8]/18 px-3.5 py-2.5 text-sm font-mono text-[#f4efe8] placeholder:text-[#f4efe8]/35 focus:outline-none focus:ring-2 focus:ring-[#ffb347]"
+                    className="w-full rounded-xl bg-[#000]/65 border border-[#eef4ff]/18 px-3.5 py-2.5 text-sm font-mono text-[#eef4ff] placeholder:text-[#eef4ff]/35 focus:outline-none focus:ring-2 focus:ring-[#b8ff2c]"
                   />
                 </div>
               </div>
@@ -199,7 +199,7 @@ export function JoinClubSection() {
                 <div>
                   <label
                     htmlFor="join-email"
-                    className="block font-mono text-[10.5px] uppercase tracking-wider text-[#f4efe8]/70 mb-1.5"
+                    className="block font-mono text-[10.5px] uppercase tracking-wider text-[#eef4ff]/70 mb-1.5"
                   >
                     Email Address
                   </label>
@@ -210,7 +210,7 @@ export function JoinClubSection() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="name@msruas.ac.in"
-                    className="w-full rounded-xl bg-[#000]/65 border border-[#f4efe8]/18 px-3.5 py-2.5 text-sm text-[#f4efe8] placeholder:text-[#f4efe8]/35 focus:outline-none focus:ring-2 focus:ring-[#ffb347]"
+                    className="w-full rounded-xl bg-[#000]/65 border border-[#eef4ff]/18 px-3.5 py-2.5 text-sm text-[#eef4ff] placeholder:text-[#eef4ff]/35 focus:outline-none focus:ring-2 focus:ring-[#b8ff2c]"
                   />
                 </div>
 
@@ -218,7 +218,7 @@ export function JoinClubSection() {
                   <div>
                     <label
                       htmlFor="join-branch"
-                      className="block font-mono text-[10.5px] uppercase tracking-wider text-[#f4efe8]/70 mb-1.5"
+                      className="block font-mono text-[10.5px] uppercase tracking-wider text-[#eef4ff]/70 mb-1.5"
                     >
                       Branch
                     </label>
@@ -229,14 +229,14 @@ export function JoinClubSection() {
                       value={branch}
                       onChange={(e) => setBranch(e.target.value)}
                       placeholder="AI & ML"
-                      className="w-full rounded-xl bg-[#000]/65 border border-[#f4efe8]/18 px-3.5 py-2.5 text-sm text-[#f4efe8] placeholder:text-[#f4efe8]/35 focus:outline-none focus:ring-2 focus:ring-[#ffb347]"
+                      className="w-full rounded-xl bg-[#000]/65 border border-[#eef4ff]/18 px-3.5 py-2.5 text-sm text-[#eef4ff] placeholder:text-[#eef4ff]/35 focus:outline-none focus:ring-2 focus:ring-[#b8ff2c]"
                     />
                   </div>
 
                   <div>
                     <label
                       htmlFor="join-year"
-                      className="block font-mono text-[10.5px] uppercase tracking-wider text-[#f4efe8]/70 mb-1.5"
+                      className="block font-mono text-[10.5px] uppercase tracking-wider text-[#eef4ff]/70 mb-1.5"
                     >
                       Year
                     </label>
@@ -244,7 +244,7 @@ export function JoinClubSection() {
                       id="join-year"
                       value={year}
                       onChange={(e) => setYear(e.target.value)}
-                      className="w-full rounded-xl bg-[#000]/80 border border-[#f4efe8]/18 px-2.5 py-2.5 text-sm text-[#f4efe8] focus:outline-none focus:ring-2 focus:ring-[#ffb347]"
+                      className="w-full rounded-xl bg-[#000]/80 border border-[#eef4ff]/18 px-2.5 py-2.5 text-sm text-[#eef4ff] focus:outline-none focus:ring-2 focus:ring-[#b8ff2c]"
                     >
                       {YEAR_OPTIONS.map((yr) => (
                         <option key={yr} value={yr}>
@@ -257,7 +257,7 @@ export function JoinClubSection() {
               </div>
 
               <div>
-                <p className="font-mono text-[10.5px] uppercase tracking-wider text-[#f4efe8]/70 mb-2">
+                <p className="font-mono text-[10.5px] uppercase tracking-wider text-[#eef4ff]/70 mb-2">
                   Which wing(s) interest you?
                 </p>
                 <div className="flex flex-wrap gap-2">
@@ -271,8 +271,8 @@ export function JoinClubSection() {
                         aria-pressed={active}
                         className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
                           active
-                            ? 'bg-[#ffb347] text-[#0c0704] font-semibold'
-                            : 'bg-[#000]/55 text-[#f4efe8]/75 hover:text-[#ffb347] border border-[#f4efe8]/15'
+                            ? 'bg-[#b8ff2c] text-[#050816] font-semibold'
+                            : 'bg-[#000]/55 text-[#eef4ff]/75 hover:text-[#b8ff2c] border border-[#eef4ff]/15'
                         }`}
                       >
                         {wing}
@@ -285,7 +285,7 @@ export function JoinClubSection() {
               <div>
                 <label
                   htmlFor="join-note"
-                  className="block font-mono text-[10.5px] uppercase tracking-wider text-[#f4efe8]/70 mb-1.5"
+                  className="block font-mono text-[10.5px] uppercase tracking-wider text-[#eef4ff]/70 mb-1.5"
                 >
                   What do you want to build or learn?
                 </label>
@@ -296,14 +296,14 @@ export function JoinClubSection() {
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
                   placeholder="Share an idea, skill you want to pick up, or anything you're curious about..."
-                  className="w-full rounded-xl bg-[#000]/65 border border-[#f4efe8]/18 px-3.5 py-2.5 text-sm text-[#f4efe8] placeholder:text-[#f4efe8]/35 focus:outline-none focus:ring-2 focus:ring-[#ffb347] resize-none"
+                  className="w-full rounded-xl bg-[#000]/65 border border-[#eef4ff]/18 px-3.5 py-2.5 text-sm text-[#eef4ff] placeholder:text-[#eef4ff]/35 focus:outline-none focus:ring-2 focus:ring-[#b8ff2c] resize-none"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="join-link"
-                  className="block font-mono text-[10.5px] uppercase tracking-wider text-[#f4efe8]/70 mb-1.5"
+                  className="block font-mono text-[10.5px] uppercase tracking-wider text-[#eef4ff]/70 mb-1.5"
                 >
                   GitHub / LinkedIn / Portfolio (optional)
                 </label>
@@ -313,18 +313,18 @@ export function JoinClubSection() {
                   value={portfolioUrl}
                   onChange={(e) => setPortfolioUrl(e.target.value)}
                   placeholder="https://github.com/username"
-                  className="w-full rounded-xl bg-[#000]/65 border border-[#f4efe8]/18 px-3.5 py-2.5 text-sm text-[#f4efe8] placeholder:text-[#f4efe8]/35 focus:outline-none focus:ring-2 focus:ring-[#ffb347]"
+                  className="w-full rounded-xl bg-[#000]/65 border border-[#eef4ff]/18 px-3.5 py-2.5 text-sm text-[#eef4ff] placeholder:text-[#eef4ff]/35 focus:outline-none focus:ring-2 focus:ring-[#b8ff2c]"
                 />
               </div>
 
               {sendError && (
-                <p role="alert" className="text-sm font-medium text-[#ffb347]">
+                <p role="alert" className="text-sm font-medium text-[#b8ff2c]">
                   {sendError}
                 </p>
               )}
               <button
                 type="submit"
-                className="w-full rounded-full bg-[#ffb347] hover:brightness-105 text-[#0c0704] text-sm font-semibold py-3.5 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f4efe8]"
+                className="w-full rounded-full bg-[#b8ff2c] hover:brightness-105 text-[#050816] text-sm font-semibold py-3.5 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eef4ff]"
               >
                 {sending ? 'Sending… ' : ''}Submit Application →
               </button>
@@ -332,42 +332,42 @@ export function JoinClubSection() {
           ) : (
             <div className="space-y-6 py-4">
               <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#ffb347]/15 text-[#ffb347] border border-[#ffb347]/40 px-3 py-1 font-mono text-xs font-semibold">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#b8ff2c]/15 text-[#b8ff2c] border border-[#b8ff2c]/40 px-3 py-1 font-mono text-xs font-semibold">
                   <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
                   Application Received
                 </span>
-                <span className="font-mono text-xs text-[#f4efe8]/55">
+                <span className="font-mono text-xs text-[#eef4ff]/55">
                   {submission.id} • {submission.submittedAt}
                 </span>
               </div>
 
               <div className="space-y-2">
-                <h3 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#f4efe8]">
+                <h3 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#eef4ff]">
                   Welcome, {submission.fullName}!
                 </h3>
-                <p className="text-sm text-[#f4efe8]/75 leading-relaxed">
+                <p className="text-sm text-[#eef4ff]/75 leading-relaxed">
                   We have recorded your interest for{' '}
-                  <strong className="text-[#f4efe8]">
+                  <strong className="text-[#eef4ff]">
                     {submission.wings.join(', ')}
                   </strong>
                   . Our team will reach out at{' '}
-                  <span className="font-mono text-xs text-[#ffb347]">
+                  <span className="font-mono text-xs text-[#b8ff2c]">
                     {submission.email}
                   </span>{' '}
                   before the next club onboarding.
                 </p>
               </div>
 
-              <div className="rounded-2xl bg-[#000]/55 border border-[#f4efe8]/12 p-4 space-y-2 text-xs">
+              <div className="rounded-2xl bg-[#000]/55 border border-[#eef4ff]/12 p-4 space-y-2 text-xs">
                 <div className="flex justify-between gap-3">
-                  <span className="font-mono text-[#f4efe8]/55 uppercase">Register No</span>
-                  <span className="font-mono font-semibold text-[#f4efe8]">
+                  <span className="font-mono text-[#eef4ff]/55 uppercase">Register No</span>
+                  <span className="font-mono font-semibold text-[#eef4ff]">
                     {submission.registerNo}
                   </span>
                 </div>
                 <div className="flex justify-between gap-3">
-                  <span className="font-mono text-[#f4efe8]/55 uppercase">Branch &amp; Year</span>
-                  <span className="text-[#f4efe8]">
+                  <span className="font-mono text-[#eef4ff]/55 uppercase">Branch &amp; Year</span>
+                  <span className="text-[#eef4ff]">
                     {submission.branch} · {submission.year}
                   </span>
                 </div>
@@ -376,7 +376,7 @@ export function JoinClubSection() {
               <button
                 type="button"
                 onClick={resetForm}
-                className="w-full rounded-full bg-[#ffb347] hover:brightness-105 text-[#0c0704] text-sm font-semibold py-3 transition-all cursor-pointer"
+                className="w-full rounded-full bg-[#b8ff2c] hover:brightness-105 text-[#050816] text-sm font-semibold py-3 transition-all cursor-pointer"
               >
                 Submit Another Response
               </button>

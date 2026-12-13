@@ -146,7 +146,7 @@ export function NeuralNetworkCanvas({
     const N = rawNodes.map((p, i) => ({
       q: V(p[0], p[1], p[2]),
       r: i > 6 ? 0.8 : 0.45 + rnd() * 0.12,
-      h: 0.53 + (0.19 * i) / 7,
+      h: 0.58 + (0.09 * i) / 7,
       ph: rnd(),
     }));
 
@@ -221,7 +221,7 @@ export function NeuralNetworkCanvas({
       }
     });
 
-    // The golden tract
+    // Electric acid-lime axon tract
     const gcPoints: Array<[number, number, number]> = [
       [-22, -12, 0],
       [-10, -5, -14],
@@ -242,9 +242,9 @@ export function NeuralNetworkCanvas({
         const t = th + tw * s;
         add(
           gc.getPoint(s).add(V(0, Math.cos(t) * r, Math.sin(t) * r)),
-          0.105 + rr(0.03),
-          0.9,
-          0.3 + 0.3 * rnd(),
+          0.23 + rr(0.025),
+          0.95,
+          0.34 + 0.3 * rnd(),
           1,
           s,
           ph,
@@ -253,15 +253,15 @@ export function NeuralNetworkCanvas({
       }
     }
 
-    // Golden bokeh and dotted trails
+    // Acid-lime bokeh and electric cobalt dotted trails
     for (let i = 0; i < 170; i++) {
-      add(V(rr(40), rr(22), 8 - rnd() * 90), 0.1 + rr(0.03), 0.9, 0.55, 4 + rnd() * 8, rnd(), rnd(), 3);
+      add(V(rr(40), rr(22), 8 - rnd() * 90), 0.23 + rr(0.025), 0.95, 0.55, 4 + rnd() * 8, rnd(), rnd(), 3);
     }
     for (let c = 0; c < 40; c++) {
       const a = V(rr(36), rr(18), -rnd() * 84);
       const b = a.clone().add(rv(14));
       const m = a.clone().lerp(b, 0.5).add(rv(6));
-      const h = 0.5 + rnd() * 0.2;
+      const h = 0.59 + rnd() * 0.08;
       for (let i = 0; i < 70; i++) {
         add(bz(a, m, b, i / 70), h, 0.7, 0.6, 1.4, i / 70, rnd(), 0);
       }
@@ -407,15 +407,15 @@ vc=col*(1.+pu*4.)*al;gl_Position=projectionMatrix*mv;}`,
       ref={stageRef}
       aria-hidden="true"
       style={{ opacity }}
-      className="absolute inset-0 pointer-events-none transition-opacity duration-500 bg-[radial-gradient(80%_60%_at_60%_40%,#0b1a44,#010208)]"
+      className="absolute inset-0 pointer-events-none transition-opacity duration-500 bg-[radial-gradient(80%_60%_at_60%_40%,#0b2166,#050816)]"
     >
       <canvas ref={glRef} className="absolute inset-0 w-full h-full block" />
       <canvas
         ref={bloomRef}
         className="absolute inset-0 w-full h-full block pointer-events-none mix-blend-screen opacity-85 [filter:blur(14px)_brightness(1.7)_saturate(1.25)]"
       />
-      {/* Edge vignette matching the HTML intro stage */}
-      <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(120%_95%_at_50%_50%,transparent_52%,#010208_100%)]" />
+      {/* Edge vignette matching midnight cobalt depth */}
+      <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(120%_95%_at_50%_50%,transparent_52%,#050816_100%)]" />
     </div>
   );
 }

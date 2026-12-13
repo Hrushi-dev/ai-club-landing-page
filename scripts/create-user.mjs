@@ -8,7 +8,8 @@ import { createHash, pbkdf2Sync, randomBytes, randomUUID } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { unlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const args = process.argv.slice(2);
 const get = (flag) => {
@@ -71,10 +72,11 @@ VALUES (${q(randomUUID())}, ${q(email)}, ${q(name)}, ${q(role)}, ${q(salt)}, ${q
 ON CONFLICT(email) DO UPDATE SET name = excluded.name, role = excluded.role, salt = excluded.salt, pass_hash = excluded.pass_hash, active = 1;
 DELETE FROM login_attempts WHERE email = ${q(email)};`;
 
+const wranglerBin = join(dirname(fileURLToPath(import.meta.url)), '..', 'node_modules', 'wrangler', 'bin', 'wrangler.js');
 const file = join(tmpdir(), `ruas-user-${process.pid}.sql`);
 writeFileSync(file, sql, { mode: 0o600 });
 try {
-  execFileSync('npx', ['wrangler', 'd1', 'execute', 'ruas-ai-club', target, '--yes', '--file', file], { stdio: ['inherit', 'pipe', 'inherit'] });
+  execFileSync(process.execPath, [wranglerBin, 'd1', 'execute', 'ruas-ai-club', target, '--yes', '--file', file], { stdio: ['inherit', 'pipe', 'inherit'] });
   console.log(`Account ready: ${email} (${role})`);
 } finally {
   unlinkSync(file);

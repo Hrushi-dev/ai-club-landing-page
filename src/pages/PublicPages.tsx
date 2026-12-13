@@ -62,7 +62,7 @@ function Ticket({ token }: { token: string }) {
             <div key={k}><dt className="ui-label">{k}</dt><dd className="mt-0.5 text-base font-semibold">{v}</dd></div>
           ))}
         </dl>
-        {confirmed && qr ? <img src={qr} alt="QR code of this ticket" className="w-full max-w-[220px] justify-self-center rounded-[3px] bg-[#f4efe8] p-1" /> : <p className="text-sm text-[#f4efe8]/65">A QR code appears once your seat is confirmed.</p>}
+        {confirmed && qr ? <img src={qr} alt="QR code of this ticket" className="w-full max-w-[220px] justify-self-center rounded-[3px] bg-[#eef4ff] p-1" /> : <p className="text-sm text-[#eef4ff]/65">A QR code appears once your seat is confirmed.</p>}
       </div>
       <div className="mt-8 flex flex-wrap gap-3">
         {data.present && <a className="ui-btn" href={`/feedback/${token}`}>Give feedback</a>}
@@ -153,7 +153,7 @@ function Feedback({ token }: { token: string }) {
       <Heading eyebrow="Feedback" title={data.event.title} sub={`${data.name} · ${data.registerNo}`} />
       {data.done ? <p className="ui-card text-lg">Thank you, your feedback has been received.</p> : !data.eligible ? <p className="ui-card">Feedback opens after you check in at the event.</p> : (
         <form onSubmit={submit} className="ui-card space-y-5">
-          <fieldset><legend className="ui-label mb-2">Your rating</legend><div className="flex gap-2">{[1, 2, 3, 4, 5].map((n) => <button key={n} type="button" aria-pressed={rating === n} onClick={() => setRating(n)} className={`h-12 w-12 rounded-[3px] border text-lg font-bold cursor-pointer ${rating >= n ? 'border-[#ffb347] bg-[#ffb347] text-[#0c0704]' : 'border-[#f4efe8]/25 text-[#f4efe8]'}`}>{n}</button>)}</div></fieldset>
+          <fieldset><legend className="ui-label mb-2">Your rating</legend><div className="flex gap-2">{[1, 2, 3, 4, 5].map((n) => <button key={n} type="button" aria-pressed={rating === n} onClick={() => setRating(n)} className={`h-12 w-12 rounded-[3px] border text-lg font-bold cursor-pointer ${rating >= n ? 'border-[#b8ff2c] bg-[#b8ff2c] text-[#050816]' : 'border-[#eef4ff]/25 text-[#eef4ff]'}`}>{n}</button>)}</div></fieldset>
           <label className="ui-label">What worked well<textarea className="ui-field min-h-24" value={liked} onChange={(e) => setLiked(e.target.value)} /></label>
           <label className="ui-label">What should improve<textarea className="ui-field min-h-24" value={improve} onChange={(e) => setImprove(e.target.value)} /></label>
           {message && <p role="alert" className="ui-error">{message}</p>}
@@ -204,11 +204,11 @@ function Leaderboard({ id }: { id: string }) {
       <ol className="space-y-3">
         {data.rows.map((r, i) => (
           <li key={i} className="ui-panel ui-rise p-4" style={{ animationDelay: `${i * 80}ms` }}>
-            <div className="flex items-baseline justify-between gap-4"><p><span className="ui-eyebrow mr-3">{String(i + 1).padStart(2, '0')}</span><b>{r.title}</b>{r.team && <span className="text-[#f4efe8]/60"> · {r.team}</span>}</p><p className="font-display text-2xl font-bold">{r.score ?? '–'}<span className="text-sm text-[#f4efe8]/50"> /30</span></p></div>
-            <div className="mt-2 h-1 bg-[#f4efe8]/12"><div className="h-1 bg-[#ffb347]" style={{ width: `${((r.score ?? 0) / top) * 100}%` }} /></div>
+            <div className="flex items-baseline justify-between gap-4"><p><span className="ui-eyebrow mr-3">{String(i + 1).padStart(2, '0')}</span><b>{r.title}</b>{r.team && <span className="text-[#eef4ff]/60"> · {r.team}</span>}</p><p className="font-display text-2xl font-bold">{r.score ?? '–'}<span className="text-sm text-[#eef4ff]/50"> /30</span></p></div>
+            <div className="mt-2 h-1 bg-[#eef4ff]/12"><div className="h-1 bg-[#b8ff2c]" style={{ width: `${((r.score ?? 0) / top) * 100}%` }} /></div>
           </li>
         ))}
-        {!data.rows.length && <li className="ui-panel p-6 text-[#f4efe8]/65">No submissions yet.</li>}
+        {!data.rows.length && <li className="ui-panel p-6 text-[#eef4ff]/65">No submissions yet.</li>}
       </ol>
     </Shell>
   );

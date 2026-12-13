@@ -233,13 +233,17 @@ export async function eventsApi(req: Request, env: Env, url: URL, path: string):
     const total = await env.DB.prepare('SELECT COUNT(*) AS n FROM events').first<{ n: number }>();
     if (!total?.n) return json({ events: null });
     const { results } = await env.DB.prepare(
-      `SELECT e.data, (SELECT COUNT(*) FROM attendees a WHERE a.event_id = e.id AND a.status = 'confirmed') AS taken
+      `SELECT e.data, e.updated_at, (SELECT COUNT(*) FROM attendees a WHERE a.event_id = e.id AND a.status = 'confirmed') AS taken
        FROM events e WHERE e.approval = 'approved' ORDER BY e.position, e.starts_at DESC`,
-    ).all<{ data: string; taken: number }>();
+    ).all<{ data: string; updated_at: number; taken: number }>();
     return json({
       events: results.map((r) => {
         const d = JSON.parse(r.data) as EventData;
-        return { ...d, seatsRemaining: Math.max(0, d.seatsTotal - r.taken) };
+        return {
+          ...d,
+          seatsRemaining: Math.max(0, d.seatsTotal - r.taken),
+          createdAt: typeof d.createdAt === 'number' ? d.createdAt : r.updated_at,
+        };
       }),
     });
   }
@@ -259,13 +263,17 @@ export async function eventsApi(req: Request, env: Env, url: URL, path: string):
     if (!event || !/^[\w-]+$/.test(id) || !str(event.title, 200) || !str(event.date, 40)) throw new HttpError(400, 'An event needs a title and a date.');
     event.seatsTotal = Math.max(1, Math.min(5000, Math.round(Number(event.seatsTotal) || 0)));
     if (!['individual', 'team', 'both'].includes(event.registrationMode)) event.registrationMode = 'individual';
+    const old = await env.DB.prepare('SELECT data, approval, updated_at FROM events WHERE id = ?').bind(id).first<{ data: string; approval: string; updated_at: number }>();
+    const oldData = old ? (JSON.parse(old.data) as EventData) : null;
+    if (typeof event.createdAt !== 'number') {
+      event.createdAt = typeof oldData?.createdAt === 'number' ? oldData.createdAt : (old?.updated_at ?? Date.now());
+    }
     const data = JSON.stringify(event);
     if (data.length > 900_000) throw new HttpError(413, 'This event has too many large photos. Use fewer or smaller images.');
-    const old = await env.DB.prepare('SELECT data, approval FROM events WHERE id = ?').bind(id).first<{ data: string; approval: string }>();
     const strip = (s: string) => JSON.stringify({ ...JSON.parse(s), seatsRemaining: 0 });
     if (old && strip(old.data) === strip(data)) return json({ approval: old.approval });
-    // Anything faculty has not seen goes back for approval.
-    const approval = me.role === 'faculty' ? 'approved' : 'pending';
+    // Events published by club team members & admins go live immediately on the events page.
+    const approval = 'approved';
     await env.DB.prepare(
       `INSERT INTO events (id, position, data, approval, created_by, starts_at, updated_at) VALUES (?, 0, ?, ?, ?, ?, ?)
        ON CONFLICT(id) DO UPDATE SET data = excluded.data, approval = excluded.approval, reason = '', starts_at = excluded.starts_at, updated_at = excluded.updated_at`,
